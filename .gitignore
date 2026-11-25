@@ -42,3 +42,6 @@ venv/
 __pycache__/
 
 .aestool_nonces
+
+# agent skill
+my-skill/
