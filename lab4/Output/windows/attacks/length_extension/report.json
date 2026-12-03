@@ -1,0 +1,14 @@
+{
+  "algorithm": "SHA-256 (naive MAC = H(k||m))",
+  "key_len": 16,
+  "message_len": 32,
+  "glue_padding_hex": "80000000000000000000000000000180",
+  "appended_hex": "26726f6c653d61646d696e26616d6f756e743d31303030303030",
+  "original_mac": "913e07ae6202bf5d347e5a0eed7d60202e46fcccea5edb865c6b0c83e3809b46",
+  "forged_mac": "3e5a5d2e4d297d15c8b21355265b05c5758f731f58b8616ac87ddc02f398fd7a",
+  "test_key_hex": "0f4bcf112b6c41def40f4b4a41910d2b",
+  "key_len_found": 16,
+  "wrong_key_len_accepted": false,
+  "hmac_resists": true,
+  "sha3_prefix_resists": true
+}

@@ -1,5 +1,6 @@
 #include "util.hpp"
 
+#include <climits>
 #include <fstream>
 #include <openssl/evp.h>
 
@@ -34,25 +35,32 @@ static int hexval (char c) {
 }
 
 Bytes from_hex (const string& s) {
-    if (s.size() % 2 != 0) throw Error(EXIT_VERIFY, "from_hex: odd length");
+    if (s.size() % 2 != 0) throw Error(EXIT_USAGE, "from_hex: odd length");
     Bytes b;
     b.reserve(s.size() / 2);
     for (size_t i = 0; i < s.size(); i += 2) {
         int hi = hexval(s[i]);
         int lo = hexval(s[i + 1]);
-        if (hi < 0 || lo < 0) throw Error(EXIT_VERIFY, "from_hex: invalid hex digit");
-        b.push_back((hi << 4) | lo);
+        if (hi < 0 || lo < 0) throw Error(EXIT_USAGE, "from_hex: invalid hex digit");
+        b.push_back(static_cast<uint8_t>((hi << 4) | lo));
     }
     return b;
 }
 
 string to_base64 (const Bytes& b) {
-    string s;
-    s.resize(EVP_ENCODE_LENGTH(b.size()));
-    int outlen = 0;
-    EVP_EncodeBlock(reinterpret_cast<unsigned char*>(&s[0]), b.data(), b.size());
-    s.resize(outlen);
-    return s;
+    if (b.empty()) return {};
+
+    const size_t max_input = static_cast<size_t>(INT_MAX / 4) * 3;
+    if (b.size() > max_input)
+        throw Error(EXIT_USAGE, "to_base64: input is too large");
+
+    const size_t encoded_capacity = ((b.size() + 2) / 3) * 4 + 1;
+    string encoded(encoded_capacity, '\0');
+    const int encoded_length = EVP_EncodeBlock(
+        reinterpret_cast<unsigned char*>(&encoded[0]), b.data(), static_cast<int>(b.size()));
+    if (encoded_length < 0) throw Error(EXIT_CRYPTO, "to_base64: encoding failed");
+    encoded.resize(static_cast<size_t>(encoded_length));
+    return encoded;
 }   
 
 string encode_bytes (const Bytes& b, const string& encoding) {

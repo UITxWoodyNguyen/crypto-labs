@@ -23,8 +23,8 @@
 #define NOMINMAX
 #include <fcntl.h>
 #include <io.h>
-#include <shellapi.h>
 #include <windows.h>
+#include <shellapi.h>
 #ifdef _MSC_VER
 #pragma comment(lib, "shell32.lib")
 #endif

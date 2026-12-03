@@ -187,7 +187,7 @@ CertReport analyze_certificate(const Bytes& cert_data, const Bytes* issuer_data,
   json spki = json::object();
   EVP_PKEY* pkey = X509_get0_pubkey(x.get());
   {
-    X509_PUBKEY* pk = X509_get_X509_PUBKEY(x.get());
+    const X509_PUBKEY* pk = X509_get_X509_PUBKEY(x.get());
     const ASN1_OBJECT* ao = nullptr;
     if (pk && X509_PUBKEY_get0_param(const_cast<ASN1_OBJECT**>(&ao), nullptr, nullptr, nullptr, pk) == 1 && ao) {
       spki["algorithm"] = OBJ_nid2ln(OBJ_obj2nid(ao));
@@ -276,11 +276,13 @@ CertReport analyze_certificate(const Bytes& cert_data, const Bytes* issuer_data,
   {
     const ASN1_TIME* nb = X509_get0_notBefore(x.get());
     const ASN1_TIME* na = X509_get0_notAfter(x.get());
-    bool started = X509_cmp_time(nb, nullptr) < 0;
-    bool not_expired = X509_cmp_time(na, nullptr) > 0;
+    std::unique_ptr<ASN1_TIME, Asn1TimeDel> now(ASN1_TIME_set(nullptr, std::time(nullptr)));
+    int not_before_cmp = now ? ASN1_TIME_compare(nb, now.get()) : -2;
+    int not_after_cmp = now ? ASN1_TIME_compare(na, now.get()) : -2;
+    bool started = not_before_cmp == -1;
+    bool not_expired = not_after_cmp == 1;
     json v = {{"not_before", asn1_time_iso(nb)}, {"not_after", asn1_time_iso(na)},
               {"currently_valid", started && not_expired}};
-    std::unique_ptr<ASN1_TIME, Asn1TimeDel> now(ASN1_TIME_set(nullptr, std::time(nullptr)));
     int days = 0, secs = 0;
     if (now && ASN1_TIME_diff(&days, &secs, now.get(), na)) v["days_until_expiry"] = days;
     j["validity"] = v;
@@ -329,9 +331,12 @@ CertReport analyze_certificate(const Bytes& cert_data, const Bytes* issuer_data,
         case GEN_DNS: str_entry("DNS", gn->d.dNSName); break;
         case GEN_EMAIL: str_entry("email", gn->d.rfc822Name); break;
         case GEN_URI: str_entry("URI", gn->d.uniformResourceIdentifier); break;
-        case GEN_IPADD:
-          sans.push_back({{"type", "IP"}, {"value", ip_to_string(gn->d.iPAddress->data, gn->d.iPAddress->length)}});
+        case GEN_IPADD: {
+          const ASN1_OCTET_STRING* ip = gn->d.iPAddress;
+          sans.push_back({{"type", "IP"},
+                          {"value", ip_to_string(ASN1_STRING_get0_data(ip), ASN1_STRING_length(ip))}});
           break;
+        }
         case GEN_DIRNAME: sans.push_back({{"type", "dirName"}, {"value", name_to_string(gn->d.directoryName)}}); break;
         default: sans.push_back({{"type", "other"}, {"value", "type-" + std::to_string(gn->type)}}); break;
       }

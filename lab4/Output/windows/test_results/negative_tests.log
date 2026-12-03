@@ -1,0 +1,18 @@
+hashtool: D:\UIT\NT219\crypto-labs\lab4\build_windows_msvc\Release\hashtool.exe
+started: Thu 12/03/2026 14:57:24.25
+PASS [exit=1] [rejected] unsupported algorithm md4
+PASS [exit=1] [rejected] legacy md5 without --allow-legacy
+PASS [exit=1] [rejected] SHAKE without --outlen
+PASS [exit=1] [rejected] fixed-size hash with --outlen
+PASS [exit=1] [rejected] SHAKE outlen above cap
+PASS [exit=2] [rejected] missing input file
+PASS [exit=2] [rejected] directory as input
+PASS [exit=1] [rejected] no input given
+PASS [exit=1] [rejected] unknown option
+PASS [exit=1] [rejected] bad --encode
+PASS [exit=1] [rejected] unknown command
+PASS [exit=2] [rejected] KAT file missing
+PASS [exit=3] [rejected] leaf without issuer key - not trusted
+PASS [exit=3] [rejected] leaf as its own issuer
+PASS [exit=3] [rejected] tampered TBS subject CN
+PASS [exit=3] [rejected] tampered signature value

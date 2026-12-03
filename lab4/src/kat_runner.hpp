@@ -1,9 +1,6 @@
 #pragma once
-#include <iostream>
 #include <iosfwd>
 #include <string>
-
-using namespace std;
 
 namespace lab4 {
 
@@ -12,9 +9,9 @@ struct KatSummary {
     int passed = 0;
     int failed = 0;
 
-    bool all_passed() const { return total == passed; }
-};  
+    bool all_passed() const { return total > 0 && failed == 0; }
+};
 
-KatSummary run_kat(const string& path, ostream& out, bool verbose = false);
+KatSummary run_kat_file(const std::string& path, std::ostream& out, bool verbose = false);
 
 } // end of namespace lab4
