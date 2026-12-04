@@ -1,0 +1,13 @@
+os,io_mode,size_label,sha256/sha3-256,sha512/sha3-512,sha256/sha512
+ubuntu,mmap,1MB,0.42,3.34,0.28
+ubuntu,mmap,100MB,0.94,3.36,0.58
+ubuntu,mmap,1GB,1.13,3.25,0.56
+ubuntu,stream,1MB,0.77,3.29,0.51
+ubuntu,stream,100MB,0.71,3.26,0.46
+ubuntu,stream,1GB,0.8,3.28,0.42
+windows,mmap,1MB,0.88,1.96,0.66
+windows,mmap,100MB,0.74,2.53,0.63
+windows,mmap,1GB,1.07,2.33,0.78
+windows,stream,1MB,0.75,1.48,0.75
+windows,stream,100MB,0.69,2.15,0.72
+windows,stream,1GB,1.03,2.49,0.69
