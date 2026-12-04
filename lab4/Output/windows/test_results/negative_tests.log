@@ -1,5 +1,5 @@
 hashtool: D:\UIT\NT219\crypto-labs\lab4\build_windows_msvc\Release\hashtool.exe
-started: Thu 12/03/2026 14:57:24.25
+started: Fri 12/04/2026 15:22:25.31
 PASS [exit=1] [rejected] unsupported algorithm md4
 PASS [exit=1] [rejected] legacy md5 without --allow-legacy
 PASS [exit=1] [rejected] SHAKE without --outlen
