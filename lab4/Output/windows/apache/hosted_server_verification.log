@@ -1,0 +1,42 @@
+Apache hosted server verification
+Date: 2026-12-04 (Windows local test)
+Hostname: nmtnt219lab.wuaze.com
+Resolution on this machine: 127.0.0.1 (hosts-file mapping; this run validates the local Apache instance)
+
+Apache configuration:
+  Apache/2.4.71 (Win64), OpenSSL/3.5.9
+  C:\Apache24\bin\httpd.exe -t: Syntax OK (exit 0)
+
+Certificate:
+  Subject: CN=nmtnt219lab.wuaze.com
+  SAN: DNS:nmtnt219lab.wuaze.com
+  Issuer: ZeroSSL ECC DV SSL CA 2
+  Valid: 2026-12-04 through 2027-03-04
+
+TLS 1.3:
+  PASS
+  Protocol: TLSv1.3
+  Cipher: TLS_AES_256_GCM_SHA384
+  Signature: ecdsa_secp384r1_sha384
+  Ephemeral key: X25519, 253 bits
+  Hostname verification: PASS
+  Certificate verification: PASS using Sectigo Public Server Authentication Root E46
+
+HTTP request:
+  GET / using OpenSSL s_client with SNI and TLS 1.3: HTTP/1.1 200 OK
+  Server: Apache/2.4.71 (Win64) OpenSSL/3.5.9
+  Content-Type: text/html
+  Page title: May chu da san sang
+  The page identifies itself as NT219 Lab 5 and is a static landing page.
+
+TLS 1.2:
+  REJECTED with TLS alert "protocol version".
+  The effective listener tested here is TLS 1.3 only; this does not demonstrate TLS 1.2 support.
+
+Client note:
+  Windows curl.exe using Schannel failed its TLS handshake with SEC_E_ILLEGAL_MESSAGE.
+  The OpenSSL SNI request above successfully completed TLS 1.3, verified the hostname and trust chain,
+  and received HTTP 200. This discrepancy is recorded rather than treated as a successful curl test.
+
+Scope:
+  This is a local loopback test, not proof of reachability from an external network.

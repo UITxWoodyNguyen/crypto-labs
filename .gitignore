@@ -45,3 +45,12 @@ __pycache__/
 
 # agent skill
 my-skill/
+
+# Lab 4 local build artifacts and PKI material.
+/lab4/build*/
+/lab4/cmake-build-*/
+/lab4/pki_tls/out/
+
+# Ignore the old localhost-only TLS log; new hosted-server evidence goes in
+# lab4/Output/windows/apache/.
+/lab4/Output/windows/test_results/tls_verification.log
