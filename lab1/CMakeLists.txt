@@ -27,6 +27,7 @@ endif()
 
 if(MSVC)
     set(COMPILER_NAME "msvc")
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     set(COMPILER_NAME "clang")
 else()

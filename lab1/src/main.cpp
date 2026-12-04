@@ -241,7 +241,7 @@ static int cmdKat(const string& path) {
             bool encOk = (r.data == ct) && (r.tag == tag);
             bool decOk = (decrypt(o, ct, tag) == pt);
             ok = encOk && decOk;
-        } catch (const std::exception& e) {
+        } catch (const std::exception&) {
             ok = false;
         }
         cout << (ok ? "[PASS] " : "[FAIL] ") << name << "\n";
@@ -263,7 +263,7 @@ static Stats stats(vector<double> x) {
     double sd = n > 1 ? std::sqrt(ss / (n - 1)) : 0;
     std::sort(x.begin(), x.end());
     double med = n % 2 ? x[n / 2] : (x[n / 2 - 1] + x[n / 2]) / 2;
-    double df = n > 1 ? n - 1 : 1;
+    double df = n > 1 ? static_cast<double>(n - 1) : 1.0;
     double t = 1.96 + 2.4 / df;      // xap xi gia tri t (chinh xac ~1% voi df>=9)
     return {m, med, sd, t * sd / std::sqrt((double)n)};
 }

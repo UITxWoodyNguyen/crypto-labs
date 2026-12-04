@@ -117,7 +117,9 @@ bool validMode (const string& m) {
 
     string algName (const string& m, size_t keyLen) {
         string u = m;
-        transform(u.begin(), u.end(), u.begin(), ::toupper);
+        transform(u.begin(), u.end(), u.begin(), [](unsigned char c) {
+            return static_cast<char>(toupper(c));
+        });
         size_t bits = (m == "xts" ? keyLen / 2 : keyLen) * 8;
         return "AES-" + to_string(bits) + "-" + u;
     }
@@ -166,7 +168,7 @@ bool validMode (const string& m) {
         string in = ct + tag;
         string out; 
         
-        AuthenticatedDecryptionFilter df(d, new StringSink(out), AuthenticatedDecryptionFilter::DEFAULT_FLAGS, static_cast<size_t>(tag.size()));
+        AuthenticatedDecryptionFilter df(d, new StringSink(out), AuthenticatedDecryptionFilter::DEFAULT_FLAGS, static_cast<int>(tag.size()));
         df.ChannelPut(AAD_CHANNEL, P(aad), aad.size());
         df.ChannelMessageEnd(AAD_CHANNEL);
         df.ChannelPut(DEFAULT_CHANNEL, P(in), in.size());
