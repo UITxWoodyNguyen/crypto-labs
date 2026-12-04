@@ -176,7 +176,7 @@ TEST_CASE("Hash.StreamEqualsMmapEqualsMemory") {
     std::string f = t.file("f.bin");
     write_file(f, d);
     for (auto name : {"sha256", "sha512", "sha3-256", "sha3-512"}) {
-      const AlgoInfo& a = lookup_algo(name);
+      const AlgoInfo a = lookup_algo(name);
       Bytes mem = hash_bytes(a, d.data(), d.size());
       INFO("algorithm " << name << ", size " << n);
       CHECK((hash_file(a, f, 0, IoMode::Stream).digest) == (mem));
@@ -206,7 +206,7 @@ TEST_CASE("Negative.OutlenRules") {
 }
 TEST_CASE("Negative.MissingFileAndDirectory") {
   TmpDir t;
-  const AlgoInfo& a = lookup_algo("sha256");
+  const AlgoInfo a = lookup_algo("sha256");
   CHECK((error_code_of([&] { hash_file(a, t.file("nope.bin"), 0, IoMode::Stream); })) == (EXIT_IO));
   CHECK((error_code_of([&] { hash_file(a, t.file("nope.bin"), 0, IoMode::Mmap); })) == (EXIT_IO));
   CHECK((error_code_of([&] { hash_file(a, t.p.string(), 0, IoMode::Stream); })) == (EXIT_IO));

@@ -1,0 +1,6 @@
+// Lab 4 - controlled MD5 collision demo (program body is in the suffix).
+#include <cstdio>
+#include <fstream>
+#include <iterator>
+#include <vector>
+/* collision-block zone: bytes below differ between A and B and are ignored by the compiler                

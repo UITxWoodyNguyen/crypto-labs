@@ -1,0 +1,71 @@
+{
+  "format": "PEM",
+  "version": 3,
+  "serial_hex": "0B1C91D39AFCF3F5BAA2E4920E235975F407707B",
+  "subject": "CN=localhost,O=Lab4 Crypto Course,C=VN",
+  "issuer": "CN=Lab4 Test Root CA,O=Lab4 Crypto Course,C=VN",
+  "subject_public_key_info": {
+    "algorithm": "id-ecPublicKey",
+    "oid": "1.2.840.10045.2.1",
+    "key_type": "EC",
+    "bits": 256,
+    "security_bits": 128,
+    "curve": "prime256v1"
+  },
+  "signature_algorithm": {
+    "name": "ecdsa-with-SHA256",
+    "oid": "1.2.840.10045.4.3.2",
+    "hash": "SHA256",
+    "tbs_declared_oid": "1.2.840.10045.4.3.2",
+    "consistent_with_tbs": true,
+    "weak_digest": false
+  },
+  "fingerprint_sha256": "fbbe94ef1b510e947e523aaebc16ee8a9f2f72275ab856e5a819242f51e183fa",
+  "validity": {
+    "not_before": "2026-12-04T04:30:50Z",
+    "not_after": "2027-03-04T04:30:50Z",
+    "currently_valid": true,
+    "days_until_expiry": 89
+  },
+  "key_usage": [
+    "digitalSignature"
+  ],
+  "extended_key_usage": [
+    "serverAuth"
+  ],
+  "basic_constraints": {
+    "is_ca": false
+  },
+  "subject_alt_names": [
+    {
+      "type": "DNS",
+      "value": "localhost"
+    },
+    {
+      "type": "IP",
+      "value": "127.0.0.1"
+    },
+    {
+      "type": "IP",
+      "value": "0:0:0:0:0:0:0:1"
+    }
+  ],
+  "self_signed": false,
+  "issuer_certificate": {
+    "subject": "CN=Lab4 Test Root CA,O=Lab4 Crypto Course,C=VN",
+    "format": "PEM",
+    "is_ca": true
+  },
+  "checks": {
+    "sig_alg_consistent_with_tbs": true,
+    "tbs_is_canonical_der": true,
+    "tbs_length_bytes": 469,
+    "validity_ok": true,
+    "issuer_relationship": true,
+    "signature_valid": true
+  },
+  "errors": [],
+  "warnings": [],
+  "status": "VERIFIED_WITH_ISSUER",
+  "trusted_signature": true
+}

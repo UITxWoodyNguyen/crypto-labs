@@ -1,0 +1,13 @@
+Layout hashed by the server:  SHA-256( key || message )
+
+  |<-- 16 B -->|<-- 32 B -->|<------ 16 B ------>|<-- 26 B -->|
+  +------------+----------+------------------------+-----------+
+  | secret key | message  | 0x80 00..00 | bitlen64 | appended  |
+  |  (unknown) |   m      |   glue padding pad()   |   m'      |
+  +------------+----------+------------------------+-----------+
+  \_______ original hash input H(k||m) _____/
+                         ^ digest published by the server = internal state S_n after 64 bytes
+                           attacker loads S_n and keeps compressing m'  => H(k||m||pad||m')
+
+Forged message sent to server = m || pad || m'   (the key never appears; |k| must be known/guessed)
+pad = 0x80, then 0x00 bytes up to 56 mod 64, then the 64-bit big-endian bit length of (key||m) = 384 bits

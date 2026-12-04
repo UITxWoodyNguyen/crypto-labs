@@ -1,0 +1,21 @@
+=== Lab 4 - MD5 collision demo (Option B: two C++ programs) ===
+platform            : Linux-7.0.0-42-generic-x86_64-with-glibc2.43
+fastcoll            : /home/dell/tools/fastcoll/fastcoll  (generation time 4.55s, attempts 1)
+file size           : 998 bytes each (prefix 256 + 128 collision bytes + suffix 614)
+differing bytes     : 6 (first at offset 275)
+MD5(collision_A.cpp): 80751f8da001175f9ff5ff81a83ef7da
+MD5(collision_B.cpp): 80751f8da001175f9ff5ff81a83ef7da
+SHA-256(A)          : 6019e1e82f05d9237e0c02d8545cfe8a6d7ef3fa45857b7f4c14acf0a3936341
+SHA-256(B)          : 14d94b53a6157c73bfb57a015647bb11703a9c8d7451b23b1d1ffc95da0b37d1
+RESULT              : COLLISION CONFIRMED (MD5 equal, SHA-256 different)
+hashtool md5 collision_A.cpp: 80751f8da001175f9ff5ff81a83ef7da  Output/ubuntu/attacks/md5_collision/collision_A.cpp
+hashtool sha256 collision_A.cpp: 6019e1e82f05d9237e0c02d8545cfe8a6d7ef3fa45857b7f4c14acf0a3936341  Output/ubuntu/attacks/md5_collision/collision_A.cpp
+hashtool md5 collision_B.cpp: 80751f8da001175f9ff5ff81a83ef7da  Output/ubuntu/attacks/md5_collision/collision_B.cpp
+hashtool sha256 collision_B.cpp: 14d94b53a6157c73bfb57a015647bb11703a9c8d7451b23b1d1ffc95da0b37d1  Output/ubuntu/attacks/md5_collision/collision_B.cpp
+run collision_A: Program A: benign behaviour
+run collision_B: Program B: DIFFERENT behaviour (same MD5 as A)
+
+Why this works: MD5 is Merkle-Damgard. fastcoll finds two blocks that bring the internal state to the
+same value from the same prefix; any identical suffix then preserves the collision.
+This is a COLLISION (two inputs, attacker chooses prefix) - NOT a preimage attack: given a fixed
+digest, finding a matching input is still ~2^128 work for MD5.

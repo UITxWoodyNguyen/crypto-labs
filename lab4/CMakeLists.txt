@@ -32,6 +32,24 @@ message(STATUS "Suggested build dir: ${CMAKE_SOURCE_DIR}/build_${PLATFORM_NAME}_
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/../cmake")
 
 # Lab 4: Hash & PKI (needs both Crypto++ and OpenSSL)
+if(NOT WIN32)
+    find_path(CryptoPP_INCLUDE_DIR
+        NAMES aes.h
+        HINTS
+            "$ENV{HOME}/Desktop/nt219lib/cryptopp/include"
+            /usr/include/crypto++
+            /usr/local/include/crypto++
+    )
+    find_library(CryptoPP_LIBRARY
+        NAMES cryptopp
+        HINTS
+            "$ENV{HOME}/Desktop/nt219lib/cryptopp/gcc/lib"
+            "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}"
+            /usr/lib
+            /usr/lib64
+            /usr/local/lib
+    )
+endif()
 find_package(CryptoPP REQUIRED)
 
 if(WIN32)

@@ -1,0 +1,26 @@
+PASS [exit=1] unsupported algorithm md4 :: error: unsupported algorithm identifier: 'md4'
+PASS [exit=1] legacy md5 without --allow-legacy :: error: algorithm 'md5' is cryptographically broken (collision attacks); refusing. Use --allow-legacy for attack demonstrations only.
+PASS [exit=1] uppercase identifier SHA256 :: error: unsupported algorithm identifier: 'SHA256'
+PASS [exit=1] SHAKE without --outlen :: error: --outlen <bytes> is mandatory for shake256
+PASS [exit=1] fixed-size hash with --outlen :: error: --outlen is only valid for SHAKE (sha256 has a fixed 32-byte output)
+PASS [exit=1] SHAKE outlen above 1 MiB cap :: error: --outlen is out of range
+PASS [exit=1] non-numeric --outlen :: error: --outlen must be a non-negative integer
+PASS [exit=2] missing input file :: error: not a readable regular file: non_existent_file.bin
+PASS [exit=2] directory as input :: error: not a readable regular file: tests
+PASS [exit=1] no input given :: error: exactly one of --in FILE or --text STRING is required
+PASS [exit=1] both --in and --text :: error: exactly one of --in FILE or --text STRING is required
+PASS [exit=1] unknown option :: error: unknown option --turbo
+PASS [exit=1] bad --encode :: error: --encode must be hex|base64|raw
+PASS [exit=1] --stream and --mmap together :: error: specify only one of --stream, --mmap, --io
+PASS [exit=1] unknown command :: error: unknown command: frobnicate
+PASS [exit=2] KAT file missing :: error: cannot open KAT file: no_such_vectors.json
+PASS [exit=2] KAT file malformed JSON :: error: malformed KAT JSON: JSON parse error at byte 2: expected string key
+PASS [exit=4] KAT mismatch is a failure :: 
+PASS cert verified with issuer :: RESULT: VERIFIED_WITH_ISSUER
+PASS self-signed CA verified :: RESULT: SELF_SIGNED_VALID
+PASS [exit=3] leaf without issuer key (not trusted) :: RESULT: UNVERIFIED_NO_ISSUER -> certificate NOT trusted (fail closed)
+PASS [exit=3] leaf checked against itself as issuer :: RESULT: FAILED -> certificate NOT trusted (fail closed)
+PASS [exit=3] tampered TBS (Subject CN localhost->mocalhost) :: RESULT: FAILED -> certificate NOT trusted (fail closed)
+PASS [exit=3] tampered signature value :: RESULT: FAILED -> certificate NOT trusted (fail closed)
+PASS [exit=3] truncated certificate :: error: malformed certificate: cannot parse as PEM/DER X.509
+PASS [exit=3] garbage file as certificate :: error: malformed certificate: cannot parse as PEM/DER X.509

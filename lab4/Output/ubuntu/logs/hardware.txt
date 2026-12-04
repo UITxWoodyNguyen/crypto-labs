@@ -1,0 +1,22 @@
+date_utc: 2026-12-04T04:52:10Z
+kernel: Linux 7.0.0-42-generic #42-Ubuntu SMP PREEMPT_DYNAMIC Thu Oct 15 08:06:44 UTC 2026 x86_64
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+CPU(s):                                  8
+Model name:                              Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+CPU(s) scaling MHz:                      50%
+CPU max MHz:                             4600.0000
+CPU min MHz:                             400.0000
+L1d cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                8 MiB (1 instance)
+sha_ni/avx2/aes flags: aes avx2 
+               total        used        free      shared  buff/cache   available
+Mem:            14Gi       7.0Gi       228Mi       819Mi       8.4Gi       7.8Gi
+cpu governor: performance
+openssl: OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+compiler: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+build type: CMAKE_BUILD_TYPE:STRING=Release
+storage: NAME    ROTA TYPE;loop0      0 loop;loop1      0 loop;loop2      0 loop;loop3      0 loop;loop4      0 loop;loop5      0 loop;loop6      0 loop;loop8      0 loop;loop9      0 loop;loop10     0 loop;loop11     0 loop;loop12     0 loop;loop13     0 loop;loop14     0 loop;loop15     0 loop;loop16     0 loop;loop17     0 loop;loop18     0 loop;loop20     0 loop;loop21     0 loop;loop22     0 loop;loop23     0 loop;loop24     0 loop;loop25     0 loop;loop26     0 loop;loop27     0 loop;loop28     0 loop;loop29     0 loop;sda        0 disk;nvme0n1    0 disk;  (ROTA=0 => SSD)
