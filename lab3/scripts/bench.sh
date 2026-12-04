@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Benchmark theo protocol của lab (không cần Jupyter). Kết quả -> Output/ubuntu/{csv,logs}
-# Dùng: scripts/bench.sh [build_dir]   (mặc định: build_ubuntu_* đầu tiên)
+# Dùng: scripts/bench.sh [build_dir]   (mặc định: build_ubuntu_gcc)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-DIR="${1:-$(ls -d build_ubuntu_* 2>/dev/null | head -n1)}"
+DIR="${1:-build_ubuntu_gcc}"
 BIN="$DIR/rsatool"
 [ -x "$BIN" ] || { echo "Không thấy $BIN - hãy build trước (scripts/build_linux.sh)"; exit 1; }
 COMPILER="${DIR##*_}"

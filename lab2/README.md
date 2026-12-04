@@ -136,16 +136,15 @@ Tất cả lệnh bên dưới được chạy từ thư mục gốc `lab2/`, t�
 
 ### OpenSSL
 
-CMake tự ưu tiên các thư mục theo compiler:
+CMakeLists.txt chọn các thư mục theo compiler:
 
 | Nền tảng | MSVC | GCC/MinGW | Clang |
 |---|---|---|---|
 | Windows | `D:/UIT/NT219/libs/openssl/msvc` | `D:/UIT/NT219/libs/openssl/gcc` | `D:/UIT/NT219/libs/openssl/clang` |
 | Linux | `$HOME/Desktop/nt219lib/openssl/gcc` | `$HOME/Desktop/nt219lib/openssl/gcc` | `$HOME/Desktop/nt219lib/openssl/clang` |
 
-Có thể ghi đè bằng `-DOPENSSL_ROOT_DIR=...`. Nếu dùng OpenSSL hệ thống,
-đảm bảo `openssl`, header và thư viện tương ứng nằm trong PATH/include/library
-để `find_package(OpenSSL REQUIRED)` tìm được.
+Các đường dẫn trên đang được đặt trực tiếp trong `CMakeLists.txt`. Nếu dùng
+bộ OpenSSL khác, cập nhật cấu hình tương ứng trong file này trước khi configure.
 
 ### Ubuntu/Debian
 
@@ -162,7 +161,7 @@ python3 -m pip install --user matplotlib
 Cài CMake, Git và một trong các toolchain sau:
 
 - MSVC: Visual Studio Build Tools, workload **Desktop development with C++**,
-  sau đó mở **x64 Native Tools Command Prompt for VS 2022**.
+  sau đó mở x64 Visual Studio Developer Command Prompt.
 - MinGW-w64: dùng MSYS2 MinGW64/UCRT64, bảo đảm `g++.exe` và
   `mingw32-make.exe` có trong PATH.
 - Clang: LLVM/Clang và generator phù hợp.
@@ -177,8 +176,8 @@ scripts/build_linux.sh gcc
 scripts/build_linux.sh clang
 ```
 
-Script thực hiện configure, build, `ctest` và KAT. Xóa build hiện tại trước
-khi build lại:
+Script thực hiện configure, build và `ctest` (trong đó có KAT). Xóa build
+hiện tại trước khi build lại:
 
 ```bash
 scripts/build_linux.sh gcc --clean
@@ -226,11 +225,15 @@ scripts\build_windows.bat clang
 ```
 
 Script tự chọn thư mục `build_windows_msvc`, `build_windows_gcc` hoặc
-`build_windows_clang`, chạy test và KAT. Xóa build:
+`build_windows_clang`, rồi chạy `ctest` (trong đó có KAT). Xóa build:
 
 ```bat
 scripts\build_windows.bat msvc clean
 ```
+
+Lưu ý: CMake hiện bỏ qua các test đã đăng ký khi build bằng Clang trên
+Windows do ABI của các thư viện dependency; dùng MSVC hoặc MinGW/GCC để tạo
+evidence unit-test trên Windows.
 
 ### 5.4. Windows — CMake thủ công
 
@@ -238,8 +241,7 @@ MSVC (chạy trong x64 Native Tools Command Prompt):
 
 ```bat
 cd /d D:\UIT\NT219\crypto-labs\lab2
-cmake -S . -B build_windows_msvc -DCMAKE_BUILD_TYPE=Release ^
-  -DOPENSSL_ROOT_DIR=D:/UIT/NT219/libs/openssl/msvc
+cmake -S . -B build_windows_msvc -A x64 -DCMAKE_BUILD_TYPE=Release
 cmake --build build_windows_msvc --config Release
 ctest --test-dir build_windows_msvc -C Release --output-on-failure
 ```
@@ -248,8 +250,7 @@ MinGW-w64:
 
 ```bat
 cmake -S . -B build_windows_gcc -G "MinGW Makefiles" ^
-  -DCMAKE_BUILD_TYPE=Release ^
-  -DOPENSSL_ROOT_DIR=D:/UIT/NT219/libs/openssl/gcc
+  -DCMAKE_CXX_COMPILER=g++.exe -DCMAKE_BUILD_TYPE=Release
 cmake --build build_windows_gcc
 ctest --test-dir build_windows_gcc --output-on-failure
 ```
@@ -275,7 +276,7 @@ cd lab2
 ```powershell
 cd D:\UIT\NT219\crypto-labs\lab2
 Get-ChildItem release\windows
-& .\release\windows\aestool_gcc.exe --help
+& .\release\windows\aestool_msvc.exe --help
 ```
 
 ## 6. Sử dụng nhanh
@@ -484,8 +485,16 @@ Trên Windows:
 mkdir Output\windows\kat Output\windows\xval Output\windows\bench
 ```
 
-Các script build tự lưu KAT vào `Output/<OS>/kat/`. Có thể chuyển hướng
-stdout/stderr để lưu thêm log build, ctest và negative tests.
+Build scripts không ghi vào `Output/`; CTest vẫn chạy KAT. Để lưu kết quả
+KAT thủ công, tạo thư mục đích và chuyển hướng đầu ra:
+
+```bash
+mkdir -p Output/ubuntu/kat
+$AESTOOL --kat kat/vectors.json > Output/ubuntu/kat/result.txt 2>&1
+```
+
+Trên Windows, thay `Output/ubuntu` bằng `Output\windows` và dùng cú pháp
+PowerShell/CMD tương ứng. Chọn tên file mới nếu cần giữ lại kết quả cũ.
 
 ## 10. Benchmark và báo cáo
 

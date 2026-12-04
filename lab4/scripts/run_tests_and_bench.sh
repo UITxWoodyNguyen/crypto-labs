@@ -7,20 +7,21 @@
 #   WARMUP=2       warm-up seconds per case (lab: 1-2 s)
 #   QUICK=1        skip the 1 GiB files (smoke test only; NOT valid for the report)
 #   MD5_FASTCOLL=/path/to/md5_fastcoll   enable the MD5 collision demo
-#   BUILD_DIR=build   OS_DIR=Output/ubuntu
+#   BUILD_DIR=build_ubuntu_gcc   OS_DIR=Output/ubuntu
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
 OS_DIR="${OS_DIR:-Output/ubuntu}"
-BUILD_DIR="${BUILD_DIR:-build}"
+BUILD_DIR="${BUILD_DIR:-build_ubuntu_gcc}"
 BIN="$BUILD_DIR/hashtool"
-TEST_BIN="$BUILD_DIR/unit_tests"
+TEST_BIN="$BUILD_DIR/lab4_tests"
 LE_BIN="$BUILD_DIR/length_extension_demo"
 RUNS="${RUNS:-30}"
 WARMUP="${WARMUP:-2}"
 FAILS=0
 
 [[ -x "$BIN" ]] || { echo "ERROR: $BIN not found - build first (see README)"; exit 2; }
+[[ -x "$TEST_BIN" ]] || { echo "ERROR: $TEST_BIN not found - configure with BUILD_TESTS=ON and build first"; exit 2; }
 
 echo "=== [1/6] Khoi tao cau truc thu muc $OS_DIR ==="
 mkdir -p "$OS_DIR"/{test_results,benchmarks,logs} "$OS_DIR"/attacks/{md5_collision,length_extension}
@@ -41,11 +42,10 @@ echo "=== [2/6] Thong tin phan cung/OS (bang Hardware cho bao cao) ==="
 } | tee "$OS_DIR/logs/hardware.txt"
 
 echo "=== [3/6] Unit tests & NIST KATs ==="
-if [[ -x "$TEST_BIN" ]]; then
-  "$TEST_BIN" --gtest_output="json:$OS_DIR/test_results/gtest_report.json" 2>&1 | tee "$OS_DIR/logs/unit_tests.log" \
-    | tail -3 || FAILS=$((FAILS+1))
-  [[ ${PIPESTATUS[0]} -eq 0 ]] || FAILS=$((FAILS+1))
-fi
+"$TEST_BIN" > "$OS_DIR/logs/unit_tests.log" 2>&1
+TEST_RC=$?
+tail -3 "$OS_DIR/logs/unit_tests.log"
+[[ $TEST_RC -eq 0 ]] || { echo "Unit tests FAILED"; FAILS=$((FAILS+1)); }
 "$BIN" --kat tests/vectors/nist_hash_vectors.json | tee "$OS_DIR/test_results/kat_results.txt" | tail -2
 [[ ${PIPESTATUS[0]} -eq 0 ]] || { echo "KAT FAILED"; FAILS=$((FAILS+1)); }
 

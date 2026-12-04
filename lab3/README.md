@@ -1,96 +1,73 @@
-# Lab 3: RSA Hybrid Encryption
+# Lab 3 — RSA-OAEP and hybrid encryption
 
-## Objective
-Implement hybrid encryption combining RSA (asymmetric) with AES (symmetric) for efficient encryption of large messages.
+This C++17 lab provides the `rsatool` CLI for RSA-OAEP using SHA-256/MGF1 and
+automatic hybrid encryption with AES-256-GCM for larger messages.
 
-## Topics Covered
-- RSA key generation (2048, 3072, 4096-bit)
-- RSA encryption/decryption (OAEP padding)
-- Hybrid encryption: RSA-KEM + AES-GCM
-- Key encapsulation mechanisms (KEM)
-- Digital envelope / hybrid encryption pattern
+The repository-wide dependency paths, build matrix, and evidence-reading guide
+are in the [root README](../README.md).
 
-## Dependencies
-- **Crypto++** (RSA, AES-GCM, OAEP)
-- **OpenSSL** (RSA, EVP APIs for comparison)
+## Build
 
-## Source Structure (Planned)
+From `lab3/`:
+
+```bat
+scripts\build_windows_msvc.bat
+scripts\build_windows_mingw.bat
 ```
-lab3_rsa_hybrid/
-├── CMakeLists.txt
-├── src/
-│   ├── rsa_hybrid.hpp     # Hybrid encryption interface
-│   ├── rsa_hybrid.cpp     # Implementation
-│   ├── rsa_keys.hpp       # Key generation/serialization
-│   ├── kem.hpp            # Key encapsulation
-│   └── main.cpp           # CLI tool
-├── tests/
-│   └── test_rsa.cpp       # Unit tests
-└── kat/
-    └── vectors.json       # Test vectors
-```
-
-## Building
 
 ```bash
-# Windows GCC
-mkdir build_windows_gcc && cd build_windows_gcc
-cmake .. -G "MinGW Makefiles"
-cmake --build .
-
-# Linux GCC
-mkdir build_ubuntu_gcc && cd build_ubuntu_gcc
-cmake ..
-cmake --build .
+bash scripts/build_linux.sh gcc
+bash scripts/build_linux.sh clang
 ```
 
-## Usage (Planned)
+The helpers configure a Release build, build `rsatool`, and run CTest. The
+Linux build directory is `build_ubuntu_gcc` or `build_ubuntu_clang`; Windows
+uses `build_windows_msvc` or `build_windows_gcc`.
+
+To build manually with MSVC:
+
+```bat
+cmake -S . -B build_windows_msvc -A x64 -DCMAKE_BUILD_TYPE=Release
+cmake --build build_windows_msvc --config Release
+ctest --test-dir build_windows_msvc -C Release --output-on-failure
+```
+
+## CLI
+
+Show all options with `rsatool --help`. The main commands are:
+
+```text
+rsatool keygen --bits 3072|4096 --pub pub.pem --priv priv.pem
+rsatool encrypt (--in FILE | --text "...") --pub pub.pem [--out FILE] [--label L]
+rsatool decrypt (--in FILE | --text "...") --priv priv.pem [--out FILE] [--label L]
+rsatool bench [--what rsa|hybrid|all] [--bits 3072|4096|both] [--csv FILE]
+rsatool --kat tests/vectors/rsa_oaep_vectors.json
+```
+
+Example (create `work/` first):
 
 ```bash
-# Generate RSA key pair
-./rsa_hybrid_tool keygen --bits 3072 --out-private priv.pem --out-public pub.pem
-
-# Encrypt file (hybrid)
-./rsa_hybrid_tool encrypt --pub-key pub.pem --in large_file.dat --out encrypted.bin
-
-# Decrypt file
-./rsa_hybrid_tool decrypt --priv-key priv.pem --in encrypted.bin --out decrypted.dat
-
-# Benchmark
-./rsa_hybrid_tool bench --bits 2048 --data-size 1048576
+rsatool keygen --bits 3072 --pub work/public.pem --priv work/private.pem
+rsatool encrypt --pub work/public.pem --in work/plain.bin --out work/cipher.bin
+rsatool decrypt --priv work/private.pem --in work/cipher.bin --out work/recovered.bin
 ```
 
-## Hybrid Encryption Design
+Messages within the RSA-OAEP plaintext limit use direct RSA encryption;
+larger inputs use an AES-256-GCM envelope. Decryption detects the envelope
+format automatically. Keep the generated private key protected.
 
+## Tests and evidence
+
+```bash
+ctest --test-dir build_ubuntu_gcc --output-on-failure
 ```
-Sender                                    Receiver
------                                     --------
-Generate random AES-256 key (K)          
-Encrypt data with AES-GCM(K)     ──────▶  Decrypt with AES-GCM(K)
-Encrypt K with RSA-OAEP(pub)     ──────▶  Decrypt K with RSA-OAEP(priv)
-Send: (ciphertext, encrypted_K, iv, tag)
-```
 
-## Security Considerations
-- Use RSA-OAEP with SHA-256 (not PKCS#1 v1.5)
-- AES-GCM for authenticated encryption
-- Unique IV per encryption (96-bit for GCM)
-- Secure random for key generation
-- Constant-time RSA operations where possible
+CTest discovers the Catch2 RSA/negative tests and also runs the KAT runner.
+Benchmarking is separate from build and test; use `rsatool bench --help` or
+`scripts/bench.sh <build-directory>` / `scripts/bench.bat <build-directory>`.
+Those benchmark helpers write CSV and log files under `Output/`; use a new
+destination or back up existing results before replacing them.
 
-## Cross-Platform Latency Comparison
-
-| Platform | Compiler | RSA Bits | Operation | Time (ms) |
-|----------|----------|----------|-----------|-----------|
-| Windows | MSVC | 2048 | KeyGen | TBD |
-| Windows | MSVC | 2048 | Encapsulate | TBD |
-| Windows | MSVC | 2048 | Decapsulate | TBD |
-| Windows | GCC | 2048 | KeyGen | TBD |
-| Ubuntu | GCC | 2048 | KeyGen | TBD |
-| Ubuntu | Clang | 2048 | KeyGen | TBD |
-
-## References
-- [RFC 8017 - PKCS#1 v2.2](https://tools.ietf.org/html/rfc8017) (RSAES-OAEP)
-- [NIST SP 800-56B](https://csrc.nist.gov/publications/detail/sp/800-56b/rev-2/final) - RSA KEM
-- [Crypto++ RSA](https://www.cryptopp.com/wiki/RSA)
-- [OpenSSL EVP RSA](https://www.openssl.org/docs/man3.0/man7/EVP_PKEY-RSA.html)
+The detailed analysis is in [`docs/report.md`](docs/report.md). Existing run
+evidence is under `Output/windows/` and `Output/ubuntu/`; see the root README
+for the directory map and guidance on interpreting CSV/log results.

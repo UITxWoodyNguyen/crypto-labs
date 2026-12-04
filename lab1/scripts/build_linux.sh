@@ -16,7 +16,7 @@
 #
 # Env vars (optional):
 #     CRYPTOPP_ROOT     Crypto++ root (default: ~/Desktop/nt219lib/cryptopp)
-#     OPENSSL_ROOT_DIR  OpenSSL root per compiler (auto-detected if not set)
+# OpenSSL root is selected by CMakeLists.txt for the active compiler.
 
 set -euo pipefail
 
@@ -78,7 +78,7 @@ esac
 
 # Default library roots
 CRYPTOPP_ROOT="${CRYPTOPP_ROOT:-$HOME/Desktop/nt219lib/cryptopp}"
-OPENSSL_ROOT="${OPENSSL_ROOT_DIR:-$HOME/Desktop/nt219lib/openssl/$OPENSSL_COMPILER_SUBDIR}"
+OPENSSL_ROOT="$HOME/Desktop/nt219lib/openssl/$OPENSSL_COMPILER_SUBDIR"
 
 # Verify Crypto++ exists
 if [[ ! -d "$CRYPTOPP_ROOT/$CRYPTOPP_COMPILER_SUBDIR" ]]; then
@@ -108,48 +108,33 @@ echo "==========================================================================
 echo
 
 # Configure
-echo "== 1/4 Configure =="
+echo "== 1/3 Configure =="
 cmake -S . -B "$BUILD_DIR" \
     ${CMAKE_CXX_COMPILER} \
     -DCMAKE_BUILD_TYPE=Release \
-    -DCRYPTOPP_ROOT_DIR="$CRYPTOPP_ROOT" \
-    -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT" \
-    -GNinja
+    -DCRYPTOPP_ROOT_DIR="$CRYPTOPP_ROOT"
 if [[ $? -ne 0 ]]; then
     echo "[ERROR] Configure failed."
     exit 1
 fi
 
 # Build
-echo "== 2/4 Build =="
-cmake --build "$BUILD_DIR" -j"$(nproc)"
+echo "== 2/3 Build =="
+cmake --build "$BUILD_DIR" --parallel
 if [[ $? -ne 0 ]]; then
     echo "[ERROR] Build failed."
     exit 1
 fi
 
 # Test
-echo "== 3/4 Test (ctest) =="
+echo "== 3/3 Test (ctest, includes KAT) =="
 (cd "$BUILD_DIR" && ctest --output-on-failure)
 if [[ $? -ne 0 ]]; then
     echo "[ERROR] Tests failed."
     exit 1
 fi
 
-# KAT
-echo "== 4/4 KAT (Known Answer Tests) =="
-EXE="$BUILD_DIR/aestool"
-if [[ ! -f "$EXE" ]]; then
-    echo "[ERROR] Executable not found: $EXE"
-    exit 1
-fi
-"$EXE" --kat kat/vectors.json
-if [[ $? -ne 0 ]]; then
-    echo "[ERROR] KAT failed."
-    exit 1
-fi
-
 echo
 echo "================================================================================"
-echo "SUCCESS! Binary: $LAB_DIR/$EXE"
+echo "SUCCESS! Build and CTest passed. Binary: $LAB_DIR/$BUILD_DIR/aestool"
 echo "================================================================================"

@@ -1,8 +1,11 @@
 @echo off
-REM Build + test voi MinGW-w64 (can cmake, mingw32-make, OpenSSL 3.x; dat OPENSSL_ROOT_DIR neu can)
+setlocal
+rem Build and test Lab 3 with MinGW-w64 GCC.
 cd /d "%~dp0.."
-if not exist build_windows_gcc mkdir build_windows_gcc
-cd build_windows_gcc
-cmake .. -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release || exit /b 1
-cmake --build . || exit /b 1
-ctest --output-on-failure
+where cmake >nul 2>nul || (echo ERROR: cmake not found in PATH & exit /b 1)
+where g++.exe >nul 2>nul || (echo ERROR: g++.exe not found in PATH & exit /b 1)
+cmake -S . -B build_windows_gcc -G "MinGW Makefiles" -DCMAKE_CXX_COMPILER=g++.exe -DCMAKE_BUILD_TYPE=Release || exit /b 1
+cmake --build build_windows_gcc --config Release || exit /b 1
+ctest --test-dir build_windows_gcc -C Release --output-on-failure
+if errorlevel 1 exit /b 1
+exit /b 0

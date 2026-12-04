@@ -18,6 +18,7 @@ set "LE_BIN=%BIN_DIR%\length_extension_demo.exe"
 set /a FAILS=0
 
 if not exist "%BIN%" (echo ERROR: %BIN% not found - build first, see README & exit /b 2)
+if not exist "%TEST_BIN%" (echo ERROR: %TEST_BIN% not found - build with BUILD_TESTS=ON first & exit /b 2)
 
 echo Using hashtool: %BIN%
 
@@ -38,10 +39,8 @@ powershell -NoProfile -Command ^
 type "%OS_DIR%\logs\hardware.txt"
 
 echo === [3/6] Unit tests ^& NIST KATs ===
-if exist "%TEST_BIN%" (
-  "%TEST_BIN%" > "%OS_DIR%\logs\unit_tests.log" 2>&1
-  if errorlevel 1 (echo UNIT TESTS FAILED & set /a FAILS+=1) else echo unit tests PASS
-)
+"%TEST_BIN%" > "%OS_DIR%\logs\unit_tests.log" 2>&1
+if errorlevel 1 (echo UNIT TESTS FAILED & set /a FAILS+=1) else echo unit tests PASS
 "%BIN%" --kat tests\vectors\nist_hash_vectors.json > "%OS_DIR%\test_results\kat_results.txt" 2>&1
 if errorlevel 1 (echo KAT FAILED & set /a FAILS+=1) else (echo KAT PASS & findstr /C:"KAT summary" "%OS_DIR%\test_results\kat_results.txt")
 

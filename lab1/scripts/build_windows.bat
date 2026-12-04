@@ -20,8 +20,7 @@ REM     scripts\build_windows.bat msvc clean
 REM
 REM Env vars (optional):
 REM     CRYPTOPP_ROOT     Crypto++ root (default: D:\UIT\NT219\libs\cryptopp)
-REM     OPENSSL_ROOT_DIR  OpenSSL root per compiler (auto-detected if not set)
-REM     MSVC_RUNTIME      MultiThreaded (/MT, default) or MultiThreadedDLL (/MD)
+REM OpenSSL roots and the MSVC runtime are selected by CMakeLists.txt.
 REM ===========================================================================
 
 cd /d "%~dp0\.."
@@ -76,26 +75,21 @@ if errorlevel 1 (
 REM Set compiler-specific variables
 if /I "%COMPILER%"=="msvc" (
     set "BUILD_DIR=build_windows_msvc"
-    set "GENERATOR=-G \"Visual Studio 18 2026\" -A x64"
     set "CMAKE_CXX_COMPILER="
     set "OPENSSL_ROOT_DIR=D:/UIT/NT219/libs/openssl/msvc"
-    if "%MSVC_RUNTIME%"=="" set "MSVC_RUNTIME=MultiThreaded"
-    set "RUNTIME_FLAG=-DCMAKE_MSVC_RUNTIME_LIBRARY=%MSVC_RUNTIME%"
     REM Check for cl.exe
     where cl >nul 2>nul
     if errorlevel 1 (
         echo [ERROR] MSVC compiler (cl.exe) not found.
-        echo Run from "x64 Native Tools Command Prompt for VS 2022"
+        echo Run from an x64 Visual Studio Developer Command Prompt.
         exit /b 1
     )
 )
 
 if /I "%COMPILER%"=="gcc" (
     set "BUILD_DIR=build_windows_gcc"
-    set "GENERATOR=-G \"MinGW Makefiles\""
     set "CMAKE_CXX_COMPILER=-DCMAKE_CXX_COMPILER=g++.exe"
     set "OPENSSL_ROOT_DIR=D:/UIT/NT219/libs/openssl/gcc"
-    set "RUNTIME_FLAG="
     where g++.exe >nul 2>nul
     if errorlevel 1 (
         echo [ERROR] g++.exe not found in PATH.
@@ -106,10 +100,8 @@ if /I "%COMPILER%"=="gcc" (
 
 if /I "%COMPILER%"=="clang" (
     set "BUILD_DIR=build_windows_clang"
-    set "GENERATOR=-G \"MinGW Makefiles\""
     set "CMAKE_CXX_COMPILER=-DCMAKE_CXX_COMPILER=clang++.exe"
     set "OPENSSL_ROOT_DIR=D:/UIT/NT219/libs/openssl/clang"
-    set "RUNTIME_FLAG="
     where clang++.exe >nul 2>nul
     if errorlevel 1 (
         echo [ERROR] clang++.exe not found in PATH.
@@ -132,19 +124,21 @@ echo ===========================================================================
 echo.
 
 REM Configure
-echo == 1/4 Configure ==
-cmake -S . -B "%BUILD_DIR%" %GENERATOR% %CMAKE_CXX_COMPILER% ^
-    -DCMAKE_BUILD_TYPE=Release ^
-    -DCRYPTOPP_ROOT_DIR="%CRYPTOPP_ROOT%" ^
-    -DOPENSSL_ROOT_DIR="%OPENSSL_ROOT_DIR%" ^
-    %RUNTIME_FLAG%
+echo == 1/3 Configure ==
+if /I "%COMPILER%"=="msvc" (
+    cmake -S . -B "%BUILD_DIR%" -A x64 %CMAKE_CXX_COMPILER% ^
+        -DCMAKE_BUILD_TYPE=Release -DCRYPTOPP_ROOT_DIR="%CRYPTOPP_ROOT%"
+) else (
+    cmake -S . -B "%BUILD_DIR%" -G "MinGW Makefiles" %CMAKE_CXX_COMPILER% ^
+        -DCMAKE_BUILD_TYPE=Release -DCRYPTOPP_ROOT_DIR="%CRYPTOPP_ROOT%"
+)
 if errorlevel 1 (
     echo [ERROR] Configure failed.
     exit /b 1
 )
 
 REM Build
-echo == 2/4 Build ==
+echo == 2/3 Build ==
 cmake --build "%BUILD_DIR%" --config Release
 if errorlevel 1 (
     echo [ERROR] Build failed.
@@ -152,7 +146,7 @@ if errorlevel 1 (
 )
 
 REM Test
-echo == 3/4 Test (ctest) ==
+echo == 3/3 Test (ctest, includes KAT) ==
 pushd "%BUILD_DIR%"
 ctest -C Release --output-on-failure
 set "CTEST_RC=!ERRORLEVEL!"
@@ -162,22 +156,8 @@ if not "!CTEST_RC!"=="0" (
     exit /b 1
 )
 
-REM KAT
-echo == 4/4 KAT (Known Answer Tests) ==
-set "EXE=%BUILD_DIR%\aestool.exe"
-if not exist "!EXE!" set "EXE=%BUILD_DIR%\Release\aestool.exe"
-if not exist "!EXE!" (
-    echo [ERROR] Executable not found: !EXE!
-    exit /b 1
-)
-"!EXE!" --kat kat\vectors.json
-if errorlevel 1 (
-    echo [ERROR] KAT failed.
-    exit /b 1
-)
-
 echo.
 echo ================================================================================
-echo SUCCESS! Binary: %CD%\!EXE!
+echo SUCCESS! Build and CTest passed. Binary directory: %CD%\%BUILD_DIR%
 echo ================================================================================
 exit /b 0
