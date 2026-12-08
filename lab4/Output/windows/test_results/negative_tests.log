@@ -1,5 +1,5 @@
 hashtool: D:\UIT\NT219\crypto-labs\lab4\build_windows_msvc\Release\hashtool.exe
-started: Fri 12/04/2026 15:22:25.31
+started: Tue 12/08/2026  7:29:31.00
 PASS [exit=1] [rejected] unsupported algorithm md4
 PASS [exit=1] [rejected] legacy md5 without --allow-legacy
 PASS [exit=1] [rejected] SHAKE without --outlen
@@ -12,6 +12,8 @@ PASS [exit=1] [rejected] unknown option
 PASS [exit=1] [rejected] bad --encode
 PASS [exit=1] [rejected] unknown command
 PASS [exit=2] [rejected] KAT file missing
+PASS [exit=1] [rejected] gen-data zero seed rejected
+PASS [exit=1] [rejected] gen-data zero size rejected
 PASS [exit=3] [rejected] leaf without issuer key - not trusted
 PASS [exit=3] [rejected] leaf as its own issuer
 PASS [exit=3] [rejected] tampered TBS subject CN

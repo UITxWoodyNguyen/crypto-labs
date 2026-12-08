@@ -1,9 +1,9 @@
 [ok] custom SHA-256 matches OpenSSL for lengths 0..300
 [server] message           : user=alice&role=guest&amount=100
-[server] naive MAC H(k||m) : 0a61dafbd435e893a820378333e215e55c8ab1625d16b5d2143712d143b1dbd3
+[server] naive MAC H(k||m) : 5951566516a16e331292923faa20352bd8fe709056bf8749dab944ad899847a3
 [attacker] forgery ACCEPTED by naive-MAC server with guessed |k| = 16
 [attacker] forged message (hex): 757365723d616c69636526726f6c653d677565737426616d6f756e743d3130308000000000000000000000000000018026726f6c653d61646d696e26616d6f756e743d31303030303030
-[attacker] forged MAC          : fc58271576902653ceb626907938039a84062bddc99c066b502a9197341de248
+[attacker] forged MAC          : 97dee1b5be80e530de9e459661defdc42c2e439e5c62d9d39e7be21dc53135a4
 [check] wrong |k| guess accepted? no (as expected)
 [mitigation] HMAC-SHA256(k, forged) != forged MAC : resists
 [mitigation] SHA3-256(k||forged)   != forged MAC : resists  (sponge: output is truncated state, capacity never exposed)

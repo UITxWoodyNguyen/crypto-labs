@@ -1,2 +1,2 @@
-TEST KEY (offline sandbox only): 284b525420e6efbb5c643afcefdfcd61
+TEST KEY (offline sandbox only): 94792261ee787837afa9c01b5c3979b5
 attack result: forged MAC verified by H(k||m') oracle

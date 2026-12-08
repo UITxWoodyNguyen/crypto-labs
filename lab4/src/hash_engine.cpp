@@ -228,4 +228,45 @@ HashResult hash_file(const AlgoInfo& a, const std::string& path, size_t outlen, 
   return r;
 }
 
+uint32_t recommended_ops_per_block(uint64_t file_size_bytes) {
+  if (file_size_bytes == 0) return kMaxAutoOpsPerBlock;
+  uint64_t ops = kBenchTargetBlockBytes / file_size_bytes;
+  ops = std::clamp<uint64_t>(ops, 1, kMaxAutoOpsPerBlock);
+  return static_cast<uint32_t>(ops);
+}
+
+void generate_synthetic_file(const std::string& path, uint64_t size_bytes, uint64_t seed) {
+  // Synthetic benchmark payload ONLY: deterministic xorshift64 (never use for keys/IVs/nonces).
+  if (seed == 0) throw Error(EXIT_USAGE, "synthetic data seed must be non-zero");
+  if (size_bytes == 0) throw Error(EXIT_USAGE, "synthetic file size must be >= 1 byte");
+  if (size_bytes > kMaxSyntheticFileBytes)
+    throw Error(EXIT_USAGE, "synthetic file size exceeds the 16 GiB safety cap");
+
+  std::ofstream f(u8path_of(path), std::ios::binary | std::ios::trunc);
+  if (!f) throw Error(EXIT_IO, "cannot create synthetic data file: " + path);
+
+  std::vector<uint8_t> buf(kStreamBuf);
+  uint64_t x = seed;
+  uint64_t remaining = size_bytes;
+  while (remaining > 0) {
+    const size_t chunk = static_cast<size_t>(std::min<uint64_t>(remaining, buf.size()));
+    size_t pos = 0;
+    while (pos < chunk) {
+      x ^= x << 13;
+      x ^= x >> 7;
+      x ^= x << 17;
+      const size_t take = std::min<size_t>(8, chunk - pos);
+      for (size_t k = 0; k < take; ++k) {
+        buf[pos + k] = static_cast<uint8_t>((x >> (8 * k)) & 0xFFu);
+      }
+      pos += take;
+    }
+    f.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(chunk));
+    if (!f) throw Error(EXIT_IO, "write error while generating synthetic file: " + path);
+    remaining -= chunk;
+  }
+  f.flush();
+  if (!f) throw Error(EXIT_IO, "flush error while generating synthetic file: " + path);
+}
+
 }  // namespace lab4

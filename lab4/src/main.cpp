@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <set>
@@ -42,13 +43,17 @@ void print_usage(std::ostream& o) {
                 [--encode hex|base64|raw] [--stream | --mmap | --io stream|mmap] [--verbose]
   hashtool cert-verify --cert FILE [--issuer FILE] [--out report.json]
                 [--allow-legacy] [--ignore-validity]
+  hashtool gen-data --size <bytes> --out FILE [--seed 0x9e3779b97f4a7c15]
   hashtool bench --algo <alg> --in FILE [--io stream|mmap] [--runs 30] [--warmup-sec 2]
-                [--size-label 1MB] [--os-label ubuntu] [--csv FILE] [--outlen N]
+                [--ops-per-block N] [--size-label 1MB] [--os-label ubuntu]
+                [--data-seed 0x9e3779b97f4a7c15] [--csv FILE] [--outlen N]
   hashtool --kat vectors.json [--verbose]
   hashtool --list-algos | --version | --help
 
 Algorithms: sha224 sha256 sha384 sha512 sha3-224 sha3-256 sha3-384 sha3-512 shake128 shake256
 (SHAKE requires --outlen <bytes>.  md5/sha1 need --allow-legacy and exist for attack demos only.)
+(gen-data generates repeatable synthetic benchmark payloads ONLY — never for keys/IVs/nonces.)
+(bench default ops-per-block: adaptive ~128 MiB/block, clamped to [1, 1000] ops/block.)
 
 Exit codes: 0 ok | 1 usage/unsupported parameter | 2 I/O error | 3 verification failed | 4 crypto/KAT failure
 )";
@@ -97,6 +102,87 @@ double parse_double(const std::string& s, const char* what) {
     return v;
   } catch (...) { throw Error(EXIT_USAGE, std::string(what) + " must be a number in [0,3600]"); }
 }
+
+uint64_t parse_seed_u64(const std::string& s, const char* what) {
+  if (s.empty()) throw Error(EXIT_USAGE, std::string(what) + " must not be empty");
+  int base = 10;
+  std::string digits = s;
+  if (s.rfind("0x", 0) == 0 || s.rfind("0X", 0) == 0) {
+    base = 16;
+    digits = s.substr(2);
+    if (digits.empty() || digits.size() > 16 ||
+        !std::all_of(digits.begin(), digits.end(), [](unsigned char c) { return std::isxdigit(c) != 0; }))
+      throw Error(EXIT_USAGE, std::string(what) + " has invalid hexadecimal digits");
+  } else {
+    if (digits.size() > 20 ||
+        !std::all_of(digits.begin(), digits.end(), [](unsigned char c) { return std::isdigit(c) != 0; }))
+      throw Error(EXIT_USAGE, std::string(what) + " must be a positive integer or 0x-hex");
+  }
+  try {
+    size_t pos = 0;
+    uint64_t v = std::stoull(digits, &pos, base);
+    if (pos != digits.size() || v == 0)
+      throw Error(EXIT_USAGE, std::string(what) + " must be a non-zero 64-bit unsigned integer");
+    return v;
+  } catch (const Error&) {
+    throw;
+  } catch (...) {
+    throw Error(EXIT_USAGE, std::string(what) + " is out of uint64 range");
+  }
+}
+
+std::string format_seed_hex(uint64_t seed) {
+  std::ostringstream oss;
+  oss << "0x" << std::hex << std::nouppercase << std::setw(16) << std::setfill('0') << seed;
+  return oss.str();
+}
+
+double t_critical_95(size_t df) {
+  static constexpr double kTable[30] = {
+      12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+      2.201,  2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+      2.080,  2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042};
+  if (df == 0) return 0.0;
+  if (df <= 30) return kTable[df - 1];
+  if (df < 40) return 2.042;
+  if (df < 60) return 2.021;
+  if (df < 120) return 2.000;
+  return 1.980;
+}
+
+struct BenchStats {
+  size_t n = 0;
+  double mean = 0.0;
+  double median = 0.0;
+  double stddev = 0.0;
+  double ci_lo = 0.0;
+  double ci_hi = 0.0;
+};
+
+BenchStats compute_bench_stats(std::vector<double> v) {
+  BenchStats s;
+  s.n = v.size();
+  if (v.empty()) return s;
+  std::sort(v.begin(), v.end());
+  s.median = (v.size() % 2 != 0) ? v[v.size() / 2] : 0.5 * (v[v.size() / 2 - 1] + v[v.size() / 2]);
+  double sum = 0.0;
+  for (double x : v) sum += x;
+  s.mean = sum / static_cast<double>(v.size());
+  if (v.size() > 1) {
+    double acc = 0.0;
+    for (double x : v) acc += (x - s.mean) * (x - s.mean);
+    s.stddev = std::sqrt(acc / static_cast<double>(v.size() - 1));
+    const double half = t_critical_95(v.size() - 1) * s.stddev / std::sqrt(static_cast<double>(v.size()));
+    s.ci_lo = s.mean - half;
+    s.ci_hi = s.mean + half;
+  } else {
+    s.ci_lo = s.mean;
+    s.ci_hi = s.mean;
+  }
+  return s;
+}
+
+volatile uint8_t g_bench_sink = 0;  // prevents optimizer from discarding digest work
 
 void write_stdout_raw(const Bytes& b) {
 #ifdef _WIN32
@@ -169,6 +255,18 @@ int cmd_hash(const Args& a) {
   return EXIT_OK;
 }
 
+// ------------------------------------------------------------------ gen-data
+int cmd_gen_data(const Args& a) {
+  if (!a.kv.count("size") || !a.kv.count("out"))
+    throw Error(EXIT_USAGE, "gen-data requires --size and --out");
+  uint64_t size = parse_uint(a.get("size"), "--size", kMaxSyntheticFileBytes);
+  uint64_t seed = a.kv.count("seed") ? parse_seed_u64(a.get("seed"), "--seed") : kDefaultBenchSeed;
+  std::string out = a.get("out");
+  generate_synthetic_file(out, size, seed);
+  std::cout << "generated " << out << " (" << size << " bytes, seed=" << format_seed_hex(seed) << ")\n";
+  return EXIT_OK;
+}
+
 // ------------------------------------------------------------------ bench
 int cmd_bench(const Args& a) {
   if (!a.kv.count("algo") || !a.kv.count("in")) throw Error(EXIT_USAGE, "bench requires --algo and --in");
@@ -183,27 +281,73 @@ int cmd_bench(const Args& a) {
   std::string path = a.get("in");
   std::string os_label = a.get("os-label", "unknown"), size_label = a.get("size-label", "custom");
   std::string io_label = mode == IoMode::Mmap ? "mmap" : "stream";
+  std::string data_seed = a.get("data-seed", "external");
 
   // Warm-up: stabilise page cache, allocator, CPU frequency (>= 1 pass).
   auto w0 = std::chrono::steady_clock::now();
   uint64_t size = 0;
-  do { size = hash_file(algo, path, outlen, mode).bytes_processed; }
-  while (std::chrono::duration<double>(std::chrono::steady_clock::now() - w0).count() < warm);
+  do {
+    HashResult wr = hash_file(algo, path, outlen, mode);
+    size = wr.bytes_processed;
+    if (!wr.digest.empty()) g_bench_sink = static_cast<uint8_t>(g_bench_sink ^ wr.digest[0]);
+  } while (std::chrono::duration<double>(std::chrono::steady_clock::now() - w0).count() < warm);
+
+  uint32_t ops_per_block = a.kv.count("ops-per-block")
+                               ? static_cast<uint32_t>(parse_uint(a.get("ops-per-block"), "--ops-per-block", 100000))
+                               : recommended_ops_per_block(size);
+  if (ops_per_block < 1) throw Error(EXIT_USAGE, "--ops-per-block must be >= 1");
+  const uint64_t block_bytes = size * static_cast<uint64_t>(ops_per_block);
 
   std::ostringstream rows;
-  const char* header = "os,algorithm,io_mode,size_label,size_bytes,run_id,elapsed_ms,throughput_mbps,cpu_ms\n";
+  const char* header =
+      "os,algorithm,io_mode,size_label,size_bytes,ops_per_block,block_bytes,run_id,"
+      "block_elapsed_ms,elapsed_ms,throughput_mbps,cpu_ms,warmup_sec,data_seed\n";
+  std::vector<double> mbps_samples;
+  std::vector<double> op_ms_samples;
+  mbps_samples.reserve(static_cast<size_t>(runs));
+  op_ms_samples.reserve(static_cast<size_t>(runs));
+
   for (int i = 1; i <= runs; ++i) {
     double c0 = process_cpu_seconds();
     auto t0 = std::chrono::steady_clock::now();
-    HashResult r = hash_file(algo, path, outlen, mode);
-    double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    double cpu = process_cpu_seconds() - c0;
-    char buf[320];
-    std::snprintf(buf, sizeof buf, "%s,%s,%s,%s,%llu,%d,%.4f,%.2f,%.4f\n", os_label.c_str(), algo.name.c_str(),
-                  io_label.c_str(), size_label.c_str(), (unsigned long long)size, i, el * 1000.0,
-                  el > 0 ? ((double)r.bytes_processed / 1048576.0) / el : 0.0, cpu * 1000.0);
+    uint64_t processed_in_block = 0;
+    for (uint32_t op = 0; op < ops_per_block; ++op) {
+      HashResult r = hash_file(algo, path, outlen, mode);
+      processed_in_block += r.bytes_processed;
+      if (!r.digest.empty()) g_bench_sink = static_cast<uint8_t>(g_bench_sink ^ r.digest[0]);
+    }
+    double block_el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    double block_cpu = process_cpu_seconds() - c0;
+    double block_el_ms = block_el * 1000.0;
+    double op_el_ms = block_el_ms / static_cast<double>(ops_per_block);
+    double op_cpu_ms = (block_cpu * 1000.0) / static_cast<double>(ops_per_block);
+    double mbps = block_el > 0.0 ? (static_cast<double>(processed_in_block) / 1048576.0) / block_el : 0.0;
+
+    mbps_samples.push_back(mbps);
+    op_ms_samples.push_back(op_el_ms);
+
+    char buf[512];
+    std::snprintf(buf, sizeof buf,
+                  "%s,%s,%s,%s,%llu,%u,%llu,%d,%.4f,%.4f,%.2f,%.4f,%.2f,%s\n",
+                  os_label.c_str(), algo.name.c_str(), io_label.c_str(), size_label.c_str(),
+                  (unsigned long long)size, ops_per_block, (unsigned long long)processed_in_block, i,
+                  block_el_ms, op_el_ms, mbps, op_cpu_ms, warm, data_seed.c_str());
     rows << buf;
   }
+
+  BenchStats tp = compute_bench_stats(mbps_samples);
+  BenchStats lat = compute_bench_stats(op_ms_samples);
+  std::ostringstream summary;
+  summary << std::fixed << std::setprecision(2)
+          << "[bench] os=" << os_label << " algo=" << algo.name << " io=" << io_label
+          << " size=" << size_label << " (" << size << " B) ops/block=" << ops_per_block
+          << " block=" << block_bytes << " B runs=" << runs << " warmup=" << warm << "s seed=" << data_seed
+          << " | throughput=" << tp.mean << " MiB/s (median=" << tp.median << ", std=" << tp.stddev
+          << ", 95%CI=[" << tp.ci_lo << ", " << tp.ci_hi << "])"
+          << std::setprecision(4)
+          << " | latency=" << lat.mean << " ms/op (median=" << lat.median << ", std=" << lat.stddev
+          << ", 95%CI=[" << lat.ci_lo << ", " << lat.ci_hi << "])\n";
+
   if (a.kv.count("csv")) {
     std::string p = a.get("csv");
     bool fresh = !std::filesystem::exists(u8path_of(p)) || std::filesystem::file_size(u8path_of(p)) == 0;
@@ -212,7 +356,9 @@ int cmd_bench(const Args& a) {
     if (fresh) f << header;
     f << rows.str();
     if (!f) throw Error(EXIT_IO, "CSV write error");
+    std::cout << summary.str();
   } else {
+    std::cerr << summary.str();
     std::cout << header << rows.str();
   }
   return EXIT_OK;
@@ -256,8 +402,13 @@ int dispatch(const std::vector<std::string>& v) {
   if (first == "hash")
     return cmd_hash(parse_args(v, 2, {"algo", "in", "text", "out", "outlen", "encode", "io"},
                                {"stream", "mmap", "verbose", "allow-legacy"}));
+  if (first == "gen-data")
+    return cmd_gen_data(parse_args(v, 2, {"size", "out", "seed"}, {}));
   if (first == "bench")
-    return cmd_bench(parse_args(v, 2, {"algo", "in", "io", "runs", "warmup-sec", "size-label", "os-label", "csv", "outlen"}, {}));
+    return cmd_bench(parse_args(v, 2,
+                                {"algo", "in", "io", "runs", "warmup-sec", "ops-per-block",
+                                 "size-label", "os-label", "csv", "outlen", "data-seed"},
+                                {}));
   if (first == "cert-verify")
     return cmd_cert(parse_args(v, 2, {"cert", "issuer", "out"}, {"allow-legacy", "ignore-validity"}));
   throw Error(EXIT_USAGE, "unknown command: " + first);

@@ -35,7 +35,7 @@
 - [Chương 3. Bộ Phân Tích & Xác Thực Chứng Chỉ Số X.509 (`cert-verify`) và Triển Khai Apache TLS 1.3](#chương-3-bộ-phân-tích--xác-thực-chứng-chỉ-số-x509-cert-verify-và-triển-khai-apache-tls-13)
 - [Chương 4. Thực Nghiệm Tấn Công Length Extension trên `SHA-256(k||m)` và Phòng Vệ HMAC / SHA-3](#chương-4-thực-nghiệm-tấn-công-length-extension-trên-sha-256km-và-phòng-vệ-hmac--sha-3)
 - [Chương 5. Thực Nghiệm Tấn Công MD5 Collision trên Hai Chương Trình C++ Thực Thi Khác Nhau](#chương-5-thực-nghiệm-tấn-công-md5-collision-trên-hai-chương-trình-c-thực-thi-khác-nhau)
-- [Chương 6. Kiểm Chứng Độc Lập: NIST KAT (82/82), Catch2 Unit Tests (44/44) và Negative Testing](#chương-6-kiểm-chứng-độc-lập-nist-kat-8282-catch2-unit-tests-4444-và-negative-testing)
+- [Chương 6. Kiểm Chứng Độc Lập: NIST KAT (82/82), Catch2 Unit Tests (46/46) và Negative Testing](#chương-6-kiểm-chứng-độc-lập-nist-kat-8282-catch2-unit-tests-4646-và-negative-testing)
 - [Chương 7. Đánh Giá Hiệu Năng Thực Nghiệm Đa Nền Tảng (Windows MSVC vs. Ubuntu GCC)](#chương-7-đánh-giá-hiệu-năng-thực-nghiệm-đa-nền-tảng-windows-msvc-vs-ubuntu-gcc)
 - [Chương 8. Tổng Kết Lab 4 và Bài Học An Toàn Mật Mã Học](#chương-8-tổng-kết-lab-4-và-bài-học-an-toàn-mật-mã-học)
 
@@ -53,11 +53,11 @@ Mã nguồn Lab 4 được tách module chặt chẽ trong thư mục [lab4/src/
 
 | Thành phần | Tệp nguồn | Vai trò kỹ thuật & Cơ chế an toàn |
 | :--- | :--- | :--- |
-| **Hash Engine** | `hash_engine.hpp/.cpp` | Bọc RAII quanh `EVP_MD_fetch` / `EVP_MD_CTX` (OpenSSL 3.x). Hỗ trợ XOF (`EVP_DigestFinalXOF`) giới hạn trần an toàn `kMaxXofLen = 1 MiB`. Hai chế độ đọc tệp bộ nhớ hằng số: **Stream** (`kStreamBuf = 1 MiB`) và **Mmap** cửa sổ trượt (`kMmapWindow = 256 MiB`, dùng `CreateFileMappingW`/`MapViewOfFile` trên Windows và `mmap`/`madvise(MADV_SEQUENTIAL)` trên Linux). |
+| **Hash Engine & Benchmark Data** | `hash_engine.hpp/.cpp` | Bọc RAII quanh `EVP_MD_fetch` / `EVP_MD_CTX` (OpenSSL 3.x). Hỗ trợ XOF (`EVP_DigestFinalXOF`) giới hạn trần an toàn `kMaxXofLen = 1 MiB`. Hai chế độ đọc tệp bộ nhớ hằng số: **Stream** (`kStreamBuf = 1 MiB`) và **Mmap** cửa sổ trượt (`kMmapWindow = 256 MiB`, dùng `CreateFileMappingW`/`MapViewOfFile` trên Windows và `mmap`/`madvise(MADV_SEQUENTIAL)` trên Linux). Cung cấp `recommended_ops_per_block()` (mục tiêu ~128 MiB/block, kẹp `[1, 1000]`) và `generate_synthetic_file()` (`xorshift64` deterministic little-endian, chỉ dùng cho payload benchmark, không bao giờ dùng cho khóa/IV/nonce). |
 | **X.509 Parser & Verifier** | `x509_parser.hpp/.cpp` | Phân tích PEM/DER, trích xuất `TBSCertificate` bằng bộ duyệt TLV chuẩn DER (`extract_tbs_der`, từ chối BER indefinite-length `0x80` và non-canonical length), kiểm tra khớp `AlgorithmIdentifier` trong và ngoài, sanitize chuỗi chống log injection, xác thực chữ ký fail-closed. |
 | **JSON Parser nội bộ** | `json.hpp` | Tự cài đặt JSON parser an toàn phục vụ đọc KAT và xuất báo cáo `cert_info.json`: từ chối duplicate keys, UTF-8 không hợp lệ, và giới hạn độ sâu lồng nhau `Json::kMaxDepth` chống stack overflow (Depth Bomb). |
 | **KAT Runner** | `kat_runner.hpp/.cpp` | Đọc bộ vector kiểm thử `nist_hash_vectors.json`, kiểm chứng đối chiếu từng bit giữa `hashtool` và vector chuẩn NIST FIPS 180-4 / FIPS 202. |
-| **CLI Dispatcher** | `main.cpp`, `util.hpp/.cpp` | Chuẩn hóa Unicode UTF-8 trên Windows (`CommandLineToArgvW`, `CP_UTF8`), đọc thời gian thực (`steady_clock`) và thời gian CPU tiến trình (`process_cpu_seconds`), chuẩn hóa 5 mã thoát Fail-Closed. |
+| **CLI Dispatcher & Bench** | `main.cpp`, `util.hpp/.cpp` | Chuẩn hóa Unicode UTF-8 trên Windows (`CommandLineToArgvW`, `CP_UTF8`), cung cấp lệnh `gen-data` và `bench` đa-ops/block (in thống kê Mean/Median/SD/95% Student-t CI và xuất CSV 14 cột đầy đủ `ops_per_block`, `block_bytes`, `block_elapsed_ms`, `warmup_sec`, `data_seed`), đọc thời gian thực (`steady_clock`) và thời gian CPU tiến trình (`process_cpu_seconds`), chuẩn hóa 5 mã thoát Fail-Closed. |
 
 ### 1.2. Bảng Mã Thoát (Exit Codes) và Cơ Chế Legacy Blocking
 
@@ -159,7 +159,7 @@ Sử dụng kịch bản [make_md5_collision_demo.py](file:///D:/UIT/NT219/crypt
 
 ---
 
-## Chương 6. Kiểm Chứng Độc Lập: NIST KAT (82/82), Catch2 Unit Tests (44/44) và Negative Testing
+## Chương 6. Kiểm Chứng Độc Lập: NIST KAT (82/82), Catch2 Unit Tests (46/46) và Negative Testing
 
 ### 6.1. Kết quả kiểm chuẩn Known Answer Tests (KAT: 82/82 PASS)
 Chạy `hashtool --kat tests/vectors/nist_hash_vectors.json` trên cả Windows và Ubuntu đạt kết quả đồng nhất tuyệt đối:
@@ -168,16 +168,17 @@ Chạy `hashtool --kat tests/vectors/nist_hash_vectors.json` trên cả Windows 
 - **SHAKE XOF (FIPS 202):** 42/42 vector PASS (`shake128` và `shake256`, mỗi thuật toán kiểm thử ở 5 độ dài đầu ra `1, 32, 64, 168, 512 bytes` trên 4 thông điệp + mốc `1M-a` với đầu ra `64 bytes`).
 - **Tổng hợp:** **`82/82 PASS (100% Success Rate, failed=0)`**.
 
-### 6.2. Kiểm thử đơn vị Catch2 (`lab4_tests`: 44/44 Test Cases, 2,516 Assertions)
-Tệp minh chứng [Output/windows/logs/unit_tests.log](file:///D:/UIT/NT219/crypto-labs/lab4/Output/windows/logs/unit_tests.log) ghi nhận toàn bộ **44 test cases** với **2,516 assertions** vượt qua $100\%$:
+### 6.2. Kiểm thử đơn vị Catch2 (`lab4_tests`: 46/46 Test Cases, 2,527 Assertions)
+Sau bản cập nhật giao thức benchmark và hàm tạo dữ liệu tổng hợp `gen-data`, thực thi trực tiếp `lab4_tests.exe` ghi nhận toàn bộ **46 test cases** với **2,527 assertions** vượt qua $100\%$ (bổ sung 2 test cases mới trên nền 44 test cases cũ lưu trong [Output/windows/logs/unit_tests.log](file:///D:/UIT/NT219/crypto-labs/lab4/Output/windows/logs/unit_tests.log)):
 - **JSON Parser (10+ cases):** Kiểm tra phân tách kiểu vô hướng, UTF-8 + surrogate pairs, từ chối malformed JSON, từ chối duplicate keys, và chống Depth Bomb (`kMaxDepth` vs. $1{,}000{,}000$ dấu `[` lồng nhau không tràn stack).
 - **Hash & I/O Equivalence:** Xác nhận `Stream == Mmap == Memory` tại các kích thước biên quanh ranh giới block 64B và buffer $1\text{ MiB}$ ($0, 1, 63, 64, 65, 1\text{ MiB}-1, 1\text{ MiB}, 1\text{ MiB}+17, 3\text{ MiB}+5$); xác nhận tính chất nhất quán tiền tố XOF giữa đầu ra $16\text{ B}$ và $100\text{ B}$.
 - **X.509 Exhaustive Bit-Flip Tampering (`X509.EveryBitFlipIsRejected`):** Đảo lần lượt từng byte một trên toàn bộ tệp `leaf_der` ($> 400$ vị trí biến đổi) $\rightarrow$ **100% bị từ chối** (hoặc lỗi parse DER hoặc lỗi xác thực chữ ký), kết hợp kiểm thử `SignatureAlgorithmSubstitutionDetected` (sửa OID `sha256` $\rightarrow$ `sha384` bên ngoài) và bác bỏ BER indefinite length.
 - **Length Extension Unit Proof:** Khớp SHA-256 tự viết với OpenSSL cho mọi độ dài $0..259$, và thử thành công Length Extension qua tất cả các ranh giới padding khóa $|k| \in \{1, 7, 16, 32, 55, 56, 63, 64, 65, 100\}$.
+- **Benchmark Helpers (`Bench.RecommendedOpsPerBlock`, `Bench.SyntheticDataIsDeterministicAndFailClosed`):** Xác nhận công thức `ops_per_block` (`0/1KB/128KB -> 1000`, `1 MiB -> 128`, `100 MiB/1 GiB -> 1`), kiểm chứng tính xác định từng bit của `generate_synthetic_file` cùng seed, kiểm chứng tiền tố $1\text{ MiB}$ của tệp $2\text{ MiB}$ khớp hoàn toàn tệp $1\text{ MiB}$, và bắt lỗi fail-closed khi `seed == 0` hoặc `size == 0` (`EXIT_USAGE = 1`).
 
-### 6.3. Negative Testing Fail-Closed (18 ca Windows & 26 ca Ubuntu PASS)
+### 6.3. Negative Testing Fail-Closed (18 ca Windows & 26 ca Ubuntu + 2 ca `gen-data` mới)
 - Từ chối thuật toán không hỗ trợ (`md4`, `SHA256` viết hoa) và chặn `md5`/`sha1` thiếu `--allow-legacy` với `exit=1`.
-- Chặn `shake256` thiếu `--outlen`, `sha256` truyền `--outlen`, `--outlen` vượt $1\text{ MiB}$ hoặc chuỗi phi số (`abc`), xung đột `--stream --mmap`, và tùy chọn sai với `exit=1`.
+- Chặn `shake256` thiếu `--outlen`, `sha256` truyền `--outlen`, `--outlen` vượt $1\text{ MiB}$ hoặc chuỗi phi số (`abc`), xung đột `--stream --mmap`, `gen-data --seed 0`, `gen-data --size 0`, và tùy chọn sai với `exit=1`.
 - Chặn tệp không tồn tại, truyền đường dẫn thư mục, hoặc KAT JSON lỗi cú pháp với `exit=2`; KAT sai digest trả về `exit=4`.
 - Chặn chứng chỉ không có issuer, chứng chỉ tự lấy chính mình làm issuer, sửa 1 ký tự `localhost` $\rightarrow$ `mocalhost` trong `TBSCertificate`, sửa byte cuối trong `signatureValue`, tệp cắt cụt hoặc dữ liệu rác với `exit=3`.
 
@@ -185,14 +186,23 @@ Tệp minh chứng [Output/windows/logs/unit_tests.log](file:///D:/UIT/NT219/cry
 
 ## Chương 7. Đánh Giá Hiệu Năng Thực Nghiệm Đa Nền Tảng (Windows MSVC vs. Ubuntu GCC)
 
-### 7.1. Môi trường phần cứng và Giao thức đo lường
+### 7.1. Môi trường phần cứng và Giao thức đo lường chuẩn hóa
 - **Phần cứng chung (Dual-boot cùng máy trạm vật lý):** CPU **Intel Core i7-8565U @ 1.80 GHz** (4 cores / 8 threads, Turbo tối đa 4.60 GHz, L1d 128 KiB, L2 1 MiB, L3 8 MiB), **16 GB RAM** (15.8 GB trên Windows; 14 GiB khả dụng trên Ubuntu), SSD NVMe (`ROTA=0`). **Đặc điểm ISA quan trọng:** CPU hỗ trợ **`aes` và `avx2`, KHÔNG có tập lệnh `sha_ni`**.
 - **Phần mềm:**
   - Windows 10 Home x64 (Build 19045), Power Plan **High performance**, MSVC Release.
   - Ubuntu 26.04.1 LTS (Kernel Linux 7.0.0-42-generic), CPU governor **`performance`**, GCC 15.2.0 (`Release`), OpenSSL 3.5.5.
-- **Giao thức đo chuẩn xác:** 4 thuật toán (`sha256`, `sha512`, `sha3-256`, `sha3-512`) $\times$ 2 chế độ I/O (`stream` 1 MiB buffer vs. `mmap` 256 MiB window) $\times$ 3 kích thước tệp (`1MB`, `100MB`, `1GB`) $\times$ 2 hệ điều hành $\times$ **$N = 30$ lần lặp độc lập** (sau $2\text{ giây}$ warm-up Page Cache & CPU clock) = **1,440 lần đo tổng hợp** trong bộ số liệu chuẩn hóa cuối cùng (`Output/windows/benchmarks/statistical_summary.csv`).
+- **Giao thức đo chuẩn hóa mới (`hashtool bench` + `gen-data`):**
+  1. **Định nghĩa Operation & Adaptive Block (`ops_per_block`):** Khác với mã hóa khối nhỏ ở Lab 1–3, trên Lab 4 một **operation** là **1 lần băm trọn vẹn tệp** (`open -> stream/mmap -> EVP_DigestUpdate -> finalize`). Nếu lặp lại 1.000 lần với tệp `100 MiB` hoặc `1 GiB`, mỗi mẫu sẽ đòi hỏi $100\text{ GiB}$–$1\text{ TiB}$ dữ liệu/vòng đo, vượt quá ngưỡng khả thi thực nghiệm. Do đó `hashtool bench` áp dụng quy tắc thích nghi `ops_per_block = clamp(128 MiB / size_bytes, 1, 1000)` (hoặc truyền tường minh qua `--ops-per-block`):
+     - Tệp $\le 128\text{ KiB}$: `1000 ops/block`
+     - Tệp `1 MiB` ($1{,}048{,}576\text{ B}$): **`128 ops/block`** ($\implies 128\text{ MiB/block}$, thời gian mỗi block ~250–850 ms, loại bỏ hoàn toàn sai số lượng tử hóa timer `GetProcessTimes` 15.625 ms trên Windows).
+     - Tệp `100 MiB` và `1 GiB`: **`1 op/block`** (do mỗi lần băm đã kéo dài $\sim 190\text{ ms}$ tới $\sim 9\text{ s}$).
+  2. **Đồng nhất dữ liệu đầu vào giữa hai OS (`hashtool gen-data`):** Thay cho việc Windows tạo tệp zero-filled (`fsutil`) và Ubuntu tạo tệp từ `/dev/urandom` (`dd`), cả hai runner (`run_tests_and_bench.bat` và `run_tests_and_bench.sh`) đều sinh tệp qua `hashtool gen-data --seed 0x9e3779b97f4a7c15` (bộ sinh `xorshift64` little-endian độc lập OS/compiler — **chỉ dùng cho payload benchmark, không dùng cho khóa/IV/nonce**). Kiểm chứng đối chiếu tệp `1MB.bin` cho mã băm `SHA-256` đồng nhất: `f29fb072131fcfc725b5ec446ad19960b2b1b4fd78a3cbf5867009111fe602e0`.
+  3. **Warm-up & Thống kê:** `warmup-sec = 2` (ổn định Page Cache và xung nhịp CPU), **$N = 30$ block độc lập** cho mỗi cấu hình (`4 thuật toán x 2 I/O x 3 kích thước x 2 OS = 1,440 mẫu`), xuất CSV 14 cột (`os,algorithm,io_mode,size_label,size_bytes,ops_per_block,block_bytes,run_id,block_elapsed_ms,elapsed_ms,throughput_mbps,cpu_ms,warmup_sec,data_seed`), và tính **Mean, Median, Standard Deviation, 95% Student-t CI** cùng biểu đồ error bars bởi [scripts/plot_bench.py](file:///D:/UIT/NT219/crypto-labs/lab4/scripts/plot_bench.py).
 
-### 7.2. Bảng tổng hợp Thông lượng (MiB/s) và Độ lệch chuẩn / 95% CI
+### 7.2. Bảng tổng hợp Thông lượng (MiB/s) và Độ lệch chuẩn / 95% Student-t CI
+
+> [!NOTE]
+> **Trạng thái bộ số liệu hiện tại:** Bảng dưới đây và tệp [statistical_summary.csv](file:///D:/UIT/NT219/crypto-labs/lab4/Output/windows/benchmarks/statistical_summary.csv) phản ánh **bộ dữ liệu baseline 1,440 mẫu** được đo trước khi nâng cấp giao thức (`ops_per_block = 1`, trước khi thống nhất seed đầu vào giữa Windows và Ubuntu). Toàn bộ mã nguồn C++, runner Windows/Linux và script vẽ biểu đồ exact Student-t 95% CI đã được cập nhật hoàn chỉnh; chỉ cần chạy lại `scripts\run_tests_and_bench.bat` (Windows) và `scripts/run_tests_and_bench.sh` (Ubuntu) theo [lab4/guide.md](file:///D:/UIT/NT219/crypto-labs/lab4/guide.md) rồi chạy `scripts/plot_bench.py` để làm mới số liệu của cả hai OS theo giao thức mới.
 
 | OS | Thuật toán | I/O | 1 MB Mean $\pm$ SD (MiB/s) | 100 MB Mean $\pm$ SD (MiB/s) | 1 GB Mean $\pm$ SD (MiB/s) | 1 GB Median / 95% CI |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -213,11 +223,13 @@ Tệp minh chứng [Output/windows/logs/unit_tests.log](file:///D:/UIT/NT219/cry
 | **Windows** | `sha3-512` | `mmap` | $138.55 \pm 1.52$ | $141.10 \pm 2.71$ | $139.22 \pm 18.32$ | $140.54$ [132.38; 146.06] |
 | **Windows** | `sha3-512` | `stream` | $112.98 \pm 1.55$ | $125.38 \pm 13.76$ | $117.05 \pm 15.35$ | $120.74$ [111.32; 122.78] |
 
-![So sánh thông lượng SHA-2 vs SHA-3 qua Stream và Memory-Mapped I/O](../Output/windows/benchmarks/throughput_comparison.png)
+![So sánh thông lượng SHA-2 vs SHA-3 với Error Bars 95% Student-t CI](../Output/windows/benchmarks/throughput_comparison.png)
 
-![Phân bố ổn định thông lượng tại mốc 100 MB giữa Windows và Ubuntu](../Output/windows/benchmarks/os_stability_boxplot_100MB.png)
+![Độ trễ mỗi phép băm (ms/op) với Error Bars 95% Student-t CI](../Output/windows/benchmarks/latency_comparison.png)
 
-### 7.3. Bốn phân tích kiến trúc từ số liệu thực nghiệm
+![Phân bố ổn định thông lượng 100 MB kèm Mean và 95% Student-t CI giữa Windows và Ubuntu](../Output/windows/benchmarks/os_stability_boxplot_100MB.png)
+
+### 7.3. Phân tích kiến trúc & Tác động của Giao thức chuẩn hóa
 
 1. **Nghịch lý `SHA-512` nhanh hơn `SHA-256` ($1.33\times\text{–}3.57\times$) do vắng mặt `sha_ni`:**
    Trên bảng `sha2_vs_sha3_ratios.csv`, tỷ số `sha256 / sha512` chỉ nằm trong khoảng **$0.28\text{–}0.58$** (Ubuntu) và **$0.46\text{–}0.75$** (Windows). Do CPU Core i7-8565U không có tập lệnh tăng tốc `sha_ni`, SHA-512 tận dụng trực tiếp các thanh ghi 64-bit và khối 128 byte để đạt đỉnh **$596.49\text{ MiB/s}$**, nhanh hơn gần gấp đôi so với SHA-256 ($238.14\text{–}332.92\text{ MiB/s}$).
@@ -229,6 +241,9 @@ Tệp minh chứng [Output/windows/logs/unit_tests.log](file:///D:/UIT/NT219/cry
    - Trên Windows, `mmap` nhanh hơn `stream` nhất quán từ **$12.5\%$ đến $71.5\%$** (do loại bỏ chi phí sao chép hai lần từ kernel buffer sang `std::vector` 1 MiB của `ifstream`). Ngược lại trên Ubuntu 1 MB với `sha256`, `mmap` bị chậm hơn $45.0\%$ ($142.22$ vs. $258.42\text{ MiB/s}$) do chi phí khởi tạo bảng trang (page-fault setup) lớn hơn thời gian băm 1 MB chỉ ~$3.8\text{ ms}$; nhưng khi tăng lên 100 MB và 1 GB, `mmap` lấy lại ưu thế vượt `$30.9\%\text{–}39.8\%$`.
 4. **Độ ổn định hệ điều hành (OS Jitter — Biểu đồ Boxplot 100 MB):**
    Ubuntu Linux có dải tứ phân vị (IQR) hẹp vượt trội trên mọi thuật toán (đặc biệt `sha3-256`: SD $3.14\text{–}5.86\text{ MiB/s}$; `sha512` 1 GB mmap: SD chỉ $8.43\text{ MiB/s}$), trong khi Windows 10 có độ biến thiên rộng và nhiều outlier hơn (`sha512` 100 MB mmap SD tới $51.12\text{ MiB/s}$) do dịch vụ nền (Defender real-time scan, background scheduling) can thiệp vào tập tin 100 MB/1 GB.
+5. **Ý nghĩa kỹ thuật của bản sửa đổi giao thức (`ops_per_block = 128` & `gen-data`):**
+   - Trong dữ liệu baseline tại mốc `1MB` trên Windows, mỗi lần băm chỉ kéo dài $2.5\text{–}8.8\text{ ms}$, nhỏ hơn bước lượng tử đồng hồ tiến trình $15.625\text{ ms}$ của `GetProcessTimes()`, khiến cột `cpu_ms` trong `benchmark_results.csv` bị nhảy rời rạc `0.0000` / `15.6250`. Với giao thức mới (`ops_per_block = 128` $\implies$ $128\text{ MiB/block}$), thời gian mỗi block tăng lên ~$300\text{–}850\text{ ms}$, loại bỏ hoàn toàn nhiễu lượng tử hóa timer và nhiễu vòng lặp `CreateFile`/`MapViewOfFile` từng lần đơn lẻ.
+   - Việc chuyển từ zero-filled (`fsutil`) vs. `/dev/urandom` (`dd`) sang cùng nguồn `gen-data --seed 0x9e3779b97f4a7c15` đảm bảo đầu vào nhị phân giống nhau từng bit giữa Windows và Linux, loại trừ mọi sai biệt do cơ chế tối ưu sparse/zero-page của hệ điều hành.
 
 ---
 

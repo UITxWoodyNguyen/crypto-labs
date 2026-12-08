@@ -2,7 +2,8 @@
 rem Lab 4 - automated tests, negative tests, attacks and benchmark (Windows).
 rem Run from the lab4\ directory after building (MSVC: build_windows_msvc\Release).
 rem Optional environment variables:
-rem   RUNS=30  WARMUP=2  QUICK=1 (skip 1 GiB)  MD5_FASTCOLL=C:\path\md5_fastcoll.exe
+rem   RUNS=30  WARMUP=2  DATA_SEED=0x9e3779b97f4a7c15  OPS_PER_BLOCK=(adaptive)
+rem   QUICK=1 (skip 1 GiB)  MD5_FASTCOLL=C:\path\md5_fastcoll.exe
 rem   BIN_DIR=build_windows_msvc\Release   OS_DIR=Output\windows
 setlocal enabledelayedexpansion
 cd /d "%~dp0\.."
@@ -11,6 +12,9 @@ if not defined OS_DIR set "OS_DIR=Output\windows"
 if not defined BIN_DIR set "BIN_DIR=build_windows_msvc\Release"
 if not defined RUNS set "RUNS=30"
 if not defined WARMUP set "WARMUP=2"
+if not defined DATA_SEED set "DATA_SEED=0x9e3779b97f4a7c15"
+set "OPS_ARG="
+if defined OPS_PER_BLOCK set "OPS_ARG=--ops-per-block %OPS_PER_BLOCK%"
 set "BIN=%BIN_DIR%\hashtool.exe"
 for %%I in ("%BIN%") do set "BIN=%%~fI"
 set "TEST_BIN=%BIN_DIR%\lab4_tests.exe"
@@ -62,6 +66,9 @@ call :neg "unknown option"                     hash --algo sha256 --in %V% --tur
 call :neg "bad --encode"                       hash --algo sha256 --in %V% --encode rot13
 call :neg "unknown command"                    frobnicate
 call :neg "KAT file missing"                   --kat no_such_vectors.json
+call :neg "gen-data zero seed rejected"        gen-data --size 1024 --seed 0 --out "%TEMP%\lab4_zero_seed.bin"
+call :neg "gen-data zero size rejected"        gen-data --size 0 --out "%TEMP%\lab4_zero_size.bin"
+del "%TEMP%\lab4_zero_seed.bin" "%TEMP%\lab4_zero_size.bin" 2>nul
 
 echo --- X.509 evidence + tampering (needs openssl.exe in PATH) ---
 rem Apache Lounge ships openssl.exe; use it when none is in PATH
@@ -118,21 +125,30 @@ if defined MD5_FASTCOLL (
   if errorlevel 1 set /a FAILS+=1
 ) else echo (MD5_FASTCOLL not set - skipping collision demo)
 
-echo === [6/6] Benchmark (N=%RUNS%, warm-up %WARMUP%s, in-process timing) ===
+echo === [6/6] Benchmark (N=%RUNS%, warm-up %WARMUP%s, seed=%DATA_SEED%, adaptive ops/block) ===
 set "DATA=%TEMP%\lab4_bench_data"
 if not exist "%DATA%" mkdir "%DATA%"
-rem fsutil makes zero-filled files; hashing speed is data-independent for SHA-2/SHA-3.
-fsutil file createnew "%DATA%\1MB.bin" 1048576 >nul
-fsutil file createnew "%DATA%\100MB.bin" 104857600 >nul
+rem Deterministic fixed-seed synthetic *data* (identical across Windows & Linux; never used as keys).
+"%BIN%" gen-data --size 1048576 --seed %DATA_SEED% --out "%DATA%\1MB.bin" || set /a FAILS+=1
+"%BIN%" gen-data --size 104857600 --seed %DATA_SEED% --out "%DATA%\100MB.bin" || set /a FAILS+=1
 set "LABELS=1MB 100MB"
-if not "%QUICK%"=="1" (fsutil file createnew "%DATA%\1GB.bin" 1073741824 >nul & set "LABELS=1MB 100MB 1GB")
+if not "%QUICK%"=="1" ("%BIN%" gen-data --size 1073741824 --seed %DATA_SEED% --out "%DATA%\1GB.bin" || set /a FAILS+=1) & set "LABELS=1MB 100MB 1GB"
+for /f "tokens=1" %%H in ('"%BIN%" hash --algo sha256 --in "%DATA%\1MB.bin"') do set "DATA_1MB_SHA256=%%H"
+>>"%OS_DIR%\logs\hardware.txt" echo bench_data_seed: %DATA_SEED%
+>>"%OS_DIR%\logs\hardware.txt" echo bench_1MB_sha256: !DATA_1MB_SHA256!
+if defined OPS_PER_BLOCK (
+  >>"%OS_DIR%\logs\hardware.txt" echo bench_ops_per_block: %OPS_PER_BLOCK%
+) else (
+  >>"%OS_DIR%\logs\hardware.txt" echo bench_ops_per_block: adaptive(~128MiB/block)
+)
+echo bench_data_seed=%DATA_SEED%  bench_1MB_sha256=!DATA_1MB_SHA256!
 set "CSV=%OS_DIR%\benchmarks\benchmark_results.csv"
 if exist "%CSV%" del "%CSV%"
 for %%A in (sha256 sha512 sha3-256 sha3-512) do (
   for %%L in (%LABELS%) do (
     for %%M in (stream mmap) do (
       echo   %%A ^| %%L ^| %%M
-      "%BIN%" bench --algo %%A --in "%DATA%\%%L.bin" --io %%M --runs %RUNS% --warmup-sec %WARMUP% --size-label %%L --os-label windows --csv "%CSV%"
+      "%BIN%" bench --algo %%A --in "%DATA%\%%L.bin" --io %%M --runs %RUNS% --warmup-sec %WARMUP% --data-seed %DATA_SEED% %OPS_ARG% --size-label %%L --os-label windows --csv "%CSV%"
       if errorlevel 1 set /a FAILS+=1
     )
   )

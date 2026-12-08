@@ -433,3 +433,47 @@ TEST_CASE("LengthExtension.WrongKeyLengthGuessFails") {
   Bytes kf = key; kf.insert(kf.end(), f.forged_message.begin(), f.forged_message.end());
   CHECK((le::sha256(kf)) != (f.forged_mac));
 }
+
+// ======================================================================= benchmark helpers
+TEST_CASE("Bench.RecommendedOpsPerBlock") {
+  CHECK((recommended_ops_per_block(0)) == (1000u));
+  CHECK((recommended_ops_per_block(1024)) == (1000u));
+  CHECK((recommended_ops_per_block(128u * 1024u)) == (1000u));
+  CHECK((recommended_ops_per_block(1024u * 1024u)) == (128u));
+  CHECK((recommended_ops_per_block(100ULL * 1024ULL * 1024ULL)) == (1u));
+  CHECK((recommended_ops_per_block(1024ULL * 1024ULL * 1024ULL)) == (1u));
+}
+
+TEST_CASE("Bench.SyntheticDataIsDeterministicAndFailClosed") {
+  TmpDir t;
+  const std::string a1 = t.file("a1.bin");
+  const std::string a2 = t.file("a2.bin");
+  const std::string b1 = t.file("b1.bin");
+  const std::string diff = t.file("diff.bin");
+  const size_t two_mib = 2u * 1024u * 1024u;
+  const size_t one_mib = 1024u * 1024u;
+
+  generate_synthetic_file(a1, two_mib, kDefaultBenchSeed);
+  generate_synthetic_file(a2, two_mib, kDefaultBenchSeed);
+  generate_synthetic_file(b1, one_mib, kDefaultBenchSeed);
+  generate_synthetic_file(diff, one_mib, kDefaultBenchSeed + 1);
+
+  const AlgoInfo sha256 = lookup_algo("sha256");
+  const Bytes ha1 = hash_file(sha256, a1, 0, IoMode::Stream).digest;
+  const Bytes ha2 = hash_file(sha256, a2, 0, IoMode::Stream).digest;
+  CHECK(ha1 == ha2);
+
+  // Prefix consistency: first 1 MiB of 2 MiB file equals 1 MiB file byte-for-byte.
+  Bytes full2 = read_file(a1);
+  Bytes full1 = read_file(b1);
+  REQUIRE(full2.size() == two_mib);
+  REQUIRE(full1.size() == one_mib);
+  CHECK(std::equal(full1.begin(), full1.end(), full2.begin()));
+
+  const Bytes hdiff = hash_file(sha256, diff, 0, IoMode::Stream).digest;
+  CHECK(hdiff != hash_file(sha256, b1, 0, IoMode::Stream).digest);
+
+  // Fail closed on invalid seed / size.
+  CHECK((error_code_of([&] { generate_synthetic_file(t.file("z1.bin"), 1024, 0); })) == (EXIT_USAGE));
+  CHECK((error_code_of([&] { generate_synthetic_file(t.file("z2.bin"), 0, kDefaultBenchSeed); })) == (EXIT_USAGE));
+}

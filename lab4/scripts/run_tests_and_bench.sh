@@ -5,6 +5,8 @@
 # Environment knobs:
 #   RUNS=30        independent timed runs per case (lab requires N >= 30)
 #   WARMUP=2       warm-up seconds per case (lab: 1-2 s)
+#   DATA_SEED=0x9e3779b97f4a7c15   fixed PRNG seed for synthetic benchmark payloads (NEVER keys)
+#   OPS_PER_BLOCK= (empty => adaptive ~128 MiB/block: 128 for 1MB, 1 for 100MB/1GB)
 #   QUICK=1        skip the 1 GiB files (smoke test only; NOT valid for the report)
 #   MD5_FASTCOLL=/path/to/md5_fastcoll   enable the MD5 collision demo
 #   BUILD_DIR=build_ubuntu_gcc   OS_DIR=Output/ubuntu
@@ -18,6 +20,8 @@ TEST_BIN="$BUILD_DIR/lab4_tests"
 LE_BIN="$BUILD_DIR/length_extension_demo"
 RUNS="${RUNS:-30}"
 WARMUP="${WARMUP:-2}"
+DATA_SEED="${DATA_SEED:-0x9e3779b97f4a7c15}"
+OPS_PER_BLOCK="${OPS_PER_BLOCK:-}"
 FAILS=0
 
 [[ -x "$BIN" ]] || { echo "ERROR: $BIN not found - build first (see README)"; exit 2; }
@@ -76,6 +80,8 @@ neg "--stream and --mmap together"         hash --algo sha256 --in "$V" --stream
 neg "unknown command"                      frobnicate
 neg "KAT file missing"                     --kat no_such_vectors.json
 TMPD=$(mktemp -d); trap 'rm -rf "$TMPD"' EXIT
+neg "gen-data zero seed rejected"            gen-data --size 1024 --seed 0 --out "$TMPD/zero_seed.bin"
+neg "gen-data zero size rejected"            gen-data --size 0 --out "$TMPD/zero_size.bin"
 echo '{ broken json' > "$TMPD/bad.json"; neg "KAT file malformed JSON" --kat "$TMPD/bad.json"
 echo '{"tests":[{"id":"t","algo":"sha256","msg_text":"abc","expected_hex":"00"}]}' > "$TMPD/wrong.json"; neg "KAT mismatch is a failure" --kat "$TMPD/wrong.json"
 
@@ -115,13 +121,21 @@ if [[ -n "${MD5_FASTCOLL:-}" ]]; then
      --out-dir "$OS_DIR/attacks/md5_collision" --hashtool "$BIN" | tail -12 || FAILS=$((FAILS+1))
 else echo "(MD5_FASTCOLL not set - skipping collision demo; see README to build hashclash)"; fi
 
-echo "=== [6/6] Benchmark (N=$RUNS, warm-up ${WARMUP}s, in-process timing) ==="
+echo "=== [6/6] Benchmark (N=$RUNS, warm-up ${WARMUP}s, seed=${DATA_SEED}, adaptive ops/block) ==="
 DATA_DIR=$(mktemp -d /tmp/lab4_bench_XXXX)
 trap 'rm -rf "$TMPD" "$DATA_DIR"' EXIT
-SIZES=("1MB:1" "100MB:100"); [[ "${QUICK:-0}" == "1" ]] || SIZES+=("1GB:1024")
-for s in "${SIZES[@]}"; do   # random synthetic *data* (never used as keys)
-  dd if=/dev/urandom of="$DATA_DIR/${s%%:*}.bin" bs=1M count="${s##*:}" status=none
+SIZES=("1MB:1048576" "100MB:104857600"); [[ "${QUICK:-0}" == "1" ]] || SIZES+=("1GB:1073741824")
+for s in "${SIZES[@]}"; do   # deterministic fixed-seed synthetic *data* (never used as keys)
+  "$BIN" gen-data --size "${s##*:}" --seed "$DATA_SEED" --out "$DATA_DIR/${s%%:*}.bin" || FAILS=$((FAILS+1))
 done
+DATA_1MB_SHA256=$("$BIN" hash --algo sha256 --in "$DATA_DIR/1MB.bin" | awk '{print $1}')
+{
+  echo "bench_data_seed: $DATA_SEED"
+  echo "bench_1MB_sha256: $DATA_1MB_SHA256"
+  echo "bench_ops_per_block: ${OPS_PER_BLOCK:-adaptive(~128MiB/block)}"
+} | tee -a "$OS_DIR/logs/hardware.txt"
+OPS_ARG=()
+[[ -n "$OPS_PER_BLOCK" ]] && OPS_ARG=(--ops-per-block "$OPS_PER_BLOCK")
 CSV="$OS_DIR/benchmarks/benchmark_results.csv"; rm -f "$CSV"
 for algo in sha256 sha512 sha3-256 sha3-512; do
   for s in "${SIZES[@]}"; do
@@ -129,7 +143,8 @@ for algo in sha256 sha512 sha3-256 sha3-512; do
     for mode in stream mmap; do
       echo "  $algo | $label | $mode"
       "$BIN" bench --algo "$algo" --in "$DATA_DIR/$label.bin" --io "$mode" --runs "$RUNS" \
-        --warmup-sec "$WARMUP" --size-label "$label" --os-label ubuntu --csv "$CSV" || FAILS=$((FAILS+1))
+        --warmup-sec "$WARMUP" --data-seed "$DATA_SEED" "${OPS_ARG[@]}" \
+        --size-label "$label" --os-label ubuntu --csv "$CSV" || FAILS=$((FAILS+1))
     done
   done
 done

@@ -3,12 +3,14 @@
 This C++17 lab builds two executables:
 
 - `hashtool`: SHA-2, SHA-3, SHAKE, NIST KAT, X.509 certificate verification,
-  and hash benchmarks.
+  deterministic benchmark data generation (`gen-data`), and adaptive-block hash benchmarks.
 - `length_extension_demo`: an offline demonstration of SHA-256 length extension
   against the intentionally naive `SHA256(key || message)` construction.
 
 The repository-wide dependency paths, build matrix, and evidence-reading guide
-are in the [root README](../README.md).
+are in the [root README](../README.md). For step-by-step execution, benchmark,
+PKI/TLS, and attack instructions on both Windows and Ubuntu, see
+[guide.md](guide.md).
 
 ## Build
 
@@ -41,7 +43,8 @@ from the installation or fetched by CMake on first configure.
 hashtool hash --algo sha256 (--in FILE | --text "...") [--out FILE]
 hashtool hash --algo shake256 (--in FILE | --text "...") --outlen N
 hashtool cert-verify --cert FILE [--issuer FILE] [--out report.json]
-hashtool bench --algo sha256 --in FILE [--io stream|mmap] [--runs 30] [--csv FILE]
+hashtool gen-data --size 1048576 --out 1MB.bin [--seed 0x9e3779b97f4a7c15]
+hashtool bench --algo sha256 --in FILE [--io stream|mmap] [--runs 30] [--ops-per-block N] [--data-seed HEX] [--csv FILE]
 hashtool --kat tests/vectors/nist_hash_vectors.json
 hashtool --list-algos
 ```
@@ -74,6 +77,11 @@ Set `OS_DIR` to a new directory before running if you need to preserve the
 current evidence.
 
 The current saved evidence is under `Output/windows/` and `Output/ubuntu/`,
-including `test_results/`, `attacks/`, and `benchmarks/`. No narrative report
-is currently present under `docs/`; use those logs and CSVs directly. See the
-[root README](../README.md) for advice on interpreting them.
+including `test_results/`, `attacks/`, and `benchmarks/`. The full Lab 4
+technical report is in [docs/report.md](docs/report.md), and the cross-OS
+execution & benchmarking runbook is in [guide.md](guide.md). To regenerate the
+statistical summary CSVs and 95% Student-t CI plots from the CSV outputs, run:
+
+```bash
+python scripts/plot_bench.py --out-dir Output/windows/benchmarks --sync-docs-images ../docs/image/lab4
+```

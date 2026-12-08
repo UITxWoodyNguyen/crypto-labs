@@ -23,6 +23,18 @@ struct AlgoInfo {
 constexpr size_t kMaxXofLen = (size_t)1 << 20;  // 1 MiB cap on SHAKE output
 constexpr size_t kStreamBuf = (size_t)1 << 20;  // 1 MiB fixed read buffer
 constexpr uint64_t kMmapWindow = (uint64_t)256 << 20;  // 256 MiB mapped window
+constexpr uint64_t kDefaultBenchSeed = 0x9E3779B97F4A7C15ULL;
+constexpr uint64_t kBenchTargetBlockBytes = (uint64_t)128 << 20;  // ~128 MiB per timed block
+constexpr uint32_t kMaxAutoOpsPerBlock = 1000;
+constexpr uint64_t kMaxSyntheticFileBytes = (uint64_t)16 << 30;  // 16 GiB safety cap
+
+// Adaptive ops/block for file hashing benchmarks: small files repeat up to 1000 ops/block,
+// while multi-MiB/GiB files target ~128 MiB per timed block (clamped to [1, 1000]).
+uint32_t recommended_ops_per_block(uint64_t file_size_bytes);
+
+// Deterministic xorshift64 file generator for repeatable cross-OS benchmarks ONLY
+// (NEVER use for cryptographic keys, IVs, or nonces).
+void generate_synthetic_file(const std::string& path, uint64_t size_bytes, uint64_t seed = kDefaultBenchSeed);
 
 // Fail-closed lookup: unknown id, or legacy id without allow_legacy => Error(EXIT_USAGE).
 const AlgoInfo& lookup_algo(const std::string& name, bool allow_legacy = false);
