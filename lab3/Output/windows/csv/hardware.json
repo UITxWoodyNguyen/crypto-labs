@@ -10,7 +10,7 @@
   "compiler_flags": "/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT",
   "openssl_version": "OpenSSL 4.0.2 25 Aug 2026",
   "power_plan_or_governor": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
-  "timestamp_utc": "2026-12-08T02:25:50Z",
+  "timestamp_utc": "2026-12-08T02:57:40Z",
   "protocol": {
     "runs": 100,
     "keygen_runs": 100,

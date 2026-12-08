@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 
 cd /d "%~dp0\.."
-set "OUT_DIR=%CD%\Output\windows\bench"
+if not defined OUT_DIR set "OUT_DIR=%CD%\Output\windows\bench_v2"
 if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 
 if defined AESTOOL (
@@ -19,15 +19,17 @@ if defined AESTOOL (
     exit /b 1
 )
 
-call :run_bench 1MiB 500
+rem Unified protocol (v2): runs in [30, 100], backend-independent fixed ops/run (~16 MiB/run capped [1, 1000]).
+rem Baseline v1 CSVs remain preserved in Output\windows\bench\.
+call :run_bench 1MiB 100 16
 if errorlevel 1 exit /b 1
-call :run_bench 100MiB 100
+call :run_bench 100MiB 100 1
 if errorlevel 1 exit /b 1
-call :run_bench 1GiB 30
+call :run_bench 1GiB 30 1
 if errorlevel 1 exit /b 1
 exit /b 0
 
 :run_bench
-echo [INFO] %~1: %~2 runs ^> %OUT_DIR%\bench_windows_%~1.csv
-"%TOOL%" bench --sizes %~1 --runs %~2 --csv "%OUT_DIR%\bench_windows_%~1.csv"
+echo [INFO] %~1: %~2 runs, %~3 ops/run, warmup 1.5s ^> %OUT_DIR%\bench_windows_%~1.csv
+"%TOOL%" bench --sizes %~1 --runs %~2 --ops %~3 --warmup 1.5 --csv "%OUT_DIR%\bench_windows_%~1.csv"
 exit /b %errorlevel%

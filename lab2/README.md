@@ -516,7 +516,7 @@ $AESTOOL bench --sizes 64KiB,1MiB \
   --csv Output/ubuntu/bench/bench_computed.csv
 ```
 
-Theo protocol đầy đủ của lab:
+Theo protocol thống nhất (v2, runs trong khung 30–100, `ops/run` cố định theo payload và xuất mặc định vào `Output/<os>/bench_v2/` để bảo toàn CSV baseline v1 trong `Output/<os>/bench/`):
 
 ```bash
 scripts/bench.sh
@@ -528,8 +528,12 @@ Windows:
 scripts\bench.bat
 ```
 
-Các script tạo benchmark cho 1 MiB, 100 MiB và 1 GiB (30 lần cho 1 GiB;
-1 GiB có thể bỏ qua nếu không đủ RAM/thời gian).
+Các script tạo benchmark cho:
+- `1 MiB`: `--runs 100 --ops 16 --warmup 1.5`
+- `100 MiB`: `--runs 100 --ops 1 --warmup 1.5`
+- `1 GiB`: `--runs 30 --ops 1 --warmup 1.5`
+
+(Chi tiết từng bước cho cả Windows và Ubuntu xem thêm tại [guide.md](guide.md).)
 
 ### 10.2. Thống kê và đồ thị
 
@@ -539,21 +543,24 @@ chọn quan trọng:
 | Tùy chọn | Ý nghĩa |
 |---|---|
 | `--sizes` | Ví dụ `1MiB,100MiB,1GiB` |
-| `--runs` | Số lần chạy độc lập, nên `>= 30` |
+| `--runs` | Số lần chạy độc lập (khung khuyến nghị `30–100`, mặc định `100`) |
 | `--backends` | `table,ttable,computed` |
 | `--ref` | `all`, `openssl` hoặc `none` |
 | `--dir` | `enc`, `dec` hoặc `both` |
-| `--ops` | Số operation mỗi run; dùng `1000` khi cần bám literal đề |
+| `--ops` | Số operation mỗi run; `0` dùng quy tắc tất định theo size (`~16 MiB/run`, `1..1000`, ví dụ `<=16KiB -> 1000`, `1MiB -> 16`, `100MiB/1GiB -> 1`); truyền `--ops 1000` khi cần bám literal đề trên payload nhỏ |
 | `--warmup` | Thời gian warm-up |
-| `--target-sec` | Thời lượng mục tiêu mỗi run |
+| `--target-sec` | Tùy chọn bật lại auto-calibrate theo thời lượng mục tiêu nếu `> 0` (mặc định `0` = tắt) |
 | `--csv` | Đường dẫn CSV |
 
-Vẽ đồ thị:
+Vẽ đồ thị (trỏ tới `bench_v2` và `--out-dir Output/compare_v2` để không ghi đè baseline `v1`):
 
 ```bash
-python3 scripts/plot_bench.py Output/ubuntu/bench/bench_gcc.csv
-python3 scripts/compare.py Output/ubuntu/bench/bench_gcc.csv \
-  Output/windows/bench/bench_windows_1MiB.csv
+python3 scripts/plot_bench.py Output/ubuntu/bench_v2/bench_ubuntu_1MiB.csv \
+  Output/ubuntu/bench_v2/bench_ubuntu_100MiB.csv --out-prefix Output/ubuntu/bench_v2/plot_ubuntu
+python3 scripts/compare.py \
+  Output/ubuntu/bench_v2/bench_ubuntu_1MiB.csv \
+  Output/windows/bench_v2/bench_windows_1MiB.csv \
+  --out-dir Output/compare_v2
 ```
 
 Trong báo cáo cần ghi:

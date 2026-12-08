@@ -5,12 +5,23 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iomanip>
 #include <memory>
 #include <sstream>
 #include <thread>
+
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 #include "ctr.hpp"
 #include "errors.hpp"
@@ -49,16 +60,31 @@ std::string read_first_match(const char* path, const char* key) {
 }
 
 void print_hardware(std::ostream& os) {
-  std::string cpu, ram;
+  std::string cpu, ram, gov = "unknown";
 #if defined(__linux__)
   cpu = read_first_match("/proc/cpuinfo", "model name");
   ram = read_first_match("/proc/meminfo", "MemTotal");
+  {
+    std::ifstream gf("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
+    if (gf) std::getline(gf, gov);
+  }
+#elif defined(_WIN32)
+  MEMORYSTATUSEX mem{};
+  mem.dwLength = sizeof(mem);
+  if (GlobalMemoryStatusEx(&mem)) {
+    const double gib = static_cast<double>(mem.ullTotalPhys) / (1024.0 * 1024.0 * 1024.0);
+    std::ostringstream rs;
+    rs << std::fixed << std::setprecision(1) << gib << " GiB";
+    ram = rs.str();
+  }
+  gov = "check Windows powercfg /getactivescheme";
 #endif
   if (cpu.empty()) {
     if (const char* e = std::getenv("PROCESSOR_IDENTIFIER")) cpu = e;
   }
   if (cpu.empty()) cpu = "unknown (fill in manually)";
   if (ram.empty()) ram = "unknown (fill in manually)";
+  if (gov.empty()) gov = "unknown";
 #if defined(_WIN32)
   const char* os_name = "Windows";
 #elif defined(__APPLE__)
@@ -83,6 +109,7 @@ void print_hardware(std::ostream& os) {
      << "#   OS        : " << os_name << "\n"
      << "#   Compiler  : " << compiler << "\n"
      << "#   Build     : " << AESP_BUILD_TYPE << "  flags: " << AESP_BUILD_FLAGS << "\n"
+     << "#   Governor  : " << gov << "\n"
      << "#   Reminder  : set CPU governor to 'performance' (Linux) / 'High performance' (Windows) for fair runs\n"
      << "#   MB/s      : 1 MB = 10^6 bytes; single thread; in-place CTR on one buffer\n";
 }
@@ -103,7 +130,7 @@ volatile uint8_t g_sink = 0;  // keeps the optimiser from discarding the work
 
 Row measure(const std::string& impl, const std::string& dir, const Op& op, uint8_t* buf, std::size_t size,
             const BenchOptions& opt) {
-  // Warm-up: stabilises caches, frequency scaling and allocator state; also estimates throughput.
+  // Warm-up: stabilises caches, frequency scaling and allocator state.
   std::size_t wops = 0;
   const auto w0 = Clock::now();
   do {
@@ -111,12 +138,16 @@ Row measure(const std::string& impl, const std::string& dir, const Op& op, uint8
     ++wops;
   } while (seconds_since(w0) < opt.warmup_sec);
   const double wsec = seconds_since(w0);
-  const double est_ops_per_sec = static_cast<double>(wops) / wsec;
+  const double est_ops_per_sec = wsec > 0.0 ? static_cast<double>(wops) / wsec : 1.0;
 
   std::size_t ops = opt.ops;
   if (ops == 0) {
-    const double want = est_ops_per_sec * opt.target_sec;
-    ops = static_cast<std::size_t>(std::min(1000.0, std::max(1.0, std::floor(want))));
+    if (opt.target_sec > 0.0) {
+      const double want = est_ops_per_sec * opt.target_sec;
+      ops = static_cast<std::size_t>(std::min(1000.0, std::max(1.0, std::floor(want))));
+    } else {
+      ops = default_ops_for_size(size);
+    }
   }
 
   std::vector<double> mbps, ms;
@@ -150,15 +181,26 @@ std::string fmt_size(std::size_t n) {
 
 }  // namespace
 
+std::size_t default_ops_for_size(std::size_t size_bytes) {
+  constexpr std::size_t kTargetBytesPerRun = 16u << 20;  // 16 MiB per timed run
+  if (size_bytes == 0) return 1;
+  return std::clamp<std::size_t>(kTargetBytesPerRun / size_bytes, 1, 1000);
+}
+
 void run_bench(const BenchOptions& opt, std::ostream& os) {
-  if (opt.runs < 2) throw Error(ExitCode::Usage, "--runs must be >= 2 (>= 30 recommended)");
+  if (opt.runs < 2) throw Error(ExitCode::Usage, "--runs must be >= 2 (30-100 recommended)");
   if (opt.sizes.empty() || opt.sizes.size() > 16) throw Error(ExitCode::Usage, "invalid --sizes list");
   if (!opt.do_encrypt && !opt.do_decrypt) throw Error(ExitCode::Usage, "nothing to benchmark (--dir)");
   const std::vector<RefImpl> refs = available_references(opt.ref);
 
   print_hardware(os);
-  os << "# Protocol  : warm-up " << opt.warmup_sec << " s, " << opt.runs << " runs/case, ops/run "
-     << (opt.ops ? std::to_string(opt.ops) : "auto(~" + std::to_string(opt.target_sec) + " s)") << ", 95% CI = Student t\n";
+  const std::string ops_desc =
+      opt.ops > 0
+          ? (std::to_string(opt.ops) + " (fixed)")
+          : (opt.target_sec > 0.0 ? ("auto(~" + std::to_string(opt.target_sec) + " s)")
+                                  : "deterministic(16MiB/run, 1..1000)");
+  os << "# Protocol  : warm-up " << opt.warmup_sec << " s, " << opt.runs << " runs/case, ops/run " << ops_desc
+     << ", 95% CI = Student t\n";
   os << "# Note      : CTR decryption is the same operation as encryption; both are timed separately.\n\n";
 
   os << std::left << std::setw(20) << "implementation" << std::setw(9) << "dir" << std::setw(10) << "size"

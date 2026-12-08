@@ -860,44 +860,31 @@ Một thông điệp gốc `hello CTR` (9 bytes) được mã hóa ra bản mã 
 ---
 
 ## 4.5. Kiểm thử Đơn vị Tự động với Catch2 và Tích hợp CTest
-Dự án tích hợp khung kiểm thử đơn vị hiện đại Catch2 v3 trong [tests/test_aes.cpp](file:///d:/UIT/NT219/crypto-labs/lab2/tests/test_aes.cpp). Toàn bộ 23 ca kiểm thử đơn vị bao phủ toàn diện:
+Dự án tích hợp khung kiểm thử đơn vị hiện đại Catch2 v3 trong [tests/test_aes.cpp](file:///d:/UIT/NT219/crypto-labs/lab2/tests/test_aes.cpp). Toàn bộ **24 ca kiểm thử đơn vị** bao phủ toàn diện:
 - Tính song ánh (*bijection*), không có điểm bất động ($S(x) \neq x$) và tính tương đồng giữa bảng tra và hàm tính toán đại số của S-Box.
 - Kiểm tra lịch khóa khớp từng byte với FIPS-197 Appendix A.1.
 - Thao tác khối tại chỗ (*in-place block operations*, `in == out`).
 - Phép mã hóa/giải mã ngẫu nhiên trên cả 3 backend.
 - Phép lan truyền carry và phát hiện tràn counter.
 - Kiểm thử codec Hex, Base64 và parser JSON nội bộ.
-- Xử lý tệp dòng (*streaming round-trip*) và tính toán thống kê.
+- Xử lý tệp dòng (*streaming round-trip*), tính toán thống kê và quy tắc `default_ops_for_size` / mặc định `BenchOptions` cho giao thức benchmark v2.
 
-### Nhật ký Thực thi CTest thực tế trên Windows (MSVC x64):
-Trích xuất từ tệp [build_windows_msvc/Testing/Temporary/LastTest.log](file:///d:/UIT/NT219/crypto-labs/lab2/build_windows_msvc/Testing/Temporary/LastTest.log):
+### Nhật ký Thực thi CTest thực tế trên Windows (MSVC x64, bản cập nhật v2):
+Kết quả chạy thực tế bằng `ctest --test-dir build_windows_msvc -C Release --output-on-failure` và `aes_tests.exe`:
 
 ```text
-Start testing: Oct 29 09:18 SE Asia Standard Time
-----------------------------------------------------------
-1/3 Testing: unit_tests
-Output:
-All tests passed (1063 assertions in 23 test cases)
-Test time =   0.43 sec
-Test Passed.
+1/3 Test #1: unit_tests .......................   Passed    0.70 sec
+2/3 Test #2: kat_runner .......................   Passed    0.06 sec
+3/3 Test #3: cli_end_to_end ...................   Passed    0.55 sec
 
-2/3 Testing: kat_runner
-Output:
-Summary: 21 tests, 21 passed, 0 failed
-Test time =   0.05 sec
-Test Passed.
-
-3/3 Testing: cli_end_to_end
-Output:
--- CLI end-to-end test passed
-Test time =   0.92 sec
-Test Passed.
-----------------------------------------------------------
 100% tests passed, 0 tests failed out of 3
-Total Test time (real) =   1.41 sec
+Total Test time (real) =   1.44 sec
+
+aes_tests.exe:
+All tests passed (1073 assertions in 24 test cases)
 ```
 
-Tất cả 1063 assertions trong 23 test cases của Catch2 và 100% các kịch bản kiểm thử tích hợp CLI đều vượt qua tuyệt đối.
+Tất cả **1073 assertions trong 24 test cases** của Catch2, 21 vector KAT và kịch bản kiểm thử tích hợp CLI end-to-end đều vượt qua tuyệt đối.
 
 ---
 
@@ -950,10 +937,13 @@ Các phép đo hiệu năng thực nghiệm được tiến hành nghiêm ngặt
    - Trước mỗi lượt đo chính thức, chương trình thực thi giai đoạn khởi động với thời gian tối thiểu **1.5 giây** (`--warmup 1.5`).
    - Mục đích: Làm nóng bộ nhớ đệm CPU (L1/L2/L3 caches), nạp sẵn các trang nhớ ảo vào bảng trang (TLB - Translation Lookaside Buffer), kích hoạt bộ điều phối xung nhịp CPU đạt mức xung đỉnh ổn định (tránh hiện tượng sụt giảm hiệu năng ban đầu do CPU throttling).
 
-2. **Quy mô Mẫu Đo Độc lập ($N \ge 30$):**
-   - **Kích thước 1 MiB ($1.048.576 \text{ bytes}$):** Thực hiện **$N = 500$ lượt chạy độc lập** để triệt tiêu phương sai ngẫu nhiên của các tác vụ hệ thống.
-   - **Kích thước 100 MiB ($104.857.600 \text{ bytes}$):** Thực hiện **$N = 100$ lượt chạy độc lập**.
-   - **Kích thước 1 GiB ($1.073.741.824 \text{ bytes}$):** Thực hiện **$N = 30$ lượt chạy độc lập** (đạt mức cận dưới của định lý giới hạn trung tâm).
+2. **Quy mô Mẫu Đo Độc lập ($30 \le N \le 100$) và `ops/run` Tất định theo Kích thước (Giao thức v2):**
+   - Trong [src/bench.cpp](file:///d:/UIT/NT219/crypto-labs/lab2/src/bench.cpp), cơ chế mặc định tự cân chỉnh theo `target_sec = 0.25` (vốn sinh `ops/run` khác nhau theo tốc độ từng backend, ví dụ `10/40/857` trên `1 MiB`) đã được thay bằng `default_ops_for_size(size)` **tất định theo kích thước payload** (mục tiêu `~16 MiB/lượt`, chặn trong `[1, 1000]`): `<= 16 KiB -> 1000 ops/run`, `64 KiB -> 256`, `1 MiB -> 16`, `100 MiB -> 1`, `1 GiB -> 1`. Tham số `--target-sec > 0` chỉ bật chế độ auto-calibrate khi người dùng yêu cầu tường minh.
+   - Các script [scripts/bench.sh](file:///d:/UIT/NT219/crypto-labs/lab2/scripts/bench.sh) và [scripts/bench.bat](file:///d:/UIT/NT219/crypto-labs/lab2/scripts/bench.bat) truyền tường minh protocol thống nhất nằm gọn trong giới hạn `30–100` lượt chạy và xuất ra thư mục mới `Output/<os>/bench_v2/` (nhằm **bảo toàn nguyên vẹn bộ CSV baseline v1**):
+     - **Kích thước `1 MiB` ($1.048.576 \text{ bytes}$):** `$N = 100$` lượt chạy độc lập, `--ops 16`, `--warmup 1.5` *(bản baseline v1 trước đó chạy `N = 500` với `ops` auto-calibrate)*.
+     - **Kích thước `100 MiB` ($104.857.600 \text{ bytes}$):** `$N = 100$` lượt chạy độc lập, `--ops 1`, `--warmup 1.5`.
+     - **Kích thước `1 GiB` ($1.073.741.824 \text{ bytes}$):** `$N = 30$` lượt chạy độc lập, `--ops 1`, `--warmup 1.5` (đạt cận dưới theo định lý giới hạn trung tâm).
+   - Ngoài ra, [src/bench.cpp](file:///d:/UIT/NT219/crypto-labs/lab2/src/bench.cpp) còn ghi nhận thêm dung lượng RAM trên Windows qua `GlobalMemoryStatusEx` và trạng thái CPU governor (`scaling_governor` trên Linux / gợi ý `powercfg /getactivescheme` trên Windows).
 
 3. **Phương pháp Xử lý Thống kê Toàn diện:**
    Với tập hợp $N$ giá trị thông lượng mẫu $x_1, x_2, \dots, x_N$, các chỉ số thống kê được tính toán nghiêm ngặt:
@@ -974,7 +964,11 @@ Các phép đo hiệu năng thực nghiệm được tiến hành nghiêm ngặt
 ---
 
 ## 5.3. Bảng Số liệu Thực nghiệm Tổng hợp
-Dưới đây là bảng trích xuất toàn bộ dữ liệu thực nghiệm đo đạc thực tế từ tệp [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv) so sánh đối đầu giữa hai nền tảng Linux (Ubuntu GCC) và Windows (MSVC) trên 3 backend/implementation và 3 quy mô dữ liệu:
+
+> [!NOTE]
+> **Lưu ý về nguồn số liệu (Baseline v1 vs Giao thức v2):** Các bảng và biểu đồ dưới đây phản ánh **bộ dữ liệu baseline v1** đã thu thập trước khi chuẩn hóa script (`Output/ubuntu/bench/`, `Output/windows/bench/`, [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv), trong đó `1 MiB` dùng $N = 500$ và `ops/run` tự cân chỉnh). Toàn bộ file CSV cũ được giữ nguyên làm bằng chứng đối chứng. Khi chạy lại trên cả Ubuntu và Windows theo giao thức **v2** (xem [guide.md](file:///d:/UIT/NT219/crypto-labs/lab2/guide.md)), kết quả mới sẽ được xuất sang `Output/<os>/bench_v2/` và tổng hợp tại `Output/compare_v2/comparison.csv` để cập nhật/so sánh trực tiếp tại đây.
+
+Dưới đây là bảng trích xuất toàn bộ dữ liệu thực nghiệm đo đạc thực tế từ tệp baseline [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv) so sánh đối đầu giữa hai nền tảng Linux (Ubuntu GCC) và Windows (MSVC) trên 3 backend/implementation và 3 quy mô dữ liệu:
 
 ### Bảng 1: Thông lượng Thực nghiệm (Throughput - Đơn vị: MB/s, Kèm Khoảng tin cậy 95%)
 
@@ -1630,8 +1624,8 @@ Offset 0x0C - 0x0F (4 Bytes) : 32-bit Counter ban đầu bằng 0x00000000
 
 ---
 
-## Phụ lục P4. Trích lục Số liệu Benchmark Thực tế (CSV)
-Trích đoạn 10 dòng đầu tiên từ tệp dữ liệu thực tế [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv):
+## Phụ lục P4. Trích lục Số liệu Benchmark Thực tế (Baseline v1 CSV)
+Trích đoạn 10 dòng đầu tiên từ tệp dữ liệu thực tế **baseline v1** [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv) (được giữ nguyên làm bằng chứng cho lần đo đầu tiên trước khi chuyển giao thức sang `Output/compare_v2/`):
 
 ```csv
 implementation,direction,size_bytes,linux_mean_MBps,linux_ci95_lo_MBps,linux_ci95_hi_MBps,linux_mean_ms_per_op,windows_mean_MBps,windows_ci95_lo_MBps,windows_ci95_hi_MBps,windows_mean_ms_per_op,linux_vs_windows_throughput

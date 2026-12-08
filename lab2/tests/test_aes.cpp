@@ -9,6 +9,7 @@
 #include <sstream>
 
 #include "aes128.hpp"
+#include "bench.hpp"
 #include "ctr.hpp"
 #include "errors.hpp"
 #include "json.hpp"
@@ -360,4 +361,19 @@ TEST_CASE("Cross-validation against reference libraries (if compiled in)", "[xva
     REQUIRE(s.total > 0);
     REQUIRE(s.failed == 0);
   }
+}
+
+TEST_CASE("Benchmark default_ops_for_size deterministic protocol", "[bench]") {
+  REQUIRE(default_ops_for_size(0) == 1);
+  REQUIRE(default_ops_for_size(1024) == 1000);
+  REQUIRE(default_ops_for_size(16u * 1024u) == 1000);
+  REQUIRE(default_ops_for_size(64u * 1024u) == 256);
+  REQUIRE(default_ops_for_size(1u << 20) == 16);
+  REQUIRE(default_ops_for_size(100u << 20) == 1);
+  REQUIRE(default_ops_for_size(1024u << 20) == 1);
+
+  BenchOptions def;
+  REQUIRE(def.runs == 100);
+  REQUIRE(def.ops == 0);
+  REQUIRE(def.target_sec == 0.0);
 }

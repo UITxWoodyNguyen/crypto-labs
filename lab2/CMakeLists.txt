@@ -117,12 +117,13 @@ if(WIN32)
 endif()
 
 # Build info printed by `aestool bench` (hardware/compiler table in the report)
-string(TOUPPER "${CMAKE_BUILD_TYPE}" _bt)
-set(AESP_FLAGS "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_bt}}")
-string(STRIP "${AESP_FLAGS}" AESP_FLAGS)
+string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_DEBUG}" _aesp_flags_dbg)
+string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELWITHDEBINFO}" _aesp_flags_relwithdeb)
+string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_MINSIZEREL}" _aesp_flags_minsiz)
+string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELEASE}" _aesp_flags_rel)
 target_compile_definitions(aes_pure PRIVATE
-    AESP_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
-    AESP_BUILD_FLAGS="${AESP_FLAGS}"
+    AESP_BUILD_TYPE="$<IF:$<BOOL:${CMAKE_CONFIGURATION_TYPES}>,$<CONFIG>,${CMAKE_BUILD_TYPE}>"
+    AESP_BUILD_FLAGS="$<IF:$<CONFIG:Debug>,${_aesp_flags_dbg},$<IF:$<CONFIG:RelWithDebInfo>,${_aesp_flags_relwithdeb},$<IF:$<CONFIG:MinSizeRel>,${_aesp_flags_minsiz},${_aesp_flags_rel}>>>"
 )
 
 # --- Executable: aestool ---

@@ -40,7 +40,7 @@ USAGE
   aestool ivgen   [--out FILE]            random IV: 96-bit nonce || 32-bit zero counter
   aestool --kat vectors.json [--verbose]  Known Answer Tests (PASS/FAIL per case + summary)
   aestool xval [--ref all|openssl|cryptopp] [--cases N]   cross-validate vs reference libs
-  aestool bench [--sizes 1MiB,100MiB] [--runs 30] [--backends table,ttable,computed]
+  aestool bench [--sizes 1MiB,100MiB] [--runs 100] [--backends table,ttable,computed]
                       [--ref all|openssl|cryptopp|none] [--dir enc|dec|both] [--ops N]
                       [--warmup SEC] [--target-sec SEC] [--csv FILE]
 
