@@ -25,7 +25,7 @@
     "not_before": "2026-12-04T04:30:50Z",
     "not_after": "2027-03-04T04:30:50Z",
     "currently_valid": true,
-    "days_until_expiry": 89
+    "days_until_expiry": 85
   },
   "key_usage": [
     "digitalSignature"

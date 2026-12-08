@@ -1,17 +1,17 @@
 === Lab 4 - MD5 collision demo (Option B: two C++ programs) ===
-platform            : Linux-7.0.0-42-generic-x86_64-with-glibc2.43
-fastcoll            : /home/dell/tools/fastcoll/fastcoll  (generation time 4.55s, attempts 1)
+platform            : Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+fastcoll            : /home/dell/tools/hashclash/bin/md5_fastcoll  (generation time 6.47s, attempts 1)
 file size           : 998 bytes each (prefix 256 + 128 collision bytes + suffix 614)
-differing bytes     : 6 (first at offset 275)
-MD5(collision_A.cpp): 80751f8da001175f9ff5ff81a83ef7da
-MD5(collision_B.cpp): 80751f8da001175f9ff5ff81a83ef7da
-SHA-256(A)          : 6019e1e82f05d9237e0c02d8545cfe8a6d7ef3fa45857b7f4c14acf0a3936341
-SHA-256(B)          : 14d94b53a6157c73bfb57a015647bb11703a9c8d7451b23b1d1ffc95da0b37d1
+differing bytes     : 7 (first at offset 275)
+MD5(collision_A.cpp): 5cbd995252f8662298e6d5ca60adf18c
+MD5(collision_B.cpp): 5cbd995252f8662298e6d5ca60adf18c
+SHA-256(A)          : cfcd8159f2c1621e59f99ba3bcf76be2168f79c4a98f0a74d978a252f5f051f6
+SHA-256(B)          : dc9b43abf36ba657565d5413d14d20aec087c2007c8b4c4bc27de8951a0a9723
 RESULT              : COLLISION CONFIRMED (MD5 equal, SHA-256 different)
-hashtool md5 collision_A.cpp: 80751f8da001175f9ff5ff81a83ef7da  Output/ubuntu/attacks/md5_collision/collision_A.cpp
-hashtool sha256 collision_A.cpp: 6019e1e82f05d9237e0c02d8545cfe8a6d7ef3fa45857b7f4c14acf0a3936341  Output/ubuntu/attacks/md5_collision/collision_A.cpp
-hashtool md5 collision_B.cpp: 80751f8da001175f9ff5ff81a83ef7da  Output/ubuntu/attacks/md5_collision/collision_B.cpp
-hashtool sha256 collision_B.cpp: 14d94b53a6157c73bfb57a015647bb11703a9c8d7451b23b1d1ffc95da0b37d1  Output/ubuntu/attacks/md5_collision/collision_B.cpp
+hashtool md5 collision_A.cpp: 5cbd995252f8662298e6d5ca60adf18c  Output/ubuntu/attacks/md5_collision/collision_A.cpp
+hashtool sha256 collision_A.cpp: cfcd8159f2c1621e59f99ba3bcf76be2168f79c4a98f0a74d978a252f5f051f6  Output/ubuntu/attacks/md5_collision/collision_A.cpp
+hashtool md5 collision_B.cpp: 5cbd995252f8662298e6d5ca60adf18c  Output/ubuntu/attacks/md5_collision/collision_B.cpp
+hashtool sha256 collision_B.cpp: dc9b43abf36ba657565d5413d14d20aec087c2007c8b4c4bc27de8951a0a9723  Output/ubuntu/attacks/md5_collision/collision_B.cpp
 run collision_A: Program A: benign behaviour
 run collision_B: Program B: DIFFERENT behaviour (same MD5 as A)
 

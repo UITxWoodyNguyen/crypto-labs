@@ -14,6 +14,8 @@ PASS [exit=1] bad --encode :: error: --encode must be hex|base64|raw
 PASS [exit=1] --stream and --mmap together :: error: specify only one of --stream, --mmap, --io
 PASS [exit=1] unknown command :: error: unknown command: frobnicate
 PASS [exit=2] KAT file missing :: error: cannot open KAT file: no_such_vectors.json
+PASS [exit=1] gen-data zero seed rejected :: error: --seed must be a non-zero 64-bit unsigned integer
+PASS [exit=1] gen-data zero size rejected :: error: synthetic file size must be >= 1 byte
 PASS [exit=2] KAT file malformed JSON :: error: malformed KAT JSON: JSON parse error at byte 2: expected string key
 PASS [exit=4] KAT mismatch is a failure :: 
 PASS cert verified with issuer :: RESULT: VERIFIED_WITH_ISSUER
