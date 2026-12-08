@@ -21,11 +21,11 @@ if defined AESTOOL (
 
 rem Unified protocol (v2): runs in [30, 100], backend-independent fixed ops/run (~16 MiB/run capped [1, 1000]).
 rem Baseline v1 CSVs remain preserved in Output\windows\bench\.
-call :run_bench 1MiB 100 16
+call :run_bench 1MiB 30 1000
 if errorlevel 1 exit /b 1
-call :run_bench 100MiB 100 1
+call :run_bench 100MiB 30 1000
 if errorlevel 1 exit /b 1
-call :run_bench 1GiB 30 1
+call :run_bench 1GiB 30 1000
 if errorlevel 1 exit /b 1
 exit /b 0
 
