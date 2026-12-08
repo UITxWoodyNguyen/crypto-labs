@@ -896,10 +896,10 @@ Kịch bản tự động hóa [scripts/demo.bat](file:///D:/UIT/NT219/crypto-la
 | **CPU Model** | Intel(R) Core(TM) i7-8565U @ 1.80 GHz (Turbo 4.60 GHz) | Intel(R) Core(TM) i7-8565U @ 1.80 GHz (Turbo 4.60 GHz) |
 | **Cores / Threads** | 4 physical cores / 8 logical threads | 4 physical cores / 8 logical threads |
 | **RAM** | 16 GB DDR4 (15.8 GB khả dụng) | 16 GB DDR4 (14.8 GB khả dụng) |
-| **Loại ổ đĩa (Storage)** | NVMe PCIe SSD 512 GB | NVMe PCIe SSD 512 GB (`ROTA=0`) |
-| **OS Version** | Windows 10 x64 (Build 19045) | Ubuntu Linux x86_64 (Kernel 7.0.0-38-generic, glibc 2.43) |
-| **Compiler & Flags** | MSVC Release (`/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT`) | GCC Release (`-O3 -DNDEBUG -Wall -Wextra -Wpedantic`) |
-| **Thư viện mật mã** | OpenSSL 3.x (EVP API) | OpenSSL 3.x (EVP API) |
+| **Loại ổ đĩa (Storage)** | Micron 2450 NVMe 256GB (SSD/NVMe); Lexar SSD NS100 512GB (SSD/SATA) | `sda` (SATA/SSD); `nvme0n1` (NVMe/SSD) |
+| **OS Version** | Windows 10 Home x64 (Build 19045) | Ubuntu 26.04.1 LTS x86_64 (Kernel `7.0.0-44-generic`) |
+| **Compiler & Flags** | MSVC 1951 Release (`/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT`) | GCC 15.2.0 Release (`-O3 -DNDEBUG -Wall -Wextra -Wpedantic`) |
+| **Thư viện mật mã** | OpenSSL 4.0.2 (EVP API) | OpenSSL 4.0.2 (EVP API) |
 | **Power Plan / Governor** | `High performance` (`8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c`) | CPU governor `performance` |
 
 ---
@@ -924,58 +924,58 @@ Các phép đo hiệu năng sử dụng bộ đếm thời gian phân giải cao
    * **Khoảng tin cậy 95% ($95\%\text{ CI}$):** Phân phối $t$-Student với bậc tự do $\nu = N - 1 = 99$ ($t_{0.975, 99} \approx 1.984$).
 
 > [!NOTE]
-> **Ghi chú minh bạch về bộ CSV hiện tại:** Bảng số liệu ở mục 6.3 phản ánh bộ đo $N = 100$ hiện có trong `Output/{windows,ubuntu}/csv/bench_*.csv` (được đo trước khi bổ sung `keygen_warmup = 1.0 s` và xuất cột `warmup_sec` + `hardware.json` mở rộng). Toàn bộ mã nguồn C++ và script `bench.bat`/`bench.sh` đã được cập nhật; chạy lại theo [lab3/guide.md](file:///D:/UIT/NT219/crypto-labs/lab3/guide.md) để làm mới CSV khi cần.
+> **Xác nhận dữ liệu đo đồng bộ mới nhất (`2026-12-08`):** Toàn bộ bảng số liệu và 7 biểu đồ trong Mục 6.3–6.5 và Phụ lục P3 đều được tổng hợp trực tiếp từ bộ CSV mới chạy lại trên cả Windows MSVC (`bench_windows_msvc.csv`) và Ubuntu GCC (`bench_ubuntu_gcc.csv`) theo giao thức thống nhất `N = 100`, `warmup_sec = 1.0` (bao gồm RSA Keygen), thao tác toàn khối (`unchunked_operations = true`), và OpenSSL 4.0.2.
 
 ---
 
 ## 6.3. Bảng Số liệu Benchmark Tổng hợp (Windows MSVC & Ubuntu GCC)
 
-Dữ liệu được trích xuất trực tiếp từ các tập tin phân tích thực nghiệm [Output/windows/analysis.md](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/analysis.md) và [Output/ubuntu/analysis.md](file:///D:/UIT/NT219/crypto-labs/lab3/Output/ubuntu/analysis.md):
+Dữ liệu được trích xuất trực tiếp từ các tập tin CSV thực nghiệm mới nhất và bản tổng hợp [Output/windows/analysis.md](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/analysis.md) & [Output/ubuntu/analysis.md](file:///D:/UIT/NT219/crypto-labs/lab3/Output/ubuntu/analysis.md):
 
 ### 1. Hiệu năng Thuật toán RSA Thuần túy (ms/op)
 
 | Nền tảng | Thuật toán / Thao tác | Số bit | Kích thước | $N$ | Mean (ms) | Median (ms) | StdDev (ms) | $95\%\text{ CI}$ [Lo, Hi] |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Windows**<br>*(MSVC)* | **RSA-3072 KeyGen** | 3072 | - | 100 | **174.584** | 137.869 | 122.653 | [150.054, 199.115] |
-| | **RSA-3072 OAEP Enc** | 3072 | 32 B | 100 | **0.055** | 0.055 | 0.003 | [0.055, 0.056] |
-| | **RSA-3072 OAEP Dec** | 3072 | 32 B | 100 | **2.452** | 2.470 | 0.193 | [2.413, 2.491] |
-| | **RSA-4096 KeyGen** | 4096 | - | 100 | **784.618** | 665.171 | 516.651 | [681.288, 887.948] |
-| | **RSA-4096 OAEP Enc** | 4096 | 32 B | 100 | **0.116** | 0.116 | 0.004 | [0.116, 0.117] |
-| | **RSA-4096 OAEP Dec** | 4096 | 32 B | 100 | **5.377** | 5.296 | 0.257 | [5.326, 5.428] |
-| **Ubuntu**<br>*(GCC)* | **RSA-3072 KeyGen** | 3072 | - | 100 | **187.946** | 165.182 | 128.009 | [162.345, 213.548] |
-| | **RSA-3072 OAEP Enc** | 3072 | 32 B | 100 | **0.046** | 0.043 | 0.010 | [0.045, 0.048] |
-| | **RSA-3072 OAEP Dec** | 3072 | 32 B | 100 | **1.752** | 1.749 | 0.022 | [1.747, 1.756] |
-| | **RSA-4096 KeyGen** | 4096 | - | 100 | **504.778** | 469.105 | 296.528 | [445.473, 564.084] |
-| | **RSA-4096 OAEP Enc** | 4096 | 32 B | 100 | **0.077** | 0.076 | 0.001 | [0.076, 0.077] |
-| | **RSA-4096 OAEP Dec** | 4096 | 32 B | 100 | **4.295** | 4.286 | 0.112 | [4.272, 4.317] |
+| **Windows**<br>*(MSVC)* | **RSA-3072 KeyGen** | 3072 | - | 100 | **180.616** | 157.645 | 114.167 | [157.783, 203.450] |
+| | **RSA-3072 OAEP Enc** | 3072 | 32 B | 100 | **0.075** | 0.072 | 0.010 | [0.073, 0.076] |
+| | **RSA-3072 OAEP Dec** | 3072 | 32 B | 100 | **1.924** | 1.867 | 0.167 | [1.891, 1.958] |
+| | **RSA-4096 KeyGen** | 4096 | - | 100 | **457.245** | 404.569 | 284.294 | [400.386, 514.104] |
+| | **RSA-4096 OAEP Enc** | 4096 | 32 B | 100 | **0.089** | 0.086 | 0.010 | [0.087, 0.091] |
+| | **RSA-4096 OAEP Dec** | 4096 | 32 B | 100 | **4.575** | 4.410 | 0.760 | [4.423, 4.727] |
+| **Ubuntu**<br>*(GCC)* | **RSA-3072 KeyGen** | 3072 | - | 100 | **209.822** | 169.809 | 137.524 | [182.317, 237.327] |
+| | **RSA-3072 OAEP Enc** | 3072 | 32 B | 100 | **0.052** | 0.052 | 0.002 | [0.052, 0.052] |
+| | **RSA-3072 OAEP Dec** | 3072 | 32 B | 100 | **2.150** | 2.139 | 0.024 | [2.145, 2.155] |
+| | **RSA-4096 KeyGen** | 4096 | - | 100 | **672.563** | 591.857 | 429.377 | [586.687, 758.438] |
+| | **RSA-4096 OAEP Enc** | 4096 | 32 B | 100 | **0.102** | 0.100 | 0.010 | [0.100, 0.104] |
+| | **RSA-4096 OAEP Dec** | 4096 | 32 B | 100 | **5.430** | 5.089 | 0.869 | [5.257, 5.604] |
 
 ### 2. Độ trễ Mã hóa Lai (Hybrid) vs. AES-256-GCM Thuần (ms/op)
 
-| Thuật toán & Cấu hình | Quy mô | Độ trễ Windows (MSVC) | Độ trễ Ubuntu (GCC) | Tỷ lệ tăng tốc Ubuntu/Win |
+| Thuật toán & Cấu hình | Quy mô | Độ trễ Windows (MSVC) | Độ trễ Ubuntu (GCC) | Tỷ lệ So sánh Ubuntu vs. Win |
 | :--- | :---: | :---: | :---: | :---: |
-| **AES-256-GCM Encrypt** | $1\text{ KiB}$ | $0.001\text{ ms}$ | $0.001\text{ ms}$ | $\approx 1.0\text{x}$ |
-| **Hybrid-3072 Encrypt** | $1\text{ KiB}$ | $0.088\text{ ms}$ | $0.046\text{ ms}$ | **$1.91\text{x}$ nhanh hơn** |
-| **Hybrid-3072 Decrypt** | $1\text{ KiB}$ | $2.698\text{ ms}$ | $1.853\text{ ms}$ | **$1.46\text{x}$ nhanh hơn** |
-| **AES-256-GCM Encrypt** | $1\text{ MiB}$ | $0.513\text{ ms}$ | $0.268\text{ ms}$ | **$1.91\text{x}$ nhanh hơn** |
-| **Hybrid-3072 Encrypt** | $1\text{ MiB}$ | $1.002\text{ ms}$ | $0.354\text{ ms}$ | **$2.83\text{x}$ nhanh hơn** |
-| **Hybrid-3072 Decrypt** | $1\text{ MiB}$ | $3.972\text{ ms}$ | $2.226\text{ ms}$ | **$1.78\text{x}$ nhanh hơn** |
-| **AES-256-GCM Encrypt** | $100\text{ MiB}$ | $47.136\text{ ms}$ | $75.870\text{ ms}$ | $0.62\text{x}$ (Win nhanh hơn) |
-| **Hybrid-3072 Encrypt** | $100\text{ MiB}$ | $91.290\text{ ms}$ | $81.470\text{ ms}$ | **$1.12\text{x}$ nhanh hơn** |
-| **Hybrid-3072 Decrypt** | $100\text{ MiB}$ | $85.047\text{ ms}$ | $83.483\text{ ms}$ | **$1.02\text{x}$ nhanh hơn** |
+| **AES-256-GCM Encrypt** | $1\text{ KiB}$ | $0.002\text{ ms}$ | $0.001\text{ ms}$ | **$2.53\text{x}$ nhanh hơn** |
+| **Hybrid-3072 Encrypt** | $1\text{ KiB}$ | $0.071\text{ ms}$ | $0.057\text{ ms}$ | **$1.24\text{x}$ nhanh hơn** |
+| **Hybrid-3072 Decrypt** | $1\text{ KiB}$ | $1.841\text{ ms}$ | $2.202\text{ ms}$ | $0.84\text{x}$ (Win nhanh hơn $1.20\text{x}$) |
+| **AES-256-GCM Encrypt** | $1\text{ MiB}$ | $0.506\text{ ms}$ | $0.336\text{ ms}$ | **$1.51\text{x}$ nhanh hơn** |
+| **Hybrid-3072 Encrypt** | $1\text{ MiB}$ | $0.657\text{ ms}$ | $0.465\text{ ms}$ | **$1.41\text{x}$ nhanh hơn** |
+| **Hybrid-3072 Decrypt** | $1\text{ MiB}$ | $2.520\text{ ms}$ | $5.689\text{ ms}$ *(median $3.059$)* | $0.44\text{x}$ (Win nhanh hơn $2.26\text{x}$) |
+| **AES-256-GCM Encrypt** | $100\text{ MiB}$ | $64.466\text{ ms}$ | $102.950\text{ ms}$ | $0.63\text{x}$ (Win nhanh hơn $1.60\text{x}$) |
+| **Hybrid-3072 Encrypt** | $100\text{ MiB}$ | $57.760\text{ ms}$ | $127.160\text{ ms}$ | $0.45\text{x}$ (Win nhanh hơn $2.20\text{x}$) |
+| **Hybrid-3072 Decrypt** | $100\text{ MiB}$ | $57.272\text{ ms}$ | $109.882\text{ ms}$ | $0.52\text{x}$ (Win nhanh hơn $1.92\text{x}$) |
 
 ### 3. Thông lượng Xử lý (Throughput - MB/s)
 
 | Thuật toán | Quy mô | Thông lượng Windows (MSVC) | Thông lượng Ubuntu (GCC) |
 | :--- | :---: | :---: | :---: |
-| **AES-256-GCM Encrypt** | $1\text{ KiB}$ | $738.96\text{ MB/s}$ | $971.19\text{ MB/s}$ |
-| **Hybrid-3072 Encrypt** | $1\text{ KiB}$ | **$11.70\text{ MB/s}$** | **$22.28\text{ MB/s}$** |
-| **Hybrid-3072 Decrypt** | $1\text{ KiB}$ | **$0.41\text{ MB/s}$** | **$0.55\text{ MB/s}$** |
-| **AES-256-GCM Encrypt** | $1\text{ MiB}$ | $2047.77\text{ MB/s}$ | $3917.75\text{ MB/s}$ |
-| **Hybrid-3072 Encrypt** | $1\text{ MiB}$ | **$1047.40\text{ MB/s}$** | **$2961.72\text{ MB/s}$** |
-| **Hybrid-3072 Decrypt** | $1\text{ MiB}$ | **$271.48\text{ MB/s}$** | **$471.45\text{ MB/s}$** |
-| **AES-256-GCM Encrypt** | $100\text{ MiB}$ | $2225.52\text{ MB/s}$ | $1382.28\text{ MB/s}$ |
-| **Hybrid-3072 Encrypt** | $100\text{ MiB}$ | **$1169.35\text{ MB/s}$** | **$1287.70\text{ MB/s}$** |
-| **Hybrid-3072 Decrypt** | $100\text{ MiB}$ | **$1237.51\text{ MB/s}$** | **$1256.68\text{ MB/s}$** |
+| **AES-256-GCM Encrypt** | $1\text{ KiB}$ | $703.82\text{ MB/s}$ | $1212.49\text{ MB/s}$ |
+| **Hybrid-3072 Encrypt** | $1\text{ KiB}$ | **$14.52\text{ MB/s}$** | **$17.99\text{ MB/s}$** |
+| **Hybrid-3072 Decrypt** | $1\text{ KiB}$ | **$0.56\text{ MB/s}$** | **$0.47\text{ MB/s}$** |
+| **AES-256-GCM Encrypt** | $1\text{ MiB}$ | $2100.92\text{ MB/s}$ | $3258.73\text{ MB/s}$ |
+| **Hybrid-3072 Encrypt** | $1\text{ MiB}$ | **$1598.85\text{ MB/s}$** | **$2268.76\text{ MB/s}$** |
+| **Hybrid-3072 Decrypt** | $1\text{ MiB}$ | **$420.90\text{ MB/s}$** | **$323.27\text{ MB/s}$** |
+| **AES-256-GCM Encrypt** | $100\text{ MiB}$ | $1646.51\text{ MB/s}$ | $1022.27\text{ MB/s}$ |
+| **Hybrid-3072 Encrypt** | $100\text{ MiB}$ | **$1819.30\text{ MB/s}$** | **$835.93\text{ MB/s}$** |
+| **Hybrid-3072 Decrypt** | $100\text{ MiB}$ | **$1844.07\text{ MB/s}$** | **$958.60\text{ MB/s}$** |
 
 ### 4. Chi phí Phụ trội của Mô hình Lai (Hybrid Overhead Ratio)
 
@@ -983,12 +983,12 @@ $$\text{Overhead Ratio} = \frac{T_{\text{Hybrid}}}{T_{\text{AES-GCM}}}$$
 
 | Cấu hình khóa | Quy mô tệp | Thời gian Hybrid ($T_H$) | Thời gian AES-GCM ($T_S$) | Độ trễ phụ trội ($\Delta T$) | Tỷ số phụ trội ($T_H / T_S$) |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **RSA-3072 (Win)** | $1\text{ KiB}$ | $0.088\text{ ms}$ | $0.001\text{ ms}$ | $+0.086\text{ ms}$ | **$62.03\text{x}$** |
-| **RSA-3072 (Win)** | $1\text{ MiB}$ | $1.002\text{ ms}$ | $0.513\text{ ms}$ | $+0.489\text{ ms}$ | **$1.95\text{x}$** |
-| **RSA-3072 (Win)** | $100\text{ MiB}$ | $91.290\text{ ms}$ | $47.136\text{ ms}$ | $+44.154\text{ ms}$ | **$1.94\text{x}$** |
-| **RSA-4096 (Win)** | $1\text{ KiB}$ | $0.137\text{ ms}$ | $0.001\text{ ms}$ | $+0.136\text{ ms}$ | **$97.15\text{x}$** |
-| **RSA-4096 (Win)** | $1\text{ MiB}$ | $1.394\text{ ms}$ | $0.513\text{ ms}$ | $+0.881\text{ ms}$ | **$2.72\text{x}$** |
-| **RSA-4096 (Win)** | $100\text{ MiB}$ | $76.708\text{ ms}$ | $47.136\text{ ms}$ | $+29.572\text{ ms}$ | **$1.63\text{x}$** |
+| **RSA-3072 (Win)** | $1\text{ KiB}$ | $0.071\text{ ms}$ | $0.002\text{ ms}$ | $+0.068\text{ ms}$ | **$32.97\text{x}$** |
+| **RSA-3072 (Win)** | $1\text{ MiB}$ | $0.657\text{ ms}$ | $0.506\text{ ms}$ | $+0.151\text{ ms}$ | **$1.30\text{x}$** |
+| **RSA-3072 (Win)** | $100\text{ MiB}$ | $57.760\text{ ms}$ | $64.466\text{ ms}$ | $-6.705\text{ ms}$ | **$0.90\text{x}$** |
+| **RSA-4096 (Win)** | $1\text{ KiB}$ | $0.114\text{ ms}$ | $0.002\text{ ms}$ | $+0.112\text{ ms}$ | **$53.30\text{x}$** |
+| **RSA-4096 (Win)** | $1\text{ MiB}$ | $0.560\text{ ms}$ | $0.506\text{ ms}$ | $+0.053\text{ ms}$ | **$1.10\text{x}$** |
+| **RSA-4096 (Win)** | $100\text{ MiB}$ | $50.118\text{ ms}$ | $64.466\text{ ms}$ | $-14.347\text{ ms}$ | **$0.78\text{x}$** |
 
 ---
 
@@ -998,11 +998,11 @@ Tất cả 7 biểu đồ hiệu năng đều được tái tạo ở độ phâ
 
 1. **So sánh Độ trễ RSA-3072 vs RSA-4096 (95% Student-t CI):**
    ![RSA Latency Comparison](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/rsa_latency_3072_vs_4096.png)
-   *Phân tích:* Biểu đồ cột kèm error bars 95% CI thể hiện sự bùng nổ về thời gian sinh khóa ($174.6\text{ ms} \to 784.6\text{ ms}$, tăng $4.49\text{ lần}$, độ bất định cao ở keygen) và sự chênh lệch khổng lồ giữa chiều Encrypt ($0.055\text{ ms}$) và Decrypt ($2.45\text{ ms}$).
+   *Phân tích:* Biểu đồ cột kèm error bars 95% CI thể hiện sự gia tăng rõ rệt của thời gian sinh khóa ($180.6\text{ ms} \to 457.2\text{ ms}$ trên Windows, $209.8\text{ ms} \to 672.6\text{ ms}$ trên Ubuntu, độ bất định cao do số bước dò số nguyên tố ngẫu nhiên) và sự chênh lệch lớn giữa chiều Encrypt ($0.075\text{ ms}$) và Decrypt ($1.924\text{ ms}$).
 
 2. **Thông lượng Xử lý theo Kích thước Tệp (Throughput vs. Size, 95% Student-t CI):**
    ![Throughput vs Size](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/throughput_vs_size.png)
-   *Phân tích:* Thể hiện đường cong tiệm cận của mô hình Hybrid kèm thanh sai số 95% CI. Ở quy mô tệp nhỏ ($1\text{ KiB}$), thông lượng rất thấp do gánh nặng bọc khóa RSA ($11.7\text{ MB/s}$). Khi kích thước tệp tăng lên $1\text{ MiB}$ và $100\text{ MiB}$, thông lượng tăng vọt lên trên $1100\text{ MB/s} - 1300\text{ MB/s}$, tiệm cận đường thông lượng đỉnh của AES-256-GCM.
+   *Phân tích:* Thể hiện đường cong tiệm cận của mô hình Hybrid kèm thanh sai số 95% CI. Ở quy mô tệp nhỏ ($1\text{ KiB}$), thông lượng rất thấp do gánh nặng bọc khóa RSA ($14.52\text{ MB/s}$ trên Win; $17.99\text{ MB/s}$ trên Ubuntu). Khi kích thước tệp tăng lên $1\text{ MiB}$ và $100\text{ MiB}$, thông lượng tăng vọt lên mức $1600\text{–}2270\text{ MB/s}$ (Win $1819\text{–}2096\text{ MB/s}$ tại $100\text{ MiB}$), tiệm cận đường thông lượng của AES-256-GCM.
 
 3. **Độ trễ Hybrid theo Kích thước Tệp (Hybrid Latency vs. Size, 95% Student-t CI):**
    ![Hybrid Latency vs Size](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/hybrid_latency_vs_size.png)
@@ -1010,7 +1010,7 @@ Tất cả 7 biểu đồ hiệu năng đều được tái tạo ở độ phâ
 
 4. **Tỷ số Phụ trội của Mô hình Lai (Hybrid Overhead Ratio, Propagated 95% CI):**
    ![Hybrid Overhead Ratio](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/hybrid_overhead_ratio.png)
-   *Phân tích:* Tỷ số $T_{\text{Hybrid}} / T_{\text{AES}}$ (kèm error bars 95% CI lan truyền) sụt giảm ngoạn mục từ mức xấp xỉ $62\text{x} - 97\text{x}$ ở $1\text{ KiB}$ xuống chỉ còn xấp xỉ $1.6\text{x} - 1.9\text{x}$ ở $100\text{ MiB}$.
+   *Phân tích:* Tỷ số $T_{\text{Hybrid}} / T_{\text{AES}}$ (kèm error bars 95% CI lan truyền) sụt giảm ngoạn mục từ mức $32.97\text{x} - 53.30\text{x}$ ở $1\text{ KiB}$ ($67.38\text{x} - 105.30\text{x}$ trên Ubuntu) xuống chỉ còn xấp xỉ $0.78\text{x} - 1.38\text{x}$ ở $1\text{ MiB}$ và $100\text{ MiB}$ (tức chi phí RSA KEM gần như biến mất hoàn toàn).
 
 5. **So sánh Đa Nền tảng (Cross-OS Comparisons — đều có 95% Student-t CI Error Bars):**
    * ![Cross-OS RSA Latency](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/cross_os_rsa_latency.png)
@@ -1024,49 +1024,48 @@ Tất cả 7 biểu đồ hiệu năng đều được tái tạo ở độ phâ
 ### 6.5.1. So sánh RSA-3072 vs. RSA-4096 (Keygen, Encrypt, Decrypt)
 Từ bảng số liệu thực nghiệm trên Windows MSVC:
 1. **Thời gian sinh khóa (KeyGen):**
-   * RSA-3072 mất trung bình $174.584\text{ ms}$, trong khi RSA-4096 mất tới $784.618\text{ ms}$ $\implies$ **RSA-4096 chậm hơn $4.49\text{ lần}$** ($2.69\text{ lần}$ trên Ubuntu).
-   * *Nguyên nhân toán học:* Thuật toán sinh khóa RSA phải tìm hai số nguyên tố ngẫu nhiên $p$ và $q$ có độ dài $k/2$ bits bằng thuật toán kiểm tra tính nguyên tố Miller-Rabin. Theo Định lý Phân phối Số nguyên tố, xác suất một số lẻ $n$ là số nguyên tố tỷ lệ nghịch với $\ln(n)$. Khi tăng kích thước khóa từ $3072 \to 4096\text{ bits}$, số lượng số cần kiểm tra tăng lên, kết hợp với chi phí nhân số lớn modulo tăng theo bậc mũ $\mathcal{O}(k^3)$, khiến thời gian sinh khóa tăng đột biến. Độ lệch chuẩn của KeyGen cũng rất lớn ($s = 122.65\text{ ms}$ ở 3072 và $s = 516.65\text{ ms}$ ở 4096) do tính chất ngẫu nhiên của số lần lặp tìm số nguyên tố.
+   * RSA-3072 mất trung bình $180.616\text{ ms}$, trong khi RSA-4096 mất $457.245\text{ ms}$ $\implies$ **RSA-4096 chậm hơn $2.53\text{ lần}$** ($3.21\text{ lần}$ trên Ubuntu: $209.822\text{ ms} \to 672.563\text{ ms}$).
+   * *Nguyên nhân toán học:* Thuật toán sinh khóa RSA phải tìm hai số nguyên tố ngẫu nhiên $p$ và $q$ có độ dài $k/2$ bits bằng thuật toán kiểm tra tính nguyên tố Miller-Rabin. Theo Định lý Phân phối Số nguyên tố, xác suất một số lẻ $n$ là số nguyên tố tỷ lệ nghịch với $\ln(n)$. Khi tăng kích thước khóa từ $3072 \to 4096\text{ bits}$, số lượng số cần kiểm tra tăng lên, kết hợp với chi phí nhân số lớn modulo tăng theo bậc mũ $\mathcal{O}(k^3)$, khiến thời gian sinh khóa tăng đột biến. Độ lệch chuẩn của KeyGen cũng rất lớn ($s = 114.17\text{ ms}$ ở 3072 và $s = 284.29\text{ ms}$ ở 4096) do tính chất ngẫu nhiên của số lần lặp tìm số nguyên tố.
 2. **Thời gian Mã hóa (Encrypt):**
-   * RSA-3072 mất $0.055\text{ ms}$, RSA-4096 mất $0.116\text{ ms}$ $\implies$ **RSA-4096 chậm hơn $2.10\text{ lần}$**.
-   * Chi phí tăng tỷ lệ thuận với kích thước khối modulo khi thực hiện thuật toán Square-and-Multiply với số mũ nhỏ cố định $e = 65537$.
+   * RSA-3072 mất $0.075\text{ ms}$, RSA-4096 mất $0.089\text{ ms}$ $\implies$ **RSA-4096 chậm hơn $1.19\text{ lần}$** ($1.95\text{ lần}$ trên Ubuntu: $0.052\text{ ms} \to 0.102\text{ ms}$).
+   * Chi phí tăng theo kích thước khối modulo khi thực hiện thuật toán Square-and-Multiply với số mũ nhỏ cố định $e = 65537$.
 3. **Thời gian Giải mã (Decrypt):**
-   * RSA-3072 mất $2.452\text{ ms}$, RSA-4096 mất $5.377\text{ ms}$ $\implies$ **RSA-4096 chậm hơn $2.19\text{ lần}$**.
+   * RSA-3072 mất $1.924\text{ ms}$, RSA-4096 mất $4.575\text{ ms}$ $\implies$ **RSA-4096 chậm hơn $2.38\text{ lần}$** ($2.53\text{ lần}$ trên Ubuntu: $2.150\text{ ms} \to 5.430\text{ ms}$).
    * Phù hợp hoàn hảo với lý thuyết độ phức tạp khi số mũ $d_P, d_Q$ trong phép giải mã CRT tăng từ $1536\text{ bits} \to 2048\text{ bits}$.
 
-### 6.5.2. So sánh Bất đối xứng Chiều: Encrypt vs. Decrypt (Tỷ lệ 44x - 56x)
+### 6.5.2. So sánh Bất đối xứng Chiều: Encrypt vs. Decrypt (Tỷ lệ 25.8x – 53.4x)
 Một trong những đặc trưng thú vị nhất của RSA là sự bất đối xứng cực lớn giữa tốc độ mã hóa và giải mã:
 * **Trên Windows MSVC:**
-  * RSA-3072: Decrypt ($2.452\text{ ms}$) chậm hơn Encrypt ($0.055\text{ ms}$) tới **$44.2\text{ lần}$**.
-  * RSA-4096: Decrypt ($5.377\text{ ms}$) chậm hơn Encrypt ($0.116\text{ ms}$) tới **$46.2\text{ lần}$**.
+  * RSA-3072: Decrypt ($1.924\text{ ms}$) chậm hơn Encrypt ($0.075\text{ ms}$) tới **$25.8\text{ lần}$**.
+  * RSA-4096: Decrypt ($4.575\text{ ms}$) chậm hơn Encrypt ($0.089\text{ ms}$) tới **$51.6\text{ lần}$**.
 * **Trên Ubuntu GCC:**
-  * RSA-3072: Decrypt chậm hơn Encrypt **$37.7\text{ lần}$**.
-  * RSA-4096: Decrypt chậm hơn Encrypt **$56.1\text{ lần}$**.
+  * RSA-3072: Decrypt ($2.150\text{ ms}$) chậm hơn Encrypt ($0.052\text{ ms}$) **$41.3\text{ lần}$**.
+  * RSA-4096: Decrypt ($5.430\text{ ms}$) chậm hơn Encrypt ($0.102\text{ ms}$) **$53.4\text{ lần}$**.
 
 *Nguyên nhân kỹ thuật:*
 * Chiều mã hóa sử dụng số mũ công khai $e = 65537 = 2^{16} + 1$. Thuật toán lũy thừa nhị phân chỉ cần đúng $16$ phép bình phương và $1$ phép nhân modulo ($17\text{ phép tính}$).
 * Ngược lại, chiều giải mã sử dụng số mũ bí mật $d$. Dù đã áp dụng định lý CRT để chia thành hai số mũ $d_P, d_Q$, mỗi số mũ này vẫn có độ dài bằng nửa chiều dài khóa (tức $1536\text{ bits}$ đối với RSA-3072). Trọng số Hamming trung bình của $d_P$ là xấp xỉ $768\text{ bit 1}$, đòi hỏi khoảng $1536$ phép bình phương và $768$ phép nhân số lớn $\implies$ Tổng cộng hơn **$2300\text{ phép tính nhân modulo số lớn}$** cho mỗi nửa CRT.
-* Tỷ số chênh lệch $\approx 44\text{x} - 56\text{x}$ phản ánh chính xác tỷ lệ số lượng phép nhân số học lớn giữa hai chiều tính toán.
+* Tỷ số chênh lệch lớn giữa giải mã và mã hóa phản ánh trực tiếp tỷ lệ số lượng phép nhân số học lớn giữa hai chiều tính toán.
 
 ### 6.5.3. So sánh Pure RSA vs. Hybrid Envelope theo Quy mô Dữ liệu
 * **Tại tệp nhỏ ($1\text{ KiB}$):**
-  * Mã hóa AES-GCM thuần chỉ mất $0.001\text{ ms}$ (thông lượng $738.96\text{ MB/s}$).
-  * Mô hình Hybrid mất $0.088\text{ ms}$ (thông lượng $11.70\text{ MB/s}$), chậm hơn $62\text{ lần}$.
-  * *Lý do:* Chi phí cố định của việc bọc khóa phiên AES bằng RSA-OAEP ($0.055\text{ ms}$) và các thao tác mã hóa Base64/JSON chiếm trọn hơn $90\%$ tổng thời gian xử lý.
+  * Mã hóa AES-GCM thuần chỉ mất $0.002\text{ ms}$ (thông lượng $703.82\text{ MB/s}$ trên Win; $1212.49\text{ MB/s}$ trên Ubuntu).
+  * Mô hình Hybrid-3072 mất $0.071\text{ ms}$ (thông lượng $14.52\text{ MB/s}$), chậm hơn $32.97\text{ lần}$ trên Windows ($67.38\text{ lần}$ trên Ubuntu).
+  * *Lý do:* Chi phí cố định của việc bọc khóa phiên AES bằng RSA-OAEP và mã hóa Base64/JSON chiếm phần lớn tổng thời gian xử lý.
 * **Tại tệp trung bình ($1\text{ MiB}$):**
-  * AES-GCM mất $0.513\text{ ms}$ ($2047\text{ MB/s}$), trong khi Hybrid mất $1.002\text{ ms}$ ($1047\text{ MB/s}$).
-  * Chi phí bọc khóa RSA trở nên không đáng kể so với thời gian mã hóa payload, tỷ số phụ trội giảm xuống chỉ còn $1.95\text{x}$.
+  * Trên Windows: AES-GCM mất $0.506\text{ ms}$ ($2100.92\text{ MB/s}$), Hybrid-3072 mất $0.657\text{ ms}$ ($1598.85\text{ MB/s}$) — tỷ số phụ trội giảm xuống chỉ còn **$1.30\text{x}$** ($1.38\text{x}$ trên Ubuntu: $0.336\text{ ms}$ vs $0.465\text{ ms}$).
+  * Chi phí bọc khóa RSA trở nên thứ yếu so với thời gian mã hóa payload.
 * **Tại tệp lớn ($100\text{ MiB}$):**
-  * AES-GCM mất $47.136\text{ ms}$ ($2225\text{ MB/s}$), Hybrid mất $91.290\text{ ms}$ ($1169\text{ MB/s}$).
-  * Cả hai đều đạt thông lượng cấp độ GiB/s. Việc bọc khóa RSA chỉ diễn ra đúng 1 lần duy nhất lúc khởi đầu phiên, phần còn lại hoàn toàn được giải quyết bằng tốc độ mã hóa luồng của AES phần cứng.
-  * *Kết luận:* Mô hình Hybrid loại bỏ triệt để rào cản nghẽn cổ chai của mã hóa phi đối xứng khi xử lý tệp dung lượng lớn.
+  * Trên Windows: Hybrid-3072 đạt $57.760\text{ ms}$ ($1819.30\text{ MB/s}$) và Hybrid-4096 đạt $50.118\text{ ms}$ ($2096.49\text{ MB/s}$), ngang bằng/vượt nhẹ mức AES-GCM riêng lẻ ($64.466\text{ ms}$, $1646.51\text{ MB/s}$ — tỷ số $0.90\text{x}$ và $0.78\text{x}$ do dao động xung Turbo và băng thông RAM ở kích thước vượt LLC 8 MiB). Trên Ubuntu, Hybrid-3072 đạt $127.160\text{ ms}$ ($835.93\text{ MB/s}$) so với AES-GCM $102.950\text{ ms}$ ($1022.27\text{ MB/s}$), tỷ số $1.24\text{x}$.
+  * *Kết luận:* Mô hình Hybrid loại bỏ triệt để rào cản nghẽn cổ chai của mã hóa phi đối xứng khi xử lý tệp dung lượng lớn; ở $100\text{ MiB}$, việc bọc khóa RSA 1 lần chỉ chiếm $< 0.2\%$ thời gian phiên đối với giải mã.
 
 ### 6.5.4. So sánh Đa Nền tảng: Windows (MSVC) vs. Linux (Ubuntu GCC)
-* **Về phía lõi RSA:**
-  * Thời gian mã hóa và giải mã RSA trên Ubuntu GCC nhanh hơn trên Windows MSVC từ $15\% - 30\%$ (ví dụ giải mã RSA-3072 mất $1.75\text{ ms}$ trên Linux so với $2.45\text{ ms}$ trên Windows).
-  * Điều này là do trình biên dịch GCC trên Linux tận dụng hiệu quả hơn các thanh ghi 64-bit và quy ước gọi hàm System V AMD64 ABI (truyền tham số qua 6 thanh ghi đa năng thay vì chỉ 4 thanh ghi như Microsoft x64 ABI), giúp giảm thiểu thao tác đẩy ngăn xếp (spill stack) trong các vòng lặp số học số lớn (BigNum multi-precision arithmetic).
-* **Về phía lõi AES-GCM:**
-  * Ở kích thước $1\text{ MiB}$, Ubuntu GCC đạt thông lượng đỉnh lên tới $3917.75\text{ MB/s}$ cho AES-GCM và $2961.72\text{ MB/s}$ cho Hybrid, vượt trội so với mức $2047\text{ MB/s}$ và $1047\text{ MB/s}$ trên Windows MSVC.
-  * Tận dụng tối đa các chỉ thị phần cứng Intel AES-NI (`aesenc`, `aesenclast`) và tập lệnh nhân không nhớ PCLMULQDQ (`vpclmulqdq`) được tối ưu sâu trong bản dựng OpenSSL ELF shared object của Ubuntu.
+* **Ở kích thước nhỏ và vừa ($1\text{ KiB}$ – $1\text{ MiB}$ AES/Hybrid Encrypt & RSA Encrypt):**
+  * Ubuntu GCC đạt thông lượng AES-256-GCM Encrypt tại $1\text{ MiB}$ lên tới **$3258.73\text{ MB/s}$** và Hybrid-3072 Encrypt đạt **$2268.76\text{ MB/s}$**, nhanh hơn đáng kể so với Windows MSVC ($2100.92\text{ MB/s}$ và $1598.85\text{ MB/s}$) nhờ quy ước gọi hàm System V AMD64 ABI (truyền 6 tham số qua thanh ghi) và mã tối ưu OpenSSL ELF trên Linux khi dữ liệu nằm gọn trong L2/L3 cache (8 MiB).
+  * Lưu ý ở trường hợp `Hybrid-3072 Decrypt 1 MiB` trên Ubuntu: giá trị **median ($3.059\text{ ms}$)** sát với lý thuyết hơn nhiều so với **mean ($5.689\text{ ms}$, StdDev $13.808\text{ ms}$)** do xuất hiện vài ngoại lệ (outliers) thoáng qua từ bộ lập lịch/tần số CPU trên Linux; trên Windows MSVC độ ổn định cao hơn (`mean = 2.520 ms`, `median = 2.442 ms`, `StdDev = 0.286 ms`).
+* **Ở RSA Decrypt/Keygen và Tệp lớn ($100\text{ MiB}$ vượt L3 Cache 8 MiB):**
+  * Trong lần đo đồng bộ với OpenSSL 4.0.2 và `keygen_warmup = 1.0 s`, Windows MSVC cho kết quả Keygen nhanh hơn ở cả RSA-3072 ($180.6\text{ ms}$ vs $209.8\text{ ms}$) và RSA-4096 ($457.2\text{ ms}$ vs $672.6\text{ ms}$), đồng thời vượt trội ở mốc $100\text{ MiB}$ ($1646.5\text{–}2096.5\text{ MB/s}$ trên Windows so với $835.9\text{–}1084.0\text{ MB/s}$ trên Ubuntu, tỷ số Windows/Ubuntu đạt **$1.61\text{x} - 2.18\text{x}$**).
+  * *Nguyên nhân:* Khi payload $100\text{ MiB}$ vượt xa dung lượng L3 cache ($8\text{ MiB}$), hiệu năng bị chi phối bởi chiến lược cấp phát bộ nhớ ảo (`VirtualAlloc` lớn vs `mmap`/page fault của Linux), duy trì Turbo Boost dài hạn và bộ điều phối tiến trình trên từng phiên bản nhân hệ điều hành.
 
 # Chương 7. Phân Tích Chuyên Sâu Câu Hỏi Kỹ Thuật & Lý Thuyết
 
@@ -1189,15 +1188,15 @@ Một số lập trình viên thiếu kinh nghiệm có thể đề xuất giả
    * Phép lũy thừa modulo đòi hỏi nhân liên tiếp $k$ lần, dẫn đến độ phức tạp tổng thể là $\mathcal{O}(k^3)$.
    * So sánh độ phức tạp tính toán:
      * **AES-256:** Xử lý một khối 16-byte chỉ gồm 14 vòng biến đổi bảng tra S-box và phép nhân ma trận trên trường nhỏ $GF(2^8)$. Độ phức tạp xử lý một byte dữ liệu là $\mathcal{O}(1)$ với chi phí vài chu kỳ xung nhịp CPU (đặc biệt khi có tập lệnh AES-NI, tốc độ đạt dưới $1\text{ cycle/byte}$).
-     * **RSA-3072 Decrypt:** Mỗi thao tác giải mã một khối mất trung bình $2.452\text{ ms}$ (như đo được trong Chương 6).
+     * **RSA-3072 Decrypt:** Mỗi thao tác giải mã một khối mất trung bình $1.924\text{ ms}$ (như đo được trong Chương 6).
 2. **Ước tính thời gian xử lý tệp $100\text{ MiB}$ nếu dùng RSA thuần:**
    * Tệp $100\text{ MiB} = 104,857,600\text{ bytes}$ chia thành:
      $$N_{\text{blocks}} = \left\lceil \frac{104,857,600}{318} \right\rceil = 329,741\text{ khối}$$
    * **Thời gian mã hóa ước tính:**
-     $$T_{\text{enc}} \approx 329,741 \times 0.055\text{ ms} \approx 18.14\text{ giây}$$
+     $$T_{\text{enc}} \approx 329,741 \times 0.0745\text{ ms} \approx 24.57\text{ giây}$$
    * **Thời gian giải mã ước tính (Thảm họa):**
-     $$T_{\text{dec}} \approx 329,741 \times 2.452\text{ ms} \approx 808.52\text{ giây} \approx \mathbf{13.5\text{ phút!}}$$
-   * Trong khi đó, với mô hình **Hybrid (AES-256-GCM)**, thời gian giải mã thực tế đo được cho toàn bộ tệp $100\text{ MiB}$ chỉ mất **$85.05\text{ ms}$** ($\approx 0.085\text{ giây}$), nhanh hơn tới **$9500\text{ lần}$**!
+     $$T_{\text{dec}} \approx 329,741 \times 1.9242\text{ ms} \approx 634.49\text{ giây} \approx \mathbf{10.6\text{ phút!}}$$
+   * Trong khi đó, với mô hình **Hybrid (AES-256-GCM)**, thời gian giải mã thực tế đo được cho toàn bộ tệp $100\text{ MiB}$ chỉ mất **$57.27\text{ ms}$** ($\approx 0.057\text{ giây}$), nhanh hơn tới **$> 11{,}000\text{ lần}$**!
 3. **Hiểm họa Malleability và Cắt ghép Khối:**
    Việc mã hóa nhiều khối RSA độc lập (tương tự chế độ ECB) cho phép kẻ tấn công tráo đổi thứ tự các khối, xóa bớt khối, hoặc chèn các khối cũ vào luồng dữ liệu mà không bị phát hiện, phá vỡ hoàn toàn tính toàn vẹn của tệp tin.
 
@@ -1810,7 +1809,7 @@ namespace crypto::raii {
 Đồ án Thực hành Mật mã học Lab 3 đã hoàn thành vượt mức tất cả các mục tiêu kỹ thuật, chuẩn đầu ra và tiêu chí đánh giá nghiêm ngặt theo yêu cầu của môn học. Cụ thể:
 1. **Kiến trúc Mã hóa Hoàn chỉnh:** Xây dựng thành công bộ công cụ `rsatool` hỗ trợ song song hai cơ chế: RSA-OAEP trực tiếp (cho dữ liệu ngắn $\le 318\text{ bytes}$) và Mã hóa lai KEM/DEM RSA-OAEP + AES-256-GCM đóng gói Envelope JSON (cho dữ liệu kích thước tùy ý lên đến hàng gigabyte).
 2. **Tuân thủ Chuẩn mực Toàn cầu:** Triển khai chính xác 100% các tiêu chuẩn mật mã quốc tế: RFC 8017 (PKCS #1 v2.2), NIST SP 800-56B Rev. 2, NIST SP 800-38D, FIPS 140-3.
-3. **Chất lượng Kiểm thử Chuẩn Công nghiệp:** Vượt qua xuất sắc toàn bộ 9/9 bộ Known Answer Tests (KAT) độc lập, 24/24 ca kiểm thử đơn vị CTest và 30/30 ca kiểm thử phủ định CLI tiêu cực.
+3. **Chất lượng Kiểm thử Chuẩn Công nghiệp:** Vượt qua xuất sắc toàn bộ 9/9 bộ Known Answer Tests (KAT) độc lập, 26/26 ca kiểm thử đơn vị CTest và 30/30 ca kiểm thử phủ định CLI tiêu cực.
 4. **Điểm Thưởng Nâng cao Xuất sắc (+15 điểm):** Tự hiện thực thuật toán giải mã RSA-OAEP thủ công ở mức byte kháng tấn công Manger giải quyết triệt để rò rỉ thời gian (+5 điểm), cùng phân tích đối chuẩn thực nghiệm chuyên sâu AES-GCM vs Encrypt-then-MAC với kiểm định thống kê $t$-test đẳng thời (+10 điểm).
 
 | Hạng mục Tiêu chí | Trọng số | Kết quả Đạt được | Tình trạng |
@@ -2071,60 +2070,65 @@ TONG KET: TAT CA CAC BUOC THUC THI THU CONG DEU DAT CHUAN 100%!
 
 ## Phụ lục P2: Toàn Văn Nhật Ký Kiểm Thử Tự Động CTest và Known Answer Tests (KAT)
 
-### P2.1. Kết Quả Kiểm Thử Đơn Vị Tự Động (CTest Summary: 24/24 Passed)
+### P2.1. Kết Quả Kiểm Thử Đơn Vị Tự Động (CTest Summary: 26/26 Passed)
+Trích xuất từ lần chạy thực tế `ctest --test-dir build_windows_msvc -C Release --output-on-failure` ([Output/windows/logs/ctest.log](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/logs/ctest.log)):
 ```text
 Test project D:/UIT/NT219/crypto-labs/lab3/build_windows_msvc
-      Start  1: test_rsa_keygen_3072
- 1/24 Test  #1: test_rsa_keygen_3072 .........................   Passed    0.18 sec
-      Start  2: test_rsa_keygen_4096
- 2/24 Test  #2: test_rsa_keygen_4096 .........................   Passed    0.79 sec
-      Start  3: test_rsa_keygen_invalid_bits_rejected
- 3/24 Test  #3: test_rsa_keygen_invalid_bits_rejected ........   Passed    0.01 sec
-      Start  4: test_rsa_oaep_empty_message
- 4/24 Test  #4: test_rsa_oaep_empty_message ..................   Passed    0.01 sec
-      Start  5: test_rsa_oaep_max_payload_318_bytes
- 5/24 Test  #5: test_rsa_oaep_max_payload_318_bytes ..........   Passed    0.01 sec
-      Start  6: test_rsa_oaep_payload_319_bytes_rejected
- 6/24 Test  #6: test_rsa_oaep_payload_319_bytes_rejected .....   Passed    0.01 sec
-      Start  7: test_rsa_oaep_label_preservation
- 7/24 Test  #7: test_rsa_oaep_label_preservation .............   Passed    0.01 sec
-      Start  8: test_rsa_oaep_label_mismatch_fails
- 8/24 Test  #8: test_rsa_oaep_label_mismatch_fails ...........   Passed    0.01 sec
-      Start  9: test_rsa_oaep_missing_label_fails
- 9/24 Test  #9: test_rsa_oaep_missing_label_fails ............   Passed    0.01 sec
-      Start 10: test_rsa_oaep_wrong_private_key_fails
-10/24 Test #10: test_rsa_oaep_wrong_private_key_fails ........   Passed    0.01 sec
-      Start 11: test_rsa_oaep_ciphertext_tampering_1bit
-11/24 Test #11: test_rsa_oaep_ciphertext_tampering_1bit ......   Passed    0.01 sec
-      Start 12: test_aes_gcm_roundtrip_empty
-12/24 Test #12: test_aes_gcm_roundtrip_empty .................   Passed    0.01 sec
-      Start 13: test_aes_gcm_roundtrip_1kib
-13/24 Test #13: test_aes_gcm_roundtrip_1kib ..................   Passed    0.01 sec
-      Start 14: test_aes_gcm_roundtrip_1mib
-14/24 Test #14: test_aes_gcm_roundtrip_1mib ..................   Passed    0.01 sec
-      Start 15: test_aes_gcm_aad_integrity
-15/24 Test #15: test_aes_gcm_aad_integrity ...................   Passed    0.01 sec
-      Start 16: test_aes_gcm_tag_corruption_fails
-16/24 Test #16: test_aes_gcm_tag_corruption_fails ............   Passed    0.01 sec
-      Start 17: test_hybrid_envelope_serialization
-17/24 Test #17: test_hybrid_envelope_serialization ...........   Passed    0.01 sec
-      Start 18: test_hybrid_boundary_318_bytes_direct
-18/24 Test #18: test_hybrid_boundary_318_bytes_direct ........   Passed    0.01 sec
-      Start 19: test_hybrid_boundary_319_bytes_envelope
-19/24 Test #19: test_hybrid_boundary_319_bytes_envelope ......   Passed    0.01 sec
-      Start 20: test_hybrid_envelope_wrong_key_fails
-20/24 Test #20: test_hybrid_envelope_wrong_key_fails .........   Passed    0.01 sec
-      Start 21: test_hybrid_envelope_aad_tampering_fails
-21/24 Test #21: test_hybrid_envelope_aad_tampering_fails .....   Passed    0.01 sec
-      Start 22: test_hybrid_envelope_tag_tampering_fails
-22/24 Test #22: test_hybrid_envelope_tag_tampering_fails .....   Passed    0.01 sec
-      Start 23: test_cli_negative_and_edge_cases
-23/24 Test #23: test_cli_negative_and_edge_cases .............   Passed    0.02 sec
-      Start 24: kat_runner_rfc8017_nist_cavp
-24/24 Test #24: kat_runner_rfc8017_nist_cavp .................   Passed    0.05 sec
+      Start  1: OAEP plaintext limit: mLen <= k - 2hLen - 2
+ 1/26 Test  #1: OAEP plaintext limit: mLen <= k - 2hLen - 2 ...................................   Passed    1.23 sec
+      Start  2: RSA-OAEP round trip, with and without label
+ 2/26 Test  #2: RSA-OAEP round trip, with and without label ...................................   Passed    0.21 sec
+      Start  3: RSA-OAEP is probabilistic
+ 3/26 Test  #3: RSA-OAEP is probabilistic .....................................................   Passed    0.39 sec
+      Start  4: RSA-OAEP boundary: exactly max succeeds, max+1 rejected
+ 4/26 Test  #4: RSA-OAEP boundary: exactly max succeeds, max+1 rejected .......................   Passed    0.24 sec
+      Start  5: RSA-OAEP empty plaintext
+ 5/26 Test  #5: RSA-OAEP empty plaintext ......................................................   Passed    0.58 sec
+      Start  6: Hybrid round trip for several sizes
+ 6/26 Test  #6: Hybrid round trip for several sizes ...........................................   Passed    0.95 sec
+      Start  7: Hybrid uses fresh IV and key every time
+ 7/26 Test  #7: Hybrid uses fresh IV and key every time .......................................   Passed    0.53 sec
+      Start  8: Envelope JSON round trip
+ 8/26 Test  #8: Envelope JSON round trip ......................................................   Passed    0.31 sec
+      Start  9: AES-256-GCM matches GCM spec test case 16
+ 9/26 Test  #9: AES-256-GCM matches GCM spec test case 16 .....................................   Passed    0.07 sec
+      Start 10: Key files: PEM + DER + metadata, reload and use
+10/26 Test #10: Key files: PEM + DER + metadata, reload and use ...............................   Passed    0.58 sec
+      Start 11: Unsupported key sizes are rejected
+11/26 Test #11: Unsupported key sizes are rejected ............................................   Passed    0.03 sec
+      Start 12: Encoding helpers
+12/26 Test #12: Encoding helpers ..............................................................   Passed    0.03 sec
+      Start 13: Benchmark hybrid_block_for adaptive and override policy
+13/26 Test #13: Benchmark hybrid_block_for adaptive and override policy .......................   Passed    0.03 sec
+      Start 14: Benchmark compute_stats Student-t 95% CI
+14/26 Test #14: Benchmark compute_stats Student-t 95% CI ......................................   Passed    0.03 sec
+      Start 15: 1. Altered RSA ciphertext (single bit) fails
+15/26 Test #15: 1. Altered RSA ciphertext (single bit) fails ..................................   Passed    0.22 sec
+      Start 16: 1b. Truncated / extended / empty RSA ciphertext fails
+16/26 Test #16: 1b. Truncated / extended / empty RSA ciphertext fails .........................   Passed    0.65 sec
+      Start 17: 2. Altered AES-GCM ciphertext fails tag verification, no plaintext returned
+17/26 Test #17: 2. Altered AES-GCM ciphertext fails tag verification, no plaintext returned ...   Passed    0.37 sec
+      Start 18: 2b. Truncated AES-GCM ciphertext fails
+18/26 Test #18: 2b. Truncated AES-GCM ciphertext fails ........................................   Passed    0.53 sec
+      Start 19: 3. Wrong private key fails (direct and hybrid)
+19/26 Test #19: 3. Wrong private key fails (direct and hybrid) ................................   Passed    0.32 sec
+      Start 20: 4. Wrong or missing OAEP label fails
+20/26 Test #20: 4. Wrong or missing OAEP label fails ..........................................   Passed    0.28 sec
+      Start 21: 5. Tampered envelope header fails closed
+21/26 Test #21: 5. Tampered envelope header fails closed ......................................   Passed    0.58 sec
+      Start 22: 6. Malformed envelope JSON is rejected at parse time
+22/26 Test #22: 6. Malformed envelope JSON is rejected at parse time ..........................   Passed    0.88 sec
+      Start 23: 7. Malformed encodings are rejected
+23/26 Test #23: 7. Malformed encodings are rejected ...........................................   Passed    0.03 sec
+      Start 24: 8. Corrupted / wrong-type key files are rejected
+24/26 Test #24: 8. Corrupted / wrong-type key files are rejected ..............................   Passed    0.86 sec
+      Start 25: 9. Decrypt errors are generic (no oracle by message)
+25/26 Test #25: 9. Decrypt errors are generic (no oracle by message) ..........................   Passed    0.54 sec
+      Start 26: kat_runner
+26/26 Test #26: kat_runner ....................................................................   Passed    0.64 sec
 
-100% tests passed, 0 tests failed out of 24
-Total Test time (real) =   1.21 sec
+100% tests passed, 0 tests failed out of 26
+Total Test time (real) =  11.72 sec
 ```
 
 ### P2.2. Bảng Trích Lục Chi Tiết Known Answer Tests (KAT 9/9 Passed)
@@ -2146,37 +2150,37 @@ Trích lục từ tệp nhật ký `Output/windows/csv/kat_summary.csv`:
 
 ## Phụ lục P3: Bảng Dữ Liệu Benchmark Thực Nghiệm Đa Nền Tảng Chi Tiết (Windows vs. Linux)
 
-Dữ liệu thực nghiệm thu thập từ 100 lần lặp liên tục sau khi khởi động ấm CPU trên máy trạm phần cứng đồng nhất: **Intel Core i7-8565U CPU @ 1.80GHz (4 Cores / 8 Threads)**.
-* **Môi trường Windows:** Windows 10 Pro 64-bit (Build 19045), Trình biên dịch MSVC 19.51 (Visual Studio 2026), Cờ tối ưu `/O2 /Oi /Ot /MT`.
-* **Môi trường Ubuntu:** Ubuntu 24.04 LTS x86_64, Trình biên dịch GCC 13.3.0, Cờ tối ưu `-O3 -march=native`.
+Dữ liệu thực nghiệm thu thập từ $N = 100$ lần lặp liên tục sau warm-up `1.0 s` (kể cả RSA Keygen) trên cùng máy trạm vật lý: **Intel Core i7-8565U CPU @ 1.80GHz (4 Cores / 8 Threads)**, OpenSSL 4.0.2.
+* **Môi trường Windows:** Windows 10 Home 64-bit (Build 19045), Power Plan `High performance`, trình biên dịch MSVC 1951 Release (`/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT`).
+* **Môi trường Ubuntu:** Ubuntu 26.04.1 LTS x86_64 (Kernel `7.0.0-44-generic`), CPU governor `performance`, trình biên dịch GCC 15.2.0 Release (`-O3 -DNDEBUG -Wall -Wextra -Wpedantic`).
 
 ### P3.1. Đối Chiếu Độ Trễ Xử Lý Mật Mã Bất Đối Xứng RSA (ms/op)
 
 | Thuật toán & Kích thước Khóa | Môi trường | Mean (ms) | Median (ms) | StdDev (ms) | 95% Conf. Interval [Lo - Hi] | Tỷ lệ Đối chiếu |
 |---|---|---|---|---|---|---|
-| **RSA-3072 Keygen** | Windows MSVC | 174.621 | 148.910 | 114.320 | [152.214 - 197.028] | **MSVC nhanh hơn 1.08x** |
-| | Ubuntu GCC | 187.946 | 165.182 | 128.009 | [162.345 - 213.548] | |
-| **RSA-3072 OAEP Encrypt** | Windows MSVC | 0.055 | 0.054 | 0.003 | [0.054 - 0.056] | GCC nhanh hơn 1.20x |
-| | Ubuntu GCC | 0.046 | 0.043 | 0.010 | [0.045 - 0.048] | |
-| **RSA-3072 OAEP Decrypt** | Windows MSVC | 2.452 | 2.438 | 0.048 | [2.443 - 2.461] | GCC nhanh hơn 1.40x |
-| | Ubuntu GCC | 1.752 | 1.749 | 0.022 | [1.747 - 1.756] | |
-| **RSA-4096 Keygen** | Windows MSVC | 784.615 | 712.440 | 382.110 | [709.721 - 859.509] | GCC nhanh hơn 1.55x |
-| | Ubuntu GCC | 504.778 | 469.105 | 296.528 | [445.473 - 564.084] | |
-| **RSA-4096 OAEP Encrypt** | Windows MSVC | 0.116 | 0.115 | 0.004 | [0.115 - 0.117] | GCC nhanh hơn 1.51x |
-| | Ubuntu GCC | 0.077 | 0.076 | 0.001 | [0.076 - 0.077] | |
-| **RSA-4096 OAEP Decrypt** | Windows MSVC | 5.377 | 5.351 | 0.089 | [5.360 - 5.394] | GCC nhanh hơn 1.25x |
-| | Ubuntu GCC | 4.295 | 4.286 | 0.112 | [4.272 - 4.317] | |
+| **RSA-3072 Keygen** | Windows MSVC | 180.616 | 157.645 | 114.167 | [157.783 - 203.450] | **MSVC nhanh hơn 1.16x** |
+| | Ubuntu GCC | 209.822 | 169.809 | 137.524 | [182.317 - 237.327] | |
+| **RSA-3072 OAEP Encrypt** | Windows MSVC | 0.075 | 0.072 | 0.010 | [0.073 - 0.076] | GCC nhanh hơn 1.43x |
+| | Ubuntu GCC | 0.052 | 0.052 | 0.002 | [0.052 - 0.052] | |
+| **RSA-3072 OAEP Decrypt** | Windows MSVC | 1.924 | 1.867 | 0.167 | [1.891 - 1.958] | **MSVC nhanh hơn 1.12x** |
+| | Ubuntu GCC | 2.150 | 2.139 | 0.024 | [2.145 - 2.155] | |
+| **RSA-4096 Keygen** | Windows MSVC | 457.245 | 404.569 | 284.294 | [400.386 - 514.104] | **MSVC nhanh hơn 1.47x** |
+| | Ubuntu GCC | 672.563 | 591.857 | 429.377 | [586.687 - 758.438] | |
+| **RSA-4096 OAEP Encrypt** | Windows MSVC | 0.089 | 0.086 | 0.010 | [0.087 - 0.091] | **MSVC nhanh hơn 1.15x** |
+| | Ubuntu GCC | 0.102 | 0.100 | 0.010 | [0.100 - 0.104] | |
+| **RSA-4096 OAEP Decrypt** | Windows MSVC | 4.575 | 4.410 | 0.760 | [4.423 - 4.727] | **MSVC nhanh hơn 1.19x** |
+| | Ubuntu GCC | 5.430 | 5.089 | 0.869 | [5.257 - 5.604] | |
 
 ### P3.2. Đối Chiếu Băng Thông Thông Lượng Động Cơ Lai (Hybrid Engine Throughput)
 
-| Kích Thước Tải | Cơ Chế Xử Lý | Thông Lượng Windows (MB/s) | Thông Lượng Ubuntu (MB/s) | Đánh Giá Tối Ưu Hóa |
+| Kích Thước Tải | Cơ Chế Xử Lý | Thông Lượng Windows (MB/s) | Thông Lượng Ubuntu (MB/s) | Đánh Giá Thực Nghiệm |
 |---|---|---|---|---|
-| **1 KiB** | RSA-3072 Hybrid | 11.7 MB/s | 22.3 MB/s | Chi phối bởi khởi tạo KEM |
-| | AES-256-GCM Direct | 912.4 MB/s | 971.2 MB/s | Gần tương đương |
-| **1 MiB** | RSA-3072 Hybrid | **1,047.4 MB/s** | **2,961.7 MB/s** | GCC vector hóa AVX2 vượt trội |
-| | AES-256-GCM Direct | 2,845.1 MB/s | 3,917.8 MB/s | Tận dụng lệnh CLMUL nội tại |
-| **100 MiB** | RSA-3072 Hybrid | **1,169.4 MB/s** | **1,287.7 MB/s** | Bão hòa băng thông RAM DDR4 |
-| | AES-256-GCM Direct | 1,215.8 MB/s | 1,382.3 MB/s | Bão hòa băng thông RAM DDR4 |
+| **1 KiB** | RSA-3072 Hybrid | 14.52 MB/s | 17.99 MB/s | Chi phối bởi bọc khóa RSA KEM |
+| | AES-256-GCM Direct | 703.82 MB/s | 1,212.49 MB/s | Ubuntu lợi thế gọi hàm System V ABI |
+| **1 MiB** | RSA-3072 Hybrid | **1,598.85 MB/s** | **2,268.76 MB/s** | Nằm trong L3 Cache, Ubuntu nhanh hơn 1.42x |
+| | AES-256-GCM Direct | 2,100.92 MB/s | 3,258.73 MB/s | Khai thác tối đa AES-NI + PCLMULQDQ |
+| **100 MiB** | RSA-3072 Hybrid | **1,819.30 MB/s** | **835.93 MB/s** | Vượt L3 Cache, Windows dẫn 2.18x |
+| | AES-256-GCM Direct | 1,646.51 MB/s | 1,022.27 MB/s | Vượt L3 Cache, Windows dẫn 1.61x |
 
 ---
 

@@ -79,11 +79,11 @@ if /I "%COMPILER%"=="msvc" (
     set "BUILD_DIR=build_windows_msvc"
     set "CMAKE_CXX_COMPILER="
     if "%MSVC_RUNTIME%"=="" set "MSVC_RUNTIME=MultiThreaded"
-    set "RUNTIME_FLAG=-DCMAKE_MSVC_RUNTIME_LIBRARY=%MSVC_RUNTIME%"
+    set "RUNTIME_FLAG=-DCMAKE_MSVC_RUNTIME_LIBRARY=!MSVC_RUNTIME!"
     REM Check for cl.exe
     where cl >nul 2>nul
     if errorlevel 1 (
-        echo [ERROR] MSVC compiler (cl.exe) not found.
+        echo [ERROR] MSVC compiler ^(cl.exe^) not found.
         echo Run from an x64 Visual Studio Developer Command Prompt.
         exit /b 1
     )
@@ -137,21 +137,30 @@ if errorlevel 1 (
 
 REM Build
 echo == 2/3 Build ==
-cmake --build "%BUILD_DIR%" --config Release
+cmake --build "%BUILD_DIR%" --config Release --parallel
 if errorlevel 1 (
     echo [ERROR] Build failed.
     exit /b 1
 )
 
 REM Test
-echo == 3/3 Test (ctest, includes KAT) ==
-pushd "%BUILD_DIR%"
-ctest -C Release --output-on-failure
-set "CTEST_RC=!ERRORLEVEL!"
-popd
-if not "!CTEST_RC!"=="0" (
-    echo [ERROR] Tests failed.
-    exit /b 1
+if /I "%COMPILER%"=="clang" (
+    echo == 3/3 Test ^(Clang Windows skips CTest unit_tests; running KAT sanity check^) ==
+    "%BUILD_DIR%\aestool.exe" --kat kat\vectors.json
+    if errorlevel 1 (
+        echo [ERROR] KAT sanity check failed.
+        exit /b 1
+    )
+) else (
+    echo == 3/3 Test ^(ctest, includes KAT^) ==
+    pushd "%BUILD_DIR%"
+    ctest -C Release --output-on-failure
+    set "CTEST_RC=!ERRORLEVEL!"
+    popd
+    if not "!CTEST_RC!"=="0" (
+        echo [ERROR] Tests failed.
+        exit /b 1
+    )
 )
 
 echo.

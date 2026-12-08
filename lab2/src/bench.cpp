@@ -43,6 +43,7 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
+#if defined(__linux__)
 std::string read_first_match(const char* path, const char* key) {
   std::ifstream f(path);
   std::string line;
@@ -58,6 +59,7 @@ std::string read_first_match(const char* path, const char* key) {
     }
   return "";
 }
+#endif
 
 void print_hardware(std::ostream& os) {
   std::string cpu, ram, gov = "unknown";

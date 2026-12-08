@@ -145,7 +145,16 @@ cd /d D:\UIT\NT219\crypto-labs\lab2
 
 ### Bước 2: Cấu hình, build Release và chạy kiểm thử
 
-Nếu đã từng build bằng đường dẫn OpenSSL trước đó hoặc cần cấu hình sạch:
+Cách khuyến nghị bằng script chuẩn của dự án (chạy trong **x64 Native Tools Command Prompt** cho `msvc`, hoặc shell có `g++`/`clang++` trong `PATH`):
+
+```bat
+scripts\build_windows.bat msvc
+:: Hoặc với MinGW-w64 GCC / Clang trên Windows:
+scripts\build_windows.bat gcc
+scripts\build_windows.bat clang
+```
+
+Hoặc cấu hình và build thủ công bằng CMake cho MSVC:
 
 ```bat
 cmake -S . -B build_windows_msvc -G "Visual Studio 18 2026" -A x64 -DOPENSSL_ROOT_DIR=D:/UIT/NT219/libs/openssl/msvc
@@ -225,7 +234,7 @@ Sau khi có `Output\compare_v2\comparison.csv` và các ảnh PNG mới:
 | Lỗi / Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
 | `Could NOT find OpenSSL` trên Windows | Chưa truyền `-DOPENSSL_ROOT_DIR` hoặc cache CMake trỏ sai đường dẫn | Xóa `CMakeCache.txt` (hoặc tạo thư mục build mới) và truyền `-DOPENSSL_ROOT_DIR=D:/UIT/NT219/libs/openssl/msvc` |
-| Thiếu `libcrypto-3-x64.dll` khi chạy `aestool.exe` | Thư mục `bin` của OpenSSL chưa nằm trong `PATH` | Copy DLL sang `build_windows_msvc\Release\` hoặc thêm `D:\UIT\NT219\libs\openssl\msvc\bin` vào `PATH` |
+| Thiếu `libcrypto-3-x64.dll` hoặc `libcrypto-4-x64.dll` khi chạy `aestool.exe` | Thư mục `bin` của OpenSSL chưa nằm trong `PATH` | Copy DLL sang thư mục chứa `aestool.exe` (`build_windows_msvc\Release\`) hoặc thêm `D:\UIT\NT219\libs\openssl\<compiler>\bin` vào `PATH` |
 | `scripts/bench.sh: bad interpreter` trên Linux | File bị chuyển sang CRLF khi sửa trên Windows | Chạy `sed -i 's/\r$//' scripts/bench.sh` |
 | Thời gian benchmark `1GiB` khá lâu | `pure/sbox-table` chạy ~45–57 MB/s cho 30 runs enc + 30 runs dec (~35 phút) | Không ngắt giữa chừng; nếu chỉ muốn thử luồng trước, chạy `--sizes 1MiB,100MiB` hoặc `--dir enc` rồi mới chạy `1GiB` |
 | Đồ thị `compare.py` báo thiếu file Linux/Windows | Tên file CSV không chứa chữ `ubuntu`/`linux` hoặc `windows` | Giữ nguyên quy ước đặt tên `bench_ubuntu_*.csv` và `bench_windows_*.csv` của script |

@@ -133,13 +133,16 @@ rem Deterministic fixed-seed synthetic *data* (identical across Windows & Linux;
 "%BIN%" gen-data --size 104857600 --seed %DATA_SEED% --out "%DATA%\100MB.bin" || set /a FAILS+=1
 set "LABELS=1MB 100MB"
 if not "%QUICK%"=="1" ("%BIN%" gen-data --size 1073741824 --seed %DATA_SEED% --out "%DATA%\1GB.bin" || set /a FAILS+=1) & set "LABELS=1MB 100MB 1GB"
-for /f "tokens=1" %%H in ('"%BIN%" hash --algo sha256 --in "%DATA%\1MB.bin"') do set "DATA_1MB_SHA256=%%H"
+"%BIN%" hash --algo sha256 --in "%DATA%\1MB.bin" > "%TEMP%\lab4_1mb_sha256.txt"
+set "DATA_1MB_SHA256="
+for /f "usebackq tokens=1" %%H in ("%TEMP%\lab4_1mb_sha256.txt") do if not defined DATA_1MB_SHA256 set "DATA_1MB_SHA256=%%H"
+del "%TEMP%\lab4_1mb_sha256.txt" 2>nul
 >>"%OS_DIR%\logs\hardware.txt" echo bench_data_seed: %DATA_SEED%
 >>"%OS_DIR%\logs\hardware.txt" echo bench_1MB_sha256: !DATA_1MB_SHA256!
 if defined OPS_PER_BLOCK (
   >>"%OS_DIR%\logs\hardware.txt" echo bench_ops_per_block: %OPS_PER_BLOCK%
 ) else (
-  >>"%OS_DIR%\logs\hardware.txt" echo bench_ops_per_block: adaptive(~128MiB/block)
+  >>"%OS_DIR%\logs\hardware.txt" echo bench_ops_per_block: adaptive^(~128MiB/block^)
 )
 echo bench_data_seed=%DATA_SEED%  bench_1MB_sha256=!DATA_1MB_SHA256!
 set "CSV=%OS_DIR%\benchmarks\benchmark_results.csv"

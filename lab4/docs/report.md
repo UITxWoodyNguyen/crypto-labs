@@ -168,8 +168,8 @@ Chạy `hashtool --kat tests/vectors/nist_hash_vectors.json` trên cả Windows 
 - **SHAKE XOF (FIPS 202):** 42/42 vector PASS (`shake128` và `shake256`, mỗi thuật toán kiểm thử ở 5 độ dài đầu ra `1, 32, 64, 168, 512 bytes` trên 4 thông điệp + mốc `1M-a` với đầu ra `64 bytes`).
 - **Tổng hợp:** **`82/82 PASS (100% Success Rate, failed=0)`**.
 
-### 6.2. Kiểm thử đơn vị Catch2 (`lab4_tests`: 46/46 Test Cases, 2,527 Assertions)
-Sau bản cập nhật giao thức benchmark và hàm tạo dữ liệu tổng hợp `gen-data`, thực thi trực tiếp `lab4_tests.exe` ghi nhận toàn bộ **46 test cases** với **2,527 assertions** vượt qua $100\%$ (bổ sung 2 test cases mới trên nền 44 test cases cũ lưu trong [Output/windows/logs/unit_tests.log](file:///D:/UIT/NT219/crypto-labs/lab4/Output/windows/logs/unit_tests.log)):
+### 6.2. Kiểm thử đơn vị Catch2 (`lab4_tests`: 46/46 Test Cases, 2,529–2,530 Assertions)
+Sau bản cập nhật giao thức benchmark và hàm tạo dữ liệu tổng hợp `gen-data`, thực thi `lab4_tests` trên cả hai nền tảng đều ghi nhận **46/46 test cases PASS 100%** (**2,529 assertions** trong [Output/windows/logs/unit_tests.log](file:///D:/UIT/NT219/crypto-labs/lab4/Output/windows/logs/unit_tests.log) và **2,530 assertions** trong [Output/ubuntu/logs/unit_tests.log](file:///D:/UIT/NT219/crypto-labs/lab4/Output/ubuntu/logs/unit_tests.log); sự chênh lệch 1 assertion do nhánh RNG/X.509 phụ thuộc dữ liệu ngẫu nhiên runtime):
 - **JSON Parser (10+ cases):** Kiểm tra phân tách kiểu vô hướng, UTF-8 + surrogate pairs, từ chối malformed JSON, từ chối duplicate keys, và chống Depth Bomb (`kMaxDepth` vs. $1{,}000{,}000$ dấu `[` lồng nhau không tràn stack).
 - **Hash & I/O Equivalence:** Xác nhận `Stream == Mmap == Memory` tại các kích thước biên quanh ranh giới block 64B và buffer $1\text{ MiB}$ ($0, 1, 63, 64, 65, 1\text{ MiB}-1, 1\text{ MiB}, 1\text{ MiB}+17, 3\text{ MiB}+5$); xác nhận tính chất nhất quán tiền tố XOF giữa đầu ra $16\text{ B}$ và $100\text{ B}$.
 - **X.509 Exhaustive Bit-Flip Tampering (`X509.EveryBitFlipIsRejected`):** Đảo lần lượt từng byte một trên toàn bộ tệp `leaf_der` ($> 400$ vị trí biến đổi) $\rightarrow$ **100% bị từ chối** (hoặc lỗi parse DER hoặc lỗi xác thực chữ ký), kết hợp kiểm thử `SignatureAlgorithmSubstitutionDetected` (sửa OID `sha256` $\rightarrow$ `sha384` bên ngoài) và bác bỏ BER indefinite length.
@@ -187,10 +187,10 @@ Sau bản cập nhật giao thức benchmark và hàm tạo dữ liệu tổng h
 ## Chương 7. Đánh Giá Hiệu Năng Thực Nghiệm Đa Nền Tảng (Windows MSVC vs. Ubuntu GCC)
 
 ### 7.1. Môi trường phần cứng và Giao thức đo lường chuẩn hóa
-- **Phần cứng chung (Dual-boot cùng máy trạm vật lý):** CPU **Intel Core i7-8565U @ 1.80 GHz** (4 cores / 8 threads, Turbo tối đa 4.60 GHz, L1d 128 KiB, L2 1 MiB, L3 8 MiB), **16 GB RAM** (15.8 GB trên Windows; 14 GiB khả dụng trên Ubuntu), SSD NVMe (`ROTA=0`). **Đặc điểm ISA quan trọng:** CPU hỗ trợ **`aes` và `avx2`, KHÔNG có tập lệnh `sha_ni`**.
+- **Phần cứng chung (Dual-boot cùng máy trạm vật lý):** CPU **Intel Core i7-8565U @ 1.80 GHz** (4 cores / 8 threads, Turbo tối đa 4.60 GHz, L1d 128 KiB, L2 1 MiB, L3 8 MiB), **16 GB RAM** (15.8 GB trên Windows; 14 GiB khả dụng trên Ubuntu), SSD NVMe (`nvme0n1` + SATA SSD `sda`, `ROTA=0`). **Đặc điểm ISA quan trọng:** CPU hỗ trợ **`aes` và `avx2`, KHÔNG có tập lệnh `sha_ni`**.
 - **Phần mềm:**
-  - Windows 10 Home x64 (Build 19045), Power Plan **High performance**, MSVC Release.
-  - Ubuntu 26.04.1 LTS (Kernel Linux 7.0.0-42-generic), CPU governor **`performance`**, GCC 15.2.0 (`Release`), OpenSSL 3.5.5.
+  - Windows 10 Home Single Language x64 (`10.0.19045`), Power Plan **High performance** (`8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c`), MSVC Release.
+  - Ubuntu 26.04.1 LTS (Kernel `Linux 7.0.0-44-generic`), CPU governor **`performance`**, `g++` 15.2.0 (`Release`), OpenSSL 3.5.5.
 - **Giao thức đo chuẩn hóa mới (`hashtool bench` + `gen-data`):**
   1. **Định nghĩa Operation & Adaptive Block (`ops_per_block`):** Khác với mã hóa khối nhỏ ở Lab 1–3, trên Lab 4 một **operation** là **1 lần băm trọn vẹn tệp** (`open -> stream/mmap -> EVP_DigestUpdate -> finalize`). Nếu lặp lại 1.000 lần với tệp `100 MiB` hoặc `1 GiB`, mỗi mẫu sẽ đòi hỏi $100\text{ GiB}$–$1\text{ TiB}$ dữ liệu/vòng đo, vượt quá ngưỡng khả thi thực nghiệm. Do đó `hashtool bench` áp dụng quy tắc thích nghi `ops_per_block = clamp(128 MiB / size_bytes, 1, 1000)` (hoặc truyền tường minh qua `--ops-per-block`):
      - Tệp $\le 128\text{ KiB}$: `1000 ops/block`
@@ -202,26 +202,26 @@ Sau bản cập nhật giao thức benchmark và hàm tạo dữ liệu tổng h
 ### 7.2. Bảng tổng hợp Thông lượng (MiB/s) và Độ lệch chuẩn / 95% Student-t CI
 
 > [!NOTE]
-> **Trạng thái bộ số liệu hiện tại:** Bảng dưới đây và tệp [statistical_summary.csv](file:///D:/UIT/NT219/crypto-labs/lab4/Output/windows/benchmarks/statistical_summary.csv) phản ánh **bộ dữ liệu baseline 1,440 mẫu** được đo trước khi nâng cấp giao thức (`ops_per_block = 1`, trước khi thống nhất seed đầu vào giữa Windows và Ubuntu). Toàn bộ mã nguồn C++, runner Windows/Linux và script vẽ biểu đồ exact Student-t 95% CI đã được cập nhật hoàn chỉnh; chỉ cần chạy lại `scripts\run_tests_and_bench.bat` (Windows) và `scripts/run_tests_and_bench.sh` (Ubuntu) theo [lab4/guide.md](file:///D:/UIT/NT219/crypto-labs/lab4/guide.md) rồi chạy `scripts/plot_bench.py` để làm mới số liệu của cả hai OS theo giao thức mới.
+> **Xác nhận dữ liệu đo mới nhất (`2026-12-08`):** Bảng dưới đây và tệp [statistical_summary.csv](file:///D:/UIT/NT219/crypto-labs/lab4/Output/windows/benchmarks/statistical_summary.csv) phản ánh **đầy đủ 1,440 mẫu mới** được đo lại trên cả Windows MSVC (`2026-12-08 07:57`) và Ubuntu GCC (`2026-12-08 12:11`) theo giao thức chuẩn hóa `ops_per_block = 128` (`1MB`) / `1` (`100MB`, `1GB`), `warmup_sec = 2.0`, và cùng dữ liệu tổng hợp `data_seed = 0x9e3779b97f4a7c15` (`bench_1MB_sha256 = f29fb072131fcfc725b5ec446ad19960b2b1b4fd78a3cbf5867009111fe602e0` khớp nhau trên cả 2 OS).
 
 | OS | Thuật toán | I/O | 1 MB Mean $\pm$ SD (MiB/s) | 100 MB Mean $\pm$ SD (MiB/s) | 1 GB Mean $\pm$ SD (MiB/s) | 1 GB Median / 95% CI |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Ubuntu** | `sha256` | `mmap` | $142.22 \pm 2.09$ | $308.41 \pm 18.90$ | $332.92 \pm 59.68$ | $362.41$ [310.63; 355.21] |
-| **Ubuntu** | `sha256` | `stream` | $258.42 \pm 2.61$ | $235.60 \pm 19.07$ | $238.14 \pm 54.73$ | $251.88$ [217.70; 258.57] |
-| **Ubuntu** | `sha512` | `mmap` | $516.12 \pm 9.01$ | $531.92 \pm 15.25$ | **$596.49 \pm 8.43$** | $599.07$ [593.34; 599.63] |
-| **Ubuntu** | `sha512` | `stream` | $507.08 \pm 26.09$ | $507.23 \pm 7.66$ | $561.16 \pm 11.78$ | $562.91$ [556.76; 565.56] |
-| **Ubuntu** | `sha3-256` | `mmap` | $335.04 \pm 3.19$ | $329.82 \pm 5.86$ | $293.52 \pm 9.26$ | $294.56$ [290.07; 296.98] |
-| **Ubuntu** | `sha3-256` | `stream` | $336.31 \pm 5.07$ | $331.63 \pm 3.14$ | $296.48 \pm 12.40$ | $300.64$ [291.85; 301.11] |
-| **Ubuntu** | `sha3-512` | `mmap` | $154.76 \pm 2.22$ | $158.49 \pm 1.76$ | $183.40 \pm 2.74$ | $184.44$ [182.38; 184.43] |
-| **Ubuntu** | `sha3-512` | `stream` | $153.95 \pm 2.28$ | $155.72 \pm 4.68$ | $171.28 \pm 13.01$ | $178.60$ [166.42; 176.13] |
-| **Windows** | `sha256` | `mmap` | $227.80 \pm 30.55$ | $243.21 \pm 44.18$ | $281.02 \pm 33.17$ | $291.96$ [268.64; 293.41] |
-| **Windows** | `sha256` | `stream` | $192.02 \pm 4.10$ | $202.83 \pm 11.35$ | $212.66 \pm 33.27$ | $209.92$ [200.23; 225.08] |
-| **Windows** | `sha512` | `mmap` | $396.23 \pm 2.84$ | **$529.39 \pm 51.12$** | $373.81 \pm 42.13$ | $385.94$ [358.08; 389.54] |
-| **Windows** | `sha512` | `stream` | $257.65 \pm 4.82$ | $308.72 \pm 33.23$ | $315.41 \pm 60.45$ | $319.32$ [292.83; 337.98] |
-| **Windows** | `sha3-256` | `mmap` | $247.83 \pm 1.57$ | $298.81 \pm 25.61$ | $251.04 \pm 44.10$ | $248.82$ [234.57; 267.51] |
-| **Windows** | `sha3-256` | `stream` | $159.05 \pm 3.81$ | $263.53 \pm 27.12$ | $204.81 \pm 22.19$ | $211.36$ [196.53; 213.10] |
-| **Windows** | `sha3-512` | `mmap` | $138.55 \pm 1.52$ | $141.10 \pm 2.71$ | $139.22 \pm 18.32$ | $140.54$ [132.38; 146.06] |
-| **Windows** | `sha3-512` | `stream` | $112.98 \pm 1.55$ | $125.38 \pm 13.76$ | $117.05 \pm 15.35$ | $120.74$ [111.32; 122.78] |
+| **Ubuntu** | `sha256` | `mmap` | **$502.96 \pm 4.80$** | $481.18 \pm 13.08$ | $413.54 \pm 67.61$ | $399.73$ [388.29; 438.78] |
+| **Ubuntu** | `sha256` | `stream` | $487.65 \pm 9.40$ | $469.43 \pm 7.52$ | $419.72 \pm 63.14$ | $460.17$ [396.14; 443.29] |
+| **Ubuntu** | `sha512` | `mmap` | $499.21 \pm 8.21$ | $495.88 \pm 8.63$ | $499.54 \pm 2.19$ | $499.40$ [498.72; 500.36] |
+| **Ubuntu** | `sha512` | `stream` | $491.19 \pm 9.78$ | $487.51 \pm 7.60$ | **$576.25 \pm 83.33$** | $570.52$ [545.13; 607.36] |
+| **Ubuntu** | `sha3-256` | `mmap` | $391.88 \pm 11.72$ | $269.31 \pm 3.56$ | $286.78 \pm 0.54$ | $286.88$ [286.58; 286.98] |
+| **Ubuntu** | `sha3-256` | `stream` | $300.55 \pm 32.57$ | $252.53 \pm 37.88$ | $319.98 \pm 40.60$ | $294.47$ [304.82; 335.14] |
+| **Ubuntu** | `sha3-512` | `mmap` | $154.98 \pm 1.68$ | $155.53 \pm 1.44$ | $159.26 \pm 12.53$ | $156.02$ [154.58; 163.94] |
+| **Ubuntu** | `sha3-512` | `stream` | $204.70 \pm 23.89$ | $160.74 \pm 1.25$ | $169.02 \pm 16.38$ | $161.57$ [162.90; 175.14] |
+| **Windows** | `sha256` | `mmap` | $104.03 \pm 27.37$ | $361.39 \pm 46.24$ | $228.49 \pm 46.83$ | $215.78$ [211.01; 245.98] |
+| **Windows** | `sha256` | `stream` | $128.15 \pm 37.12$ | $125.44 \pm 36.27$ | $262.64 \pm 74.80$ | $251.24$ [234.71; 290.57] |
+| **Windows** | `sha512` | `mmap` | $390.67 \pm 31.79$ | $368.97 \pm 8.47$ | **$414.97 \pm 54.53$** | $393.52$ [394.61; 435.34] |
+| **Windows** | `sha512` | `stream` | $382.03 \pm 17.31$ | $270.17 \pm 9.01$ | $349.14 \pm 82.68$ | $303.52$ [318.27; 380.02] |
+| **Windows** | `sha3-256` | `mmap` | $193.70 \pm 17.93$ | $200.55 \pm 13.33$ | $256.05 \pm 56.26$ | $241.67$ [235.04; 277.06] |
+| **Windows** | `sha3-256` | `stream` | $216.36 \pm 18.12$ | $158.50 \pm 21.50$ | $206.22 \pm 50.34$ | $185.36$ [187.42; 225.01] |
+| **Windows** | `sha3-512` | `mmap` | $123.60 \pm 13.09$ | $162.21 \pm 12.23$ | $137.05 \pm 27.75$ | $120.98$ [126.69; 147.41] |
+| **Windows** | `sha3-512` | `stream` | $115.62 \pm 8.18$ | $180.42 \pm 10.81$ | $101.11 \pm 13.34$ | $103.34$ [96.12; 106.09] |
 
 ![So sánh thông lượng SHA-2 vs SHA-3 với Error Bars 95% Student-t CI](../Output/windows/benchmarks/throughput_comparison.png)
 
@@ -231,19 +231,20 @@ Sau bản cập nhật giao thức benchmark và hàm tạo dữ liệu tổng h
 
 ### 7.3. Phân tích kiến trúc & Tác động của Giao thức chuẩn hóa
 
-1. **Nghịch lý `SHA-512` nhanh hơn `SHA-256` ($1.33\times\text{–}3.57\times$) do vắng mặt `sha_ni`:**
-   Trên bảng `sha2_vs_sha3_ratios.csv`, tỷ số `sha256 / sha512` chỉ nằm trong khoảng **$0.28\text{–}0.58$** (Ubuntu) và **$0.46\text{–}0.75$** (Windows). Do CPU Core i7-8565U không có tập lệnh tăng tốc `sha_ni`, SHA-512 tận dụng trực tiếp các thanh ghi 64-bit và khối 128 byte để đạt đỉnh **$596.49\text{ MiB/s}$**, nhanh hơn gần gấp đôi so với SHA-256 ($238.14\text{–}332.92\text{ MiB/s}$).
+1. **Tác động của `ops_per_block = 128` lên `SHA-256` vs `SHA-512` khi thiếu `sha_ni`:**
+   - Trên **Ubuntu**, khi áp dụng `ops_per_block = 128` ở mốc `1MB` (loại bỏ chi phí dựng page-table/syscall lặp lại trên từng 1 MiB đơn lẻ), thông lượng `sha256` tăng vọt từ `142.22 MiB/s` (baseline cũ) lên **$502.96 \pm 4.80\text{ MiB/s}$** (`mmap`) và **$487.65 \pm 9.40\text{ MiB/s}$** (`stream`), tiệm cận `sha512` (`499.21` / `491.19 MiB/s`, tỷ số `sha256 / sha512 = 0.99–1.01` ở 1 MB–100 MB). Tại `1GB`, `sha512` vẫn giữ lợi thế thanh ghi 64-bit đạt đỉnh **$576.25 \pm 83.33\text{ MiB/s}$** (`stream`) và **$499.54 \pm 2.19\text{ MiB/s}$** (`mmap`), so với `sha256` (`413.54–419.72 MiB/s`, tỷ số `0.73–0.83`).
+   - Trên **Windows**, `sha512` đạt đỉnh **$414.97 \pm 54.53\text{ MiB/s}$** (`1GB mmap`) và **$390.67\text{ MiB/s}$** (`1MB mmap`), vượt trội `sha256` (`104.03–361.39 MiB/s`, tỷ số `sha256 / sha512 = 0.27–0.98`) do codegen AVX2/64-bit và áp lực lịch trình nền ảnh hưởng mạnh hơn lên các vòng lặp 32-bit của SHA-256.
 2. **Đối chiếu SHA-2 vs. SHA-3 (Keccak):**
-   - Ở mức bảo mật 256-bit, **SHA3-256** ($296\text{–}336\text{ MiB/s}$ trên Ubuntu) hoàn toàn ngang ngửa thậm chí nhanh hơn phần mềm SHA-256 không `sha_ni` ở kích thước 1 MB--100 MB (`sha256 / sha3-256 = 0.42–0.94`), nhờ rate rộng $136\text{ bytes}$ trên 24 vòng phép toán bit 64-bit.
-   - Ở mức bảo mật 512-bit, **SHA-512 áp đảo SHA3-512 từ $2.28\times$ đến $3.75\times$** vì `SHA3-512` phải nâng Capacity lên $1024\text{ bit}$, thu hẹp Rate xuống chỉ còn $72\text{ bytes/lần hoán vị}$.
-3. **Stream vs. Memory-Mapped I/O (`mmap`) và CPU-Bound Confirmation:**
-   - Số liệu `cpu_utilization.csv` ghi nhận hiệu suất sử dụng CPU đạt **$98.6\%\text{–}106.3\%$** ở hầu hết mọi kịch bản $\implies$ sau khi tệp nằm trong Page Cache sau warm-up, toàn bộ bài toán bị giới hạn thuần túy bởi năng lực tính toán CPU (**CPU-Bound**), không nghẽn ổ đĩa.
-   - Trên Windows, `mmap` nhanh hơn `stream` nhất quán từ **$12.5\%$ đến $71.5\%$** (do loại bỏ chi phí sao chép hai lần từ kernel buffer sang `std::vector` 1 MiB của `ifstream`). Ngược lại trên Ubuntu 1 MB với `sha256`, `mmap` bị chậm hơn $45.0\%$ ($142.22$ vs. $258.42\text{ MiB/s}$) do chi phí khởi tạo bảng trang (page-fault setup) lớn hơn thời gian băm 1 MB chỉ ~$3.8\text{ ms}$; nhưng khi tăng lên 100 MB và 1 GB, `mmap` lấy lại ưu thế vượt `$30.9\%\text{–}39.8\%$`.
+   - Ở mức bảo mật 256-bit trên Ubuntu dưới giao thức mới, **SHA-256 vượt SHA3-256 nhất quán từ $1.28\times$ đến $1.86\times$** qua mọi kích thước (`502.96` vs `391.88 MiB/s` ở `1MB mmap`; `481.18` vs `269.31 MiB/s` ở `100MB mmap`). Trên Windows, SHA3-256 ổn định hơn ở `1MB` (`193.70–216.36 MiB/s`) trong khi SHA-256 vượt lại ở `100MB mmap` (`361.39` vs `200.55 MiB/s`, tỷ số `1.80x`).
+   - Ở mức bảo mật 512-bit, **SHA-512 áp đảo SHA3-512 từ $2.40\times$ đến $3.41\times$** trên Ubuntu và **$1.50\times$ đến $3.45\times$** trên Windows vì `SHA3-512` phải nâng Capacity lên $1024\text{ bit}$, thu hẹp Rate xuống chỉ còn $72\text{ bytes/lần hoán vị}$.
+3. **Stream vs. Memory-Mapped I/O (`mmap`) và Xác nhận CPU-Bound (`cpu_utilization.csv`):**
+   - Số liệu `cpu_utilization.csv` xác nhận mức sử dụng CPU đạt đúng **$100.0\%$** trên mọi cấu hình Ubuntu và **$94.3\%\text{–}100.1\%$** trên Windows $\implies$ sau bước warm-up `2.0 s` nạp tệp vào Page Cache, phép đo hoàn toàn là **CPU-Bound**, không nghẽn băng thông đĩa.
+   - Nhờ `ops_per_block = 128` gom 128 lần băm vào một block đo (~250 ms–1.1 s/block), toàn bộ hiện tượng lượng tử hóa `cpu_ms = 0 / 15.625 ms` của `GetProcessTimes()` ở dữ liệu baseline 1 MB đã được triệt tiêu hoàn toàn.
+   - Trên Windows ở `100MB` (`sha256`: $+188.1\%$; `sha512`: $+36.6\%$; `sha3-256`: $+26.5\%$) và `1GB` (`sha512`: $+18.9\%$; `sha3-256`: $+24.2\%$; `sha3-512`: $+35.6\%$), `mmap` thường vượt trội `stream` nhờ loại bỏ bước sao chép đệm hai lần; trên Ubuntu, `mmap` cũng thắng ở `1MB` `sha256`/`sha3-256`/`sha512` (`+3.1%`, `+30.4%`, `+1.6%`), trong khi ở `1GB` `stream` nhỉnh hơn nhẹ do tái sử dụng L2/L3 buffer 1 MiB cố định ít gây TLB miss hơn cửa sổ ánh xạ 256 MiB.
 4. **Độ ổn định hệ điều hành (OS Jitter — Biểu đồ Boxplot 100 MB):**
-   Ubuntu Linux có dải tứ phân vị (IQR) hẹp vượt trội trên mọi thuật toán (đặc biệt `sha3-256`: SD $3.14\text{–}5.86\text{ MiB/s}$; `sha512` 1 GB mmap: SD chỉ $8.43\text{ MiB/s}$), trong khi Windows 10 có độ biến thiên rộng và nhiều outlier hơn (`sha512` 100 MB mmap SD tới $51.12\text{ MiB/s}$) do dịch vụ nền (Defender real-time scan, background scheduling) can thiệp vào tập tin 100 MB/1 GB.
-5. **Ý nghĩa kỹ thuật của bản sửa đổi giao thức (`ops_per_block = 128` & `gen-data`):**
-   - Trong dữ liệu baseline tại mốc `1MB` trên Windows, mỗi lần băm chỉ kéo dài $2.5\text{–}8.8\text{ ms}$, nhỏ hơn bước lượng tử đồng hồ tiến trình $15.625\text{ ms}$ của `GetProcessTimes()`, khiến cột `cpu_ms` trong `benchmark_results.csv` bị nhảy rời rạc `0.0000` / `15.6250`. Với giao thức mới (`ops_per_block = 128` $\implies$ $128\text{ MiB/block}$), thời gian mỗi block tăng lên ~$300\text{–}850\text{ ms}$, loại bỏ hoàn toàn nhiễu lượng tử hóa timer và nhiễu vòng lặp `CreateFile`/`MapViewOfFile` từng lần đơn lẻ.
-   - Việc chuyển từ zero-filled (`fsutil`) vs. `/dev/urandom` (`dd`) sang cùng nguồn `gen-data --seed 0x9e3779b97f4a7c15` đảm bảo đầu vào nhị phân giống nhau từng bit giữa Windows và Linux, loại trừ mọi sai biệt do cơ chế tối ưu sparse/zero-page của hệ điều hành.
+   Ubuntu Linux duy trì độ lệch chuẩn rất hẹp (như `sha3-512`: `1.25–1.44 MiB/s`, `sha3-256 mmap`: `3.56 MiB/s`, `sha512 1GB mmap`: chỉ `2.19 MiB/s`), trong khi Windows có phương sai và biên độ ngoại lệ lớn hơn (`8.47–46.24 MiB/s` trên `mmap`, `sha256 1GB stream` SD `74.80 MiB/s`) do dịch vụ nền và bộ lập lịch Windows 10.
+5. **Xác nhận đồng nhất dữ liệu Cross-OS (`gen-data`):**
+   Cả hai OS cùng dùng chuỗi tổng hợp `xorshift64` từ `--seed 0x9e3779b97f4a7c15` (`bench_1MB_sha256 = f29fb072131fcfc725b5ec446ad19960b2b1b4fd78a3cbf5867009111fe602e0` xác minh trên cả hai nền tảng), loại bỏ hoàn toàn sai lệch giữa tệp zero-filled trên Windows và `/dev/urandom` trên Ubuntu trước đây.
 
 ---
 

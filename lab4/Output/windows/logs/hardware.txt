@@ -5,5 +5,5 @@ ram_GB: 15.8
 power plan: Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
 (set power plan to High performance for the report)
 bench_data_seed: 0x9e3779b97f4a7c15
-bench_1MB_sha256: 
-bench_ops_per_block: adaptive(~128MiB/block
+bench_1MB_sha256: f29fb072131fcfc725b5ec446ad19960b2b1b4fd78a3cbf5867009111fe602e0
+bench_ops_per_block: adaptive(~128MiB/block)
