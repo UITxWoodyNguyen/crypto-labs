@@ -3,6 +3,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "include/bench.hpp"
 #include "include/hybrid_engine.hpp"
 #include "include/key_manager.hpp"
 #include "include/rsa_oaep.hpp"
@@ -156,4 +157,25 @@ TEST_CASE("Encoding helpers", "[utils]") {
     REQUIRE_THROWS_AS(base64_decode("ab=c"), FormatError);   // padding sai chỗ
     REQUIRE_THROWS_AS(base64_decode("TR=="), FormatError);   // bit dư khác 0 (non-canonical)
     REQUIRE_THROWS_AS(parse_encoding("rot13"), UsageError);
+}
+
+TEST_CASE("Benchmark hybrid_block_for adaptive and override policy", "[bench]") {
+    REQUIRE(hybrid_block_for(1024) == 1000);
+    REQUIRE(hybrid_block_for(1048576) == 128);
+    REQUIRE(hybrid_block_for(104857600) == 1);
+    REQUIRE(hybrid_block_for(104857600, 16) == 16);
+}
+
+TEST_CASE("Benchmark compute_stats Student-t 95% CI", "[bench]") {
+    std::vector<double> samples;
+    samples.reserve(100);
+    for (int i = 1; i <= 100; ++i) samples.push_back(static_cast<double>(i));
+    const Stats st = compute_stats(samples);
+    REQUIRE(st.n == 100);
+    REQUIRE(st.mean == 50.5);
+    REQUIRE(st.median == 50.5);
+    REQUIRE(st.stddev > 29.0);
+    REQUIRE(st.ci_lo < st.mean);
+    REQUIRE(st.ci_hi > st.mean);
+    REQUIRE(t_critical_95(99) == 2.000);
 }

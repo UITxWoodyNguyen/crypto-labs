@@ -24,7 +24,9 @@ const char* kUsage =
     "  rsatool encrypt (--in FILE | --text \"...\") --pub pub.pem [--out FILE] [--label L] [--encode hex|base64|raw]\n"
     "  rsatool decrypt (--in FILE | --text \"...\") --priv priv.pem [--out FILE] [--label L] [--encode hex|base64|raw]\n"
     "  rsatool bench   [--what rsa|hybrid|all] [--bits 3072|4096|both] [--sizes 1024,1048576,104857600]\n"
-    "                  [--runs 30] [--keygen-runs 30] [--rsa-block 100] [--warmup 1.0] [--csv out.csv]\n"
+    "                  [--runs 100] [--keygen-runs 100] [--rsa-block 100] [--hybrid-block 0]\n"
+    "                  [--warmup 1.0] [--keygen-warmup 1.0] [--csv out.csv] [--hw-json hw.json]\n"
+    "                  [--storage TEXT] [--power-plan TEXT]\n"
     "  rsatool --kat path/to/vectors.json\n"
     "\n"
     "Common: --verbose, --help\n"
@@ -45,10 +47,11 @@ struct Args {
     }
 };
 
-const std::set<std::string> kValueOpts = {"--in",    "--text",        "--out",        "--pub",       "--priv",
-                                          "--label", "--encode",      "--bits",       "--kat",       "--what",
-                                          "--sizes", "--data-size",   "--runs",       "--keygen-runs",
-                                          "--rsa-block", "--warmup",  "--csv"};
+const std::set<std::string> kValueOpts = {"--in",          "--text",        "--out",         "--pub",       "--priv",
+                                          "--label",       "--encode",      "--bits",        "--kat",       "--what",
+                                          "--sizes",       "--data-size",   "--runs",        "--keygen-runs",
+                                          "--rsa-block",   "--hybrid-block","--warmup",      "--keygen-warmup",
+                                          "--csv",         "--hw-json",     "--storage",     "--power-plan"};
 const std::set<std::string> kFlagOpts = {"--verbose", "--help", "-h"};
 
 Args parse_args(int argc, char** argv) {
@@ -215,12 +218,22 @@ int cmd_bench(const Args& a) {
     if (a.has("--runs")) o.runs = parse_int(a.get("--runs"), "--runs");
     if (a.has("--keygen-runs")) o.keygen_runs = parse_int(a.get("--keygen-runs"), "--keygen-runs");
     if (a.has("--rsa-block")) o.rsa_block = parse_int(a.get("--rsa-block"), "--rsa-block");
+    if (a.has("--hybrid-block")) o.hybrid_block = parse_int(a.get("--hybrid-block"), "--hybrid-block");
     if (a.has("--warmup")) {
         try { o.warmup_sec = std::stod(a.get("--warmup")); } catch (...) { throw UsageError("invalid --warmup"); }
+        if (!a.has("--keygen-warmup")) o.keygen_warmup_sec = o.warmup_sec;
+    }
+    if (a.has("--keygen-warmup")) {
+        try { o.keygen_warmup_sec = std::stod(a.get("--keygen-warmup")); } catch (...) { throw UsageError("invalid --keygen-warmup"); }
     }
     if (a.has("--what")) o.what = a.get("--what");
     if (a.has("--csv")) o.csv_path = a.get("--csv");
+    if (a.has("--hw-json")) o.hw_json_path = a.get("--hw-json");
+    if (a.has("--storage")) o.storage_info = a.get("--storage");
+    if (a.has("--power-plan")) o.power_info = a.get("--power-plan");
     if (o.rsa_block < 1 || o.keygen_runs < 2) throw UsageError("--rsa-block must be >= 1 and --keygen-runs >= 2");
+    if (o.hybrid_block < 0) throw UsageError("--hybrid-block must be >= 0 (0 = adaptive)");
+    if (o.warmup_sec < 0.0 || o.keygen_warmup_sec < 0.0) throw UsageError("--warmup and --keygen-warmup must be >= 0");
     return run_bench(o);
 }
 

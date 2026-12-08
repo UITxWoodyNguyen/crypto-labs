@@ -4,7 +4,8 @@ This C++17 lab provides the `rsatool` CLI for RSA-OAEP using SHA-256/MGF1 and
 automatic hybrid encryption with AES-256-GCM for larger messages.
 
 The repository-wide dependency paths, build matrix, and evidence-reading guide
-are in the [root README](../README.md).
+are in the [root README](../README.md). For a complete step-by-step Windows +
+Ubuntu execution and benchmarking runbook, see [guide.md](guide.md).
 
 ## Build
 
@@ -40,7 +41,9 @@ Show all options with `rsatool --help`. The main commands are:
 rsatool keygen --bits 3072|4096 --pub pub.pem --priv priv.pem
 rsatool encrypt (--in FILE | --text "...") --pub pub.pem [--out FILE] [--label L]
 rsatool decrypt (--in FILE | --text "...") --priv priv.pem [--out FILE] [--label L]
-rsatool bench [--what rsa|hybrid|all] [--bits 3072|4096|both] [--csv FILE]
+rsatool bench   [--what rsa|hybrid|all] [--bits 3072|4096|both]
+                [--runs 100] [--keygen-runs 100] [--rsa-block 100] [--hybrid-block 0]
+                [--warmup 1.0] [--keygen-warmup 1.0] [--csv FILE] [--hw-json hw.json]
 rsatool --kat tests/vectors/rsa_oaep_vectors.json
 ```
 
@@ -68,6 +71,13 @@ Benchmarking is separate from build and test; use `rsatool bench --help` or
 Those benchmark helpers write CSV and log files under `Output/`; use a new
 destination or back up existing results before replacing them.
 
-The detailed analysis is in [`docs/report.md`](docs/report.md). Existing run
-evidence is under `Output/windows/` and `Output/ubuntu/`; see the root README
-for the directory map and guidance on interpreting CSV/log results.
+The detailed analysis is in [`docs/report.md`](docs/report.md), and the step-by-step
+Windows + Ubuntu guide is in [`guide.md`](guide.md). To regenerate all 7 plots
+with 95% Student-t CI error bars from existing benchmark CSVs, run:
+
+```bash
+python scripts/plot_bench.py --sync-docs-images ../docs/image/lab3
+```
+
+Existing run evidence is under `Output/windows/` and `Output/ubuntu/`; see the
+root README for the directory map and guidance on interpreting CSV/log results.

@@ -108,6 +108,20 @@ if(WIN32)
 endif()
 lab3_set_warnings(rsa_hybrid_core)
 
+if(MSVC)
+    target_compile_definitions(rsa_hybrid_core PRIVATE
+        AESP_BUILD_TYPE="$<CONFIG>"
+        AESP_BUILD_FLAGS="$<IF:$<CONFIG:Debug>,/Zi /Ob0 /Od /RTC1 /W4 /permissive- /utf-8 /MTd,/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT>"
+    )
+else()
+    string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELEASE} -Wall -Wextra -Wpedantic" LAB3_REL_FLAGS)
+    string(STRIP "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_DEBUG} -Wall -Wextra -Wpedantic" LAB3_DBG_FLAGS)
+    target_compile_definitions(rsa_hybrid_core PRIVATE
+        AESP_BUILD_TYPE="$<IF:$<BOOL:$<CONFIG>>,$<CONFIG>,${CMAKE_BUILD_TYPE}>"
+        AESP_BUILD_FLAGS="$<IF:$<CONFIG:Debug>,${LAB3_DBG_FLAGS},${LAB3_REL_FLAGS}>"
+    )
+endif()
+
 add_executable(rsatool src/main.cpp)
 target_link_libraries(rsatool PRIVATE rsa_hybrid_core)
 lab3_set_warnings(rsatool)

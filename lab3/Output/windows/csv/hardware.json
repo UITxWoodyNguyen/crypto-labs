@@ -1,12 +1,23 @@
 {
   "os": "windows",
-  "os_version": "Windows-10-10.0.19045-SP0",
-  "cpu": "Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz",
+  "os_detail": "Windows",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 11, GenuineIntel",
   "logical_cpus": 8,
-  "ram_gb": 15.8,
-  "python": "3.14.7",
-  "compiler_build_dir": "msvc",
-  "binary": "d:\\UIT\\NT219\\crypto-labs\\lab3\\build_windows_msvc\\Release\\rsatool.exe",
-  "timestamp_utc": "2026-11-08T01:09:38Z",
-  "quick_mode": false
+  "ram_gb": 15.800000000000001,
+  "storage_type": "Micron 2450 NVMe 256GB (SSD/NVMe); Lexar SSD NS100 512GB (SSD/SATA)",
+  "compiler": "MSVC 1951",
+  "build_type": "Release",
+  "compiler_flags": "/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT",
+  "openssl_version": "OpenSSL 4.0.2 25 Aug 2026",
+  "power_plan_or_governor": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+  "timestamp_utc": "2026-12-08T02:25:50Z",
+  "protocol": {
+    "runs": 100,
+    "keygen_runs": 100,
+    "rsa_block": 100,
+    "hybrid_block_policy": "adaptive(~128MiB/block, [1,1000])",
+    "warmup_sec": 1,
+    "keygen_warmup_sec": 1,
+    "unchunked_operations": true
+  }
 }

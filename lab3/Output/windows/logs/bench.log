@@ -1,60 +1,60 @@
-$ d:\UIT\NT219\crypto-labs\lab3\build_windows_msvc\Release\rsatool.exe bench --what all --bits both --runs 100 --keygen-runs 100 --rsa-block 100 --warmup 1.0 --csv d:\UIT\NT219\crypto-labs\lab3\Output\windows\csv\bench_windows_msvc.csv
-[rc=0] [1267.42s]
---- stdout ---
-== System ==
-OS        : Windows
-Compiler  : MSVC 1951
-OpenSSL   : OpenSSL 4.0.2 25 Aug 2026
-HW threads: 8  (ghi thêm CPU model/RAM/governor vào báo cáo)
-Protocol  : warm-up 1s, N=100 runs/case, RSA block=100 ops, hybrid block adaptive (<=1000 ops, ~128 MiB/run)
-Throughput: 1 MB = 10^6 bytes. CI 95% = Student t.
-
-cat     algo                  bits      size      metric        mean      median      stddev  95% CI
-aes     AES-256-GCM enc          -     1 KiB     latency       0.001       0.001       0.000  [0.001, 0.001] ms/op
-aes     AES-256-GCM enc          -     1 KiB  throughput     738.955     724.161     101.987  [718.558, 759.353] MB/s
-aes     AES-256-GCM dec          -     1 KiB     latency       0.001       0.001       0.000  [0.001, 0.001] ms/op
-aes     AES-256-GCM dec          -     1 KiB  throughput     846.900     859.277      30.073  [840.886, 852.915] MB/s
-aes     AES-256-GCM enc          -     1 MiB     latency       0.513       0.508       0.026  [0.508, 0.518] ms/op
-aes     AES-256-GCM enc          -     1 MiB  throughput    2047.767    2062.984      85.975  [2030.572, 2064.962] MB/s
-aes     AES-256-GCM dec          -     1 MiB     latency       0.509       0.510       0.008  [0.507, 0.510] ms/op
-aes     AES-256-GCM dec          -     1 MiB  throughput    2062.220    2057.896      34.496  [2055.321, 2069.120] MB/s
-aes     AES-256-GCM enc          -   100 MiB     latency      47.136      47.307       0.973  [46.942, 47.331] ms/op
-aes     AES-256-GCM enc          -   100 MiB  throughput    2225.516    2216.542      46.795  [2216.157, 2234.875] MB/s
-aes     AES-256-GCM dec          -   100 MiB     latency      47.508      47.626       0.589  [47.391, 47.626] ms/op
-aes     AES-256-GCM dec          -   100 MiB  throughput    2207.479    2201.670      27.907  [2201.898, 2213.060] MB/s
-rsa     RSA-3072 keygen       3072         -     latency     174.584     137.869     122.653  [150.054, 199.115] ms/op
-rsa     RSA-3072 OAEP enc     3072      32 B     latency       0.055       0.055       0.003  [0.055, 0.056] ms/op
-rsa     RSA-3072 OAEP dec     3072      32 B     latency       2.452       2.470       0.193  [2.413, 2.491] ms/op
-hybrid  Hybrid-3072 enc       3072     1 KiB     latency       0.088       0.087       0.001  [0.087, 0.088] ms/op
-hybrid  Hybrid-3072 enc       3072     1 KiB  throughput      11.701      11.753       0.190  [11.663, 11.739] MB/s
-hybrid  Hybrid-3072 dec       3072     1 KiB     latency       2.698       2.723       0.795  [2.539, 2.857] ms/op
-hybrid  Hybrid-3072 dec       3072     1 KiB  throughput       0.405       0.376       0.099  [0.385, 0.425] MB/s
-hybrid  Hybrid-3072 enc       3072     1 MiB     latency       1.002       0.989       0.035  [0.995, 1.009] ms/op
-hybrid  Hybrid-3072 enc       3072     1 MiB  throughput    1047.402    1059.820      33.870  [1040.628, 1054.175] MB/s
-hybrid  Hybrid-3072 dec       3072     1 MiB     latency       3.972       3.697       0.932  [3.785, 4.158] ms/op
-hybrid  Hybrid-3072 dec       3072     1 MiB  throughput     271.484     283.616      33.521  [264.780, 278.188] MB/s
-hybrid  Hybrid-3072 enc       3072   100 MiB     latency      91.290      85.110      13.951  [88.500, 94.080] ms/op
-hybrid  Hybrid-3072 enc       3072   100 MiB  throughput    1169.353    1232.024     142.275  [1140.898, 1197.807] MB/s
-hybrid  Hybrid-3072 dec       3072   100 MiB     latency      85.047      83.207       5.393  [83.969, 86.126] ms/op
-hybrid  Hybrid-3072 dec       3072   100 MiB  throughput    1237.507    1260.204      73.117  [1222.884, 1252.131] MB/s
-rsa     RSA-4096 keygen       4096         -     latency     784.618     665.171     516.651  [681.288, 887.948] ms/op
-rsa     RSA-4096 OAEP enc     4096      32 B     latency       0.116       0.116       0.004  [0.116, 0.117] ms/op
-rsa     RSA-4096 OAEP dec     4096      32 B     latency       5.377       5.296       0.257  [5.326, 5.428] ms/op
-hybrid  Hybrid-4096 enc       4096     1 KiB     latency       0.137       0.134       0.008  [0.135, 0.139] ms/op
-hybrid  Hybrid-4096 enc       4096     1 KiB  throughput       7.491       7.652       0.386  [7.414, 7.568] MB/s
-hybrid  Hybrid-4096 dec       4096     1 KiB     latency       5.455       5.284       1.438  [5.167, 5.742] ms/op
-hybrid  Hybrid-4096 dec       4096     1 KiB  throughput       0.197       0.194       0.041  [0.189, 0.206] MB/s
-hybrid  Hybrid-4096 enc       4096     1 MiB     latency       1.394       1.280       0.295  [1.335, 1.453] ms/op
-hybrid  Hybrid-4096 enc       4096     1 MiB  throughput     780.031     819.079     135.210  [752.989, 807.073] MB/s
-hybrid  Hybrid-4096 dec       4096     1 MiB     latency       7.030       6.925       0.427  [6.945, 7.116] ms/op
-hybrid  Hybrid-4096 dec       4096     1 MiB  throughput     149.646     151.410       8.231  [148.000, 151.293] MB/s
-hybrid  Hybrid-4096 enc       4096   100 MiB     latency      76.708      77.431       4.909  [75.726, 77.690] ms/op
-hybrid  Hybrid-4096 enc       4096   100 MiB  throughput    1372.491    1354.210      87.234  [1355.045, 1389.938] MB/s
-hybrid  Hybrid-4096 dec       4096   100 MiB     latency      86.388      85.451       4.101  [85.568, 87.208] ms/op
-hybrid  Hybrid-4096 dec       4096   100 MiB  throughput    1216.281    1227.124      53.006  [1205.679, 1226.882] MB/s
-
-CSV written to d:\UIT\NT219\crypto-labs\lab3\Output\windows\csv\bench_windows_msvc.csv
+== System & Protocol ==
+OS          : Windows
+CPU         : Intel64 Family 6 Model 142 Stepping 11, GenuineIntel
+HW threads  : 8
+RAM         : 15.8 GiB
+Storage     : Micron 2450 NVMe 256GB (SSD/NVMe); Lexar SSD NS100 512GB (SSD/SATA)
+Compiler    : MSVC 1951
+Build/Flags : Release (/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT)
+OpenSSL     : OpenSSL 4.0.2 25 Aug 2026
+Power/Gov   : 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
+Protocol    : N=100 runs/case (keygen N=100), warm-up=1s (keygen warm-up=1s), RSA ops/block=100, Hybrid ops/block=adaptive(~128 MiB/block, [1,1000])
+Policy      : Every RSA and Hybrid/AES-GCM op runs on the full unchunked payload (never split).
+Throughput  : 1 MB = 10^6 bytes. CI 95% = Student t.
 
---- stderr ---
+cat     algo                  bits      size  block      metric        mean      median      stddev  95% CI
+aes     AES-256-GCM enc          -     1 KiB   1000     latency       0.001       0.001       0.000  [0.001, 0.001] ms/op
+aes     AES-256-GCM enc          -     1 KiB   1000  throughput     793.380     838.284     140.271  [765.325, 821.434] MB/s
+aes     AES-256-GCM dec          -     1 KiB   1000     latency       0.001       0.001       0.000  [0.001, 0.001] ms/op
+aes     AES-256-GCM dec          -     1 KiB   1000  throughput     847.253     849.934      50.161  [837.221, 857.285] MB/s
+aes     AES-256-GCM enc          -     1 MiB    128     latency       0.486       0.467       0.039  [0.478, 0.494] ms/op
+aes     AES-256-GCM enc          -     1 MiB    128  throughput    2171.229    2245.818     160.485  [2139.132, 2203.326] MB/s
+aes     AES-256-GCM dec          -     1 MiB    128     latency       0.703       0.690       0.154  [0.672, 0.734] ms/op
+aes     AES-256-GCM dec          -     1 MiB    128  throughput    1552.894    1519.591     298.133  [1493.267, 1612.521] MB/s
+aes     AES-256-GCM enc          -   100 MiB      1     latency      56.035      55.549       1.484  [55.739, 56.332] ms/op
+aes     AES-256-GCM enc          -   100 MiB      1  throughput    1872.533    1887.668      47.932  [1862.947, 1882.119] MB/s
+aes     AES-256-GCM dec          -   100 MiB      1     latency      55.402      55.283       0.799  [55.242, 55.561] ms/op
+aes     AES-256-GCM dec          -   100 MiB      1  throughput    1893.073    1896.730      27.196  [1887.634, 1898.512] MB/s
+rsa     RSA-3072 keygen       3072         -      1     latency     179.439     154.527     122.682  [154.902, 203.975] ms/op
+rsa     RSA-3072 OAEP enc     3072      32 B    100     latency       0.067       0.066       0.003  [0.066, 0.068] ms/op
+rsa     RSA-3072 OAEP dec     3072      32 B    100     latency       2.017       1.844       0.396  [1.938, 2.096] ms/op
+hybrid  Hybrid-3072 enc       3072     1 KiB   1000     latency       0.081       0.078       0.012  [0.079, 0.084] ms/op
+hybrid  Hybrid-3072 enc       3072     1 KiB   1000  throughput      12.828      13.206       1.483  [12.532, 13.125] MB/s
+hybrid  Hybrid-3072 dec       3072     1 KiB   1000     latency       1.907       1.852       0.181  [1.871, 1.943] ms/op
+hybrid  Hybrid-3072 dec       3072     1 KiB   1000  throughput       0.541       0.553       0.047  [0.532, 0.551] MB/s
+hybrid  Hybrid-3072 enc       3072     1 MiB    128     latency       0.764       0.724       0.149  [0.734, 0.794] ms/op
+hybrid  Hybrid-3072 enc       3072     1 MiB    128  throughput    1405.483    1447.614     182.552  [1368.972, 1441.993] MB/s
+hybrid  Hybrid-3072 dec       3072     1 MiB    128     latency       2.478       2.386       0.372  [2.404, 2.553] ms/op
+hybrid  Hybrid-3072 dec       3072     1 MiB    128  throughput     430.977     439.382      53.625  [420.252, 441.702] MB/s
+hybrid  Hybrid-3072 enc       3072   100 MiB      1     latency      68.299      68.405       8.895  [66.520, 70.078] ms/op
+hybrid  Hybrid-3072 enc       3072   100 MiB      1  throughput    1558.333    1532.886     182.543  [1521.824, 1594.841] MB/s
+hybrid  Hybrid-3072 dec       3072   100 MiB      1     latency      63.255      61.776       6.181  [62.019, 64.492] ms/op
+hybrid  Hybrid-3072 dec       3072   100 MiB      1  throughput    1669.987    1697.372     129.038  [1644.180, 1695.795] MB/s
+rsa     RSA-4096 keygen       4096         -      1     latency     466.443     408.745     321.087  [402.225, 530.660] ms/op
+rsa     RSA-4096 OAEP enc     4096      32 B    100     latency       0.090       0.087       0.014  [0.087, 0.093] ms/op
+rsa     RSA-4096 OAEP dec     4096      32 B    100     latency       5.191       4.979       0.990  [4.993, 5.389] ms/op
+hybrid  Hybrid-4096 enc       4096     1 KiB   1000     latency       0.110       0.101       0.020  [0.105, 0.114] ms/op
+hybrid  Hybrid-4096 enc       4096     1 KiB   1000  throughput       9.582      10.179       1.294  [9.324, 9.841] MB/s
+hybrid  Hybrid-4096 dec       4096     1 KiB   1000     latency       4.256       4.081       0.481  [4.160, 4.352] ms/op
+hybrid  Hybrid-4096 dec       4096     1 KiB   1000  throughput       0.243       0.251       0.023  [0.239, 0.248] MB/s
+hybrid  Hybrid-4096 enc       4096     1 MiB    128     latency       0.736       0.706       0.125  [0.711, 0.761] ms/op
+hybrid  Hybrid-4096 enc       4096     1 MiB    128  throughput    1450.045    1485.111     160.304  [1417.984, 1482.105] MB/s
+hybrid  Hybrid-4096 dec       4096     1 MiB    128     latency       5.128       4.814       0.823  [4.964, 5.293] ms/op
+hybrid  Hybrid-4096 dec       4096     1 MiB    128  throughput     208.802     217.820      27.803  [203.241, 214.363] MB/s
+hybrid  Hybrid-4096 enc       4096   100 MiB      1     latency      60.031      60.058       2.076  [59.616, 60.446] ms/op
+hybrid  Hybrid-4096 enc       4096   100 MiB      1  throughput    1748.824    1745.937      61.557  [1736.512, 1761.135] MB/s
+hybrid  Hybrid-4096 dec       4096   100 MiB      1     latency      64.554      64.299       3.269  [63.900, 65.208] ms/op
+hybrid  Hybrid-4096 dec       4096   100 MiB      1  throughput    1628.133    1630.774      76.059  [1612.921, 1643.344] MB/s
 
-
+CSV written to Output\windows\csv\bench_windows_msvc.csv
+Hardware metadata written to Output\windows\csv\hardware.json

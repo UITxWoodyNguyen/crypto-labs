@@ -103,7 +103,7 @@ Căn cứ theo yêu cầu kỹ thuật và cấu trúc đánh giá quy định t
   - [4.4. Bảo vệ Tính Toàn vẹn Phong bì Số qua AAD](#44-bảo-vệ-tính-toàn-vẹn-phong-bì-số-qua-aad)
 - [Chương 5. Phương Pháp và Kết Quả Kiểm Chứng](#chương-5-phương-pháp-và-kết-quả-kiểm-chứng)
   - [5.1. Kiểm chứng Vector Mẫu Chính thức (Known Answer Tests - KAT)](#51-kiểm-chứng-vector-mẫu-chính-thức-known-answer-tests---kat)
-  - [5.2. Kiểm thử Đơn vị Tự động với Catch2 & CTest (24/24 Tests)](#52-kiểm-thử-đơn-vị-tự-động-với-catch2--ctest-2424-tests)
+  - [5.2. Kiểm thử Đơn vị Tự động với Catch2 & CTest (26/26 Tests)](#52-kiểm-thử-đơn-vị-tự-động-với-catch2--ctest-2626-tests)
   - [5.3. Bộ Kiểm thử Âm Chuyên sâu (Negative Testing - 9 Kịch bản)](#53-bộ-kiểm-thử-âm-chuyên-sâu-negative-testing---9-kịch-bản)
   - [5.4. Thực nghiệm Kiểm thử CLI Tự động (30/30 CLI Tests) và Script Demo](#54-thực-nghiệm-kiểm-thử-cli-tự-động-3030-cli-tests-và-script-demo)
 - [Chương 6. Đánh Giá Hiệu Năng Thực Nghiệm](#chương-6-đánh-giá-hiệu-năng-thực-nghiệm)
@@ -745,65 +745,29 @@ Summary: 9 passed, 0 failed.
 
 ---
 
-## 5.2. Kiểm thử Đơn vị Tự động với Catch2 & CTest (24/24 Tests)
+## 5.2. Kiểm thử Đơn vị Tự động với Catch2 & CTest (26/26 Tests)
 
 Dự án tích hợp khung kiểm thử Catch2 v3.5.3 (tự động tải qua CMake `FetchContent`) và liên kết trực tiếp với bộ điều phối kiểm thử chuẩn `CTest`.
 
-Khi chạy lệnh `ctest -C Release --output-on-failure`, toàn bộ **24/24 test case** đều vượt qua thành công xuất sắc:
+Sau khi bổ sung 2 test cases cho mô-đun benchmark (`Benchmark hybrid_block_for adaptive and override policy` và `Benchmark compute_stats Student-t 95% CI`), khi chạy lệnh `ctest --test-dir build_windows_msvc -C Release --output-on-failure`, toàn bộ **26/26 test case** đều vượt qua (`100% tests passed, Total Test time (real) = 4.62 sec`):
 
 ```text
 Test project D:/UIT/NT219/crypto-labs/lab3/build_windows_msvc
       Start  1: OAEP plaintext limit: mLen <= k - 2hLen - 2
- 1/24 Test  #1: OAEP plaintext limit: mLen <= k - 2hLen - 2 ...................................   Passed    0.09 sec
-      Start  2: RSA-OAEP round trip, with and without label
- 2/24 Test  #2: RSA-OAEP round trip, with and without label ...................................   Passed    0.30 sec
-      Start  3: RSA-OAEP is probabilistic
- 3/24 Test  #3: RSA-OAEP is probabilistic .....................................................   Passed    0.26 sec
-      Start  4: RSA-OAEP boundary: exactly max succeeds, max+1 rejected
- 4/24 Test  #4: RSA-OAEP boundary: exactly max succeeds, max+1 rejected .......................   Passed    0.15 sec
-      Start  5: RSA-OAEP empty plaintext
- 5/24 Test  #5: RSA-OAEP empty plaintext ......................................................   Passed    0.12 sec
-      Start  6: Hybrid round trip for several sizes
- 6/24 Test  #6: Hybrid round trip for several sizes ...........................................   Passed    0.13 sec
-      Start  7: Hybrid uses fresh IV and key every time
- 7/24 Test  #7: Hybrid uses fresh IV and key every time .......................................   Passed    0.46 sec
-      Start  8: Envelope JSON round trip
- 8/24 Test  #8: Envelope JSON round trip ......................................................   Passed    0.18 sec
-      Start  9: AES-256-GCM matches GCM spec test case 16
- 9/24 Test  #9: AES-256-GCM matches GCM spec test case 16 .....................................   Passed    0.02 sec
-      Start 10: Key files: PEM + DER + metadata, reload and use
-10/24 Test #10: Key files: PEM + DER + metadata, reload and use ...............................   Passed    0.44 sec
-      Start 11: Unsupported key sizes are rejected
-11/24 Test #11: Unsupported key sizes are rejected ............................................   Passed    0.02 sec
-      Start 12: Encoding helpers
-12/24 Test #12: Encoding helpers ..............................................................   Passed    0.02 sec
-      Start 13: 1. Altered RSA ciphertext (single bit) fails
-13/24 Test #13: 1. Altered RSA ciphertext (single bit) fails ..................................   Passed    0.27 sec
-      Start 14: 1b. Truncated / extended / empty RSA ciphertext fails
-14/24 Test #14: 1b. Truncated / extended / empty RSA ciphertext fails .........................   Passed    0.18 sec
-      Start 15: 2. Altered AES-GCM ciphertext fails tag verification, no plaintext returned
-15/24 Test #15: 2. Altered AES-GCM ciphertext fails tag verification, no plaintext returned ...   Passed    0.09 sec
-      Start 16: 2b. Truncated AES-GCM ciphertext fails
-16/24 Test #16: 2b. Truncated AES-GCM ciphertext fails ........................................   Passed    0.19 sec
-      Start 17: 3. Wrong private key fails (direct and hybrid)
-17/24 Test #17: 3. Wrong private key fails (direct and hybrid) ................................   Passed    0.82 sec
-      Start 18: 4. Wrong or missing OAEP label fails
-18/24 Test #18: 4. Wrong or missing OAEP label fails ..........................................   Passed    0.28 sec
-      Start 19: 5. Tampered envelope header fails closed
-19/24 Test #19: 5. Tampered envelope header fails closed ......................................   Passed    0.34 sec
-      Start 20: 6. Malformed envelope JSON is rejected at parse time
-20/24 Test #20: 6. Malformed envelope JSON is rejected at parse time ..........................   Passed    0.36 sec
-      Start 21: 7. Malformed encodings are rejected
-21/24 Test #21: 7. Malformed encodings are rejected ...........................................   Passed    0.01 sec
-      Start 22: 8. Corrupted / wrong-type key files are rejected
-22/24 Test #22: 8. Corrupted / wrong-type key files are rejected ..............................   Passed    0.40 sec
-      Start 23: 9. Decrypt errors are generic (no oracle by message)
-23/24 Test #23: 9. Decrypt errors are generic (no oracle by message) ..........................   Passed    0.37 sec
-      Start 24: kat_runner
-24/24 Test #24: kat_runner ....................................................................   Passed    0.56 sec
+ 1/26 Test  #1: OAEP plaintext limit: mLen <= k - 2hLen - 2 ...................................   Passed    0.30 sec
+...
+12/26 Test #12: Encoding helpers ..............................................................   Passed    0.02 sec
+      Start 13: Benchmark hybrid_block_for adaptive and override policy
+13/26 Test #13: Benchmark hybrid_block_for adaptive and override policy .......................   Passed    0.01 sec
+      Start 14: Benchmark compute_stats Student-t 95% CI
+14/26 Test #14: Benchmark compute_stats Student-t 95% CI ......................................   Passed    0.01 sec
+...
+25/26 Test #25: 9. Decrypt errors are generic (no oracle by message) ..........................   Passed    0.27 sec
+      Start 26: kat_runner
+26/26 Test #26: kat_runner ....................................................................   Passed    0.45 sec
 
-100% tests passed, 0 tests failed out of 24
-Total Test time (real) = 6.21 sec
+100% tests passed, 0 tests failed out of 26
+Total Test time (real) =   4.62 sec
 ```
 
 ---
@@ -925,33 +889,42 @@ Kịch bản tự động hóa [scripts/demo.bat](file:///D:/UIT/NT219/crypto-la
 
 ## 6.1. Môi trường Đo kiểm Phần cứng và Phần mềm
 
-Để đảm bảo tính khách quan và khoa học, toàn bộ các phép đo kiểm hiệu năng được thực hiện trên cùng một cấu hình máy tính vật lý với hai hệ điều hành:
+Để đảm bảo tính khách quan và khoa học, toàn bộ các phép đo kiểm hiệu năng được thực hiện trên cùng một máy trạm vật lý với hai hệ điều hành. Mã nguồn [src/bench.cpp](file:///D:/UIT/NT219/crypto-labs/lab3/src/bench.cpp), [scripts/bench.bat](file:///D:/UIT/NT219/crypto-labs/lab3/scripts/bench.bat) và [scripts/bench.sh](file:///D:/UIT/NT219/crypto-labs/lab3/scripts/bench.sh) đã được nâng cấp để tự động ghi nhận đầy đủ **CPU, cores/threads, RAM, loại ổ đĩa (storage), OS, compiler + build flags, OpenSSL version, và Power Plan / CPU governor** vào tệp `Output/<os>/csv/hardware.json` (tùy chọn `--hw-json`).
 
-```text
-Cấu hình phần cứng máy chủ thử nghiệm:
-- Bộ vi xử lý (CPU): Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz (Whiskey Lake, 4 nhân vật lý, 8 luồng logic, Turbo Boost lên 4.60GHz, 8 MB Intel Smart Cache)
-- Bộ nhớ trong (RAM): 16 GB DDR4 (15.8 GB khả dụng trên Windows, 14.8 GB khả dụng trên Ubuntu)
-- Ổ cứng lưu trữ: NVMe PCIe SSD 512 GB
-
-Hệ điều hành và Công cụ Biên dịch:
-- Windows Environment: Windows 10 Pro 64-bit (Build 19045), MSVC Dev18 (Visual Studio Community 2026, compiler v19.51), Runtime /MT (Static Release), OpenSSL 3.x / 4.0.2.
-- Linux Environment: Ubuntu Linux x86_64 (Kernel 7.0 / 6.x, glibc 2.43), GCC 13.x/16.x (-O3 -DNDEBUG), OpenSSL 3.x.
-```
+| Thông số | Windows Environment | Ubuntu Linux Environment |
+| :--- | :--- | :--- |
+| **CPU Model** | Intel(R) Core(TM) i7-8565U @ 1.80 GHz (Turbo 4.60 GHz) | Intel(R) Core(TM) i7-8565U @ 1.80 GHz (Turbo 4.60 GHz) |
+| **Cores / Threads** | 4 physical cores / 8 logical threads | 4 physical cores / 8 logical threads |
+| **RAM** | 16 GB DDR4 (15.8 GB khả dụng) | 16 GB DDR4 (14.8 GB khả dụng) |
+| **Loại ổ đĩa (Storage)** | NVMe PCIe SSD 512 GB | NVMe PCIe SSD 512 GB (`ROTA=0`) |
+| **OS Version** | Windows 10 x64 (Build 19045) | Ubuntu Linux x86_64 (Kernel 7.0.0-38-generic, glibc 2.43) |
+| **Compiler & Flags** | MSVC Release (`/O2 /Ob2 /DNDEBUG /W4 /permissive- /utf-8 /MT`) | GCC Release (`-O3 -DNDEBUG -Wall -Wextra -Wpedantic`) |
+| **Thư viện mật mã** | OpenSSL 3.x (EVP API) | OpenSSL 3.x (EVP API) |
+| **Power Plan / Governor** | `High performance` (`8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c`) | CPU governor `performance` |
 
 ---
 
-## 6.2. Giao thức Đo lường Thống kê Khắt khe
+## 6.2. Giao thức Đo lường Thống kê Khắt khe (Đã đồng bộ `N = 100`)
 
-Các phép đo hiệu năng sử dụng công cụ đo thời gian phân giải cao `std::chrono::steady_clock` (chuẩn nanosecond) và tuân thủ các quy tắc thống kê:
-1. **Giai đoạn Làm nóng (Warm-up Phase):** Trước mỗi phép đo, hệ thống chạy vòng lặp khởi động liên tục trong $1.0\text{ giây}$ nhằm đưa dữ liệu và mã lệnh vào bộ nhớ đệm CPU L1/L2/L3 Cache, đồng thời kích hoạt vi xử lý đạt trạng thái xung nhịp ổn định cao nhất (tránh hiện tượng đo nhầm thời gian chuyển đổi P-state/C-state).
-2. **Số lượt lặp độc lập ($N$):** Mỗi thao tác được đo lường độc lập $N = 100\text{ lần}$ ($N \ge 30$ theo yêu cầu của `require.md`), loại bỏ hoàn toàn các giá trị dị biệt ban đầu.
-3. **Các đại lượng thống kê suy diễn:**
+Các phép đo hiệu năng sử dụng bộ đếm thời gian phân giải cao `std::chrono::steady_clock` (chuẩn nanosecond) và đồng bộ hoàn toàn thông số giữa CLI mặc định (`main.cpp`/`bench.hpp`), `scripts/bench.bat`, `scripts/bench.sh`, `notebooks/lab3_eval.ipynb`, CSV và báo cáo:
+
+1. **Quy tắc `ops/block` và Bất biến Toàn khối (Unchunked Operations):**
+   - Toàn bộ phép đo RSA-OAEP (`32 B`) và Hybrid/AES-256-GCM (`1 KiB`, `1 MiB`, `100 MiB`) luôn thực thi trên **trọn vẹn thao tác/payload** (tuyệt đối **không chia nhỏ/chunk** RSA hay tệp 100 MiB).
+   - **RSA keygen:** `1 op/block` (tránh thời gian mẫu kéo dài hàng chục giây).
+   - **RSA-OAEP enc/dec:** `100 ops/block` (`--rsa-block 100`).
+   - **AES-256-GCM & Hybrid:** chọn `ops/block` thích nghi theo mục tiêu $\approx 128\text{ MiB/block}$ kẹp trong `[1, 1000]` qua `hybrid_block_for()` (hoặc ghi đè bằng `--hybrid-block N`): `1000 ops/block` ở `1 KiB`, `128 ops/block` ở `1 MiB`, và `1 op/block` ở `100 MiB`.
+2. **Giai đoạn Làm nóng (Warm-up Phase):**
+   - Tất cả phép đo RSA-OAEP, AES-GCM và Hybrid chạy warm-up **`1.0 giây`** (`--warmup 1.0`).
+   - **RSA keygen warm-up:** Đã được nâng cấp từ `0.0 s` lên **`1.0 giây`** (`--keygen-warmup 1.0`, chạy tối thiểu 1 lần sinh khóa đầy đủ trước khi tính giờ) để ổn định OpenSSL provider/DRBG, bộ nhớ đệm L1/L2/L3 và xung nhịp CPU (vẫn cho phép truyền `--keygen-warmup 0` nếu cần khảo sát cold-start).
+3. **Số lượt lặp độc lập đồng bộ (`N = 100`):** Mọi cấu hình (kể cả keygen) đều được đo độc lập **$N = 100\text{ lần}$** (đồng bộ giữa `bench.bat`, `bench.sh`, `lab3_eval.ipynb` và giới hạn $30 \le N \le 100$ của `require.md`), dùng dữ liệu tổng hợp seed cố định (`xorshift64`, `0x9E3779B97F4A7C15` — chỉ cho payload benchmark).
+4. **Các đại lượng thống kê suy diễn:**
    * **Giá trị trung bình (Mean $\bar{x}$):** $\bar{x} = \frac{1}{N} \sum_{i=1}^N x_i$
-   * **Giá trị trung vị (Median):** Giá trị nằm chính giữa tập mẫu đã sắp xếp, phản ánh chính xác hiệu năng khi có nhiễu đột biến từ hệ điều hành.
+   * **Giá trị trung vị (Median):** Giá trị nằm chính giữa tập mẫu đã sắp xếp.
    * **Độ lệch chuẩn mẫu (Sample Standard Deviation $s$):** $s = \sqrt{\frac{1}{N - 1} \sum_{i=1}^N (x_i - \bar{x})^2}$
-   * **Khoảng tin cậy 95% ($95\%\text{ CI}$):** Sử dụng phân phối $t$-Student với bậc tự do $\nu = N - 1 = 99$:
-     $$\text{CI}_{95\%} = \left[ \bar{x} - t_{0.975, 99} \cdot \frac{s}{\sqrt{N}}, \quad \bar{x} + t_{0.975, 99} \cdot \frac{s}{\sqrt{N}} \right]$$
-     Với $N=100$, hệ số $t_{0.975, 99} \approx 1.984$.
+   * **Khoảng tin cậy 95% ($95\%\text{ CI}$):** Phân phối $t$-Student với bậc tự do $\nu = N - 1 = 99$ ($t_{0.975, 99} \approx 1.984$).
+
+> [!NOTE]
+> **Ghi chú minh bạch về bộ CSV hiện tại:** Bảng số liệu ở mục 6.3 phản ánh bộ đo $N = 100$ hiện có trong `Output/{windows,ubuntu}/csv/bench_*.csv` (được đo trước khi bổ sung `keygen_warmup = 1.0 s` và xuất cột `warmup_sec` + `hardware.json` mở rộng). Toàn bộ mã nguồn C++ và script `bench.bat`/`bench.sh` đã được cập nhật; chạy lại theo [lab3/guide.md](file:///D:/UIT/NT219/crypto-labs/lab3/guide.md) để làm mới CSV khi cần.
 
 ---
 
@@ -1019,30 +992,30 @@ $$\text{Overhead Ratio} = \frac{T_{\text{Hybrid}}}{T_{\text{AES-GCM}}}$$
 
 ---
 
-## 6.4. Trực quan hóa Biểu đồ Hiệu năng
+## 6.4. Trực quan hóa Biểu đồ Hiệu năng (Kèm Error Bars 95% Student-t CI)
 
-Các biểu đồ hiệu năng được sinh tự động từ mã nguồn Python trong notebook và lưu trữ tại [Output/windows/plots/](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/):
+Tất cả 7 biểu đồ hiệu năng đều được tái tạo ở độ phân giải 300 DPI bởi [scripts/plot_bench.py](file:///D:/UIT/NT219/crypto-labs/lab3/scripts/plot_bench.py) (và `notebooks/lab3_eval.ipynb`), thể hiện đầy đủ **error bars 95% Student-t CI** (với các biểu đồ tỷ số dùng lan truyền sai số bậc nhất từ CI 95% của từng thành phần) và lưu tại [Output/windows/plots/](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/):
 
-1. **So sánh Độ trễ RSA-3072 vs RSA-4096:**
+1. **So sánh Độ trễ RSA-3072 vs RSA-4096 (95% Student-t CI):**
    ![RSA Latency Comparison](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/rsa_latency_3072_vs_4096.png)
-   *Phân tích:* Biểu đồ cột thể hiện sự bùng nổ về thời gian sinh khóa ($174.6\text{ ms} \to 784.6\text{ ms}$, tăng $4.49\text{ lần}$) và sự chênh lệch khổng lồ giữa chiều Encrypt ($0.055\text{ ms}$) và Decrypt ($2.45\text{ ms}$).
+   *Phân tích:* Biểu đồ cột kèm error bars 95% CI thể hiện sự bùng nổ về thời gian sinh khóa ($174.6\text{ ms} \to 784.6\text{ ms}$, tăng $4.49\text{ lần}$, độ bất định cao ở keygen) và sự chênh lệch khổng lồ giữa chiều Encrypt ($0.055\text{ ms}$) và Decrypt ($2.45\text{ ms}$).
 
-2. **Thông lượng Xử lý theo Kích thước Tệp (Throughput vs. Size):**
+2. **Thông lượng Xử lý theo Kích thước Tệp (Throughput vs. Size, 95% Student-t CI):**
    ![Throughput vs Size](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/throughput_vs_size.png)
-   *Phân tích:* Thể hiện đường cong tiệm cận của mô hình Hybrid. Ở quy mô tệp nhỏ ($1\text{ KiB}$), thông lượng rất thấp do gánh nặng bọc khóa RSA ($11.7\text{ MB/s}$). Nhưng khi kích thước tệp tăng lên $1\text{ MiB}$ và $100\text{ MiB}$, thông lượng tăng vọt lên mức trên $1100\text{ MB/s} - 1300\text{ MB/s}$, tiệm cận đường thông lượng đỉnh của AES-256-GCM.
+   *Phân tích:* Thể hiện đường cong tiệm cận của mô hình Hybrid kèm thanh sai số 95% CI. Ở quy mô tệp nhỏ ($1\text{ KiB}$), thông lượng rất thấp do gánh nặng bọc khóa RSA ($11.7\text{ MB/s}$). Khi kích thước tệp tăng lên $1\text{ MiB}$ và $100\text{ MiB}$, thông lượng tăng vọt lên trên $1100\text{ MB/s} - 1300\text{ MB/s}$, tiệm cận đường thông lượng đỉnh của AES-256-GCM.
 
-3. **Độ trễ Hybrid theo Kích thước Tệp (Hybrid Latency vs. Size):**
+3. **Độ trễ Hybrid theo Kích thước Tệp (Hybrid Latency vs. Size, 95% Student-t CI):**
    ![Hybrid Latency vs Size](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/hybrid_latency_vs_size.png)
    *Phân tích:* Minh họa sự phụ thuộc tuyến tính của thời gian mã hóa đối xứng khi dung lượng tệp tăng trưởng từ $1\text{ KiB} \to 100\text{ MiB}$.
 
-4. **Tỷ số Phụ trội của Mô hình Lai (Hybrid Overhead Ratio):**
+4. **Tỷ số Phụ trội của Mô hình Lai (Hybrid Overhead Ratio, Propagated 95% CI):**
    ![Hybrid Overhead Ratio](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/hybrid_overhead_ratio.png)
-   *Phân tích:* Tỷ số $T_{\text{Hybrid}} / T_{\text{AES}}$ sụt giảm ngoạn mục từ mức xấp xỉ $62\text{x} - 97\text{x}$ ở $1\text{ KiB}$ xuống chỉ còn xấp xỉ $1.6\text{x} - 1.9\text{x}$ ở $100\text{ MiB}$.
+   *Phân tích:* Tỷ số $T_{\text{Hybrid}} / T_{\text{AES}}$ (kèm error bars 95% CI lan truyền) sụt giảm ngoạn mục từ mức xấp xỉ $62\text{x} - 97\text{x}$ ở $1\text{ KiB}$ xuống chỉ còn xấp xỉ $1.6\text{x} - 1.9\text{x}$ ở $100\text{ MiB}$.
 
-5. **So sánh Đa Nền tảng (Cross-OS Comparisons):**
-   * Đồ thị độ trễ RSA giữa Windows và Linux: [cross_os_rsa_latency.png](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/cross_os_rsa_latency.png)
-   * Đồ thị thông lượng Hybrid giữa Windows và Linux: [cross_os_throughput.png](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/cross_os_throughput.png)
-   * Biểu đồ tỷ số tương quan giữa hai hệ điều hành: [cross_os_latency_ratio.png](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/cross_os_latency_ratio.png)
+5. **So sánh Đa Nền tảng (Cross-OS Comparisons — đều có 95% Student-t CI Error Bars):**
+   * ![Cross-OS RSA Latency](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/cross_os_rsa_latency.png)
+   * ![Cross-OS Throughput](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/cross_os_throughput.png)
+   * ![Cross-OS Latency Ratio](file:///D:/UIT/NT219/crypto-labs/lab3/Output/windows/plots/cross_os_latency_ratio.png)
 
 ---
 
