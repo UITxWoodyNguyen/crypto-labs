@@ -1,0 +1,81 @@
+[INFO] 1MiB: 100 runs, 16 ops/run, warmup 1.5s -> /home/dell/home-crypto/crypto-labs/lab2/Output/ubuntu/bench_v2/bench_ubuntu_1MiB.csv
+# Hardware / build
+#   CPU       : Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz
+#   Threads   : 8 logical
+#   RAM       : 15504588 kB
+#   OS        : Linux
+#   Compiler  : GCC 15.2.0
+#   Build     : Release  flags: -O3 -DNDEBUG
+#   Governor  : performance
+#   Reminder  : set CPU governor to 'performance' (Linux) / 'High performance' (Windows) for fair runs
+#   MB/s      : 1 MB = 10^6 bytes; single thread; in-place CTR on one buffer
+# Protocol  : warm-up 1.5 s, 100 runs/case, ops/run 16 (fixed), 95% CI = Student t
+# Note      : CTR decryption is the same operation as encryption; both are timed separately.
+
+implementation      dir      size       ops/run  mean MB/s   +/-CI95     median   stddev  ms/op(mean)
+pure/sbox-table     encrypt  1 MiB           16       49.0       1.2       46.6      6.0      21.6498
+pure/ttable         encrypt  1 MiB           16      215.8       0.5      214.5      2.7       4.8608
+openssl             encrypt  1 MiB           16     4587.7       1.8     4589.0      9.3       0.2286
+pure/sbox-table     decrypt  1 MiB           16       46.8       0.2       46.6      0.9      22.4039
+pure/ttable         decrypt  1 MiB           16      214.4       0.0      214.5      0.2       4.8897
+openssl             decrypt  1 MiB           16     4572.2       9.7     4588.1     48.7       0.2294
+
+# Pure / openssl throughput ratio (encrypt, mean MB/s)
+#   pure/sbox-table     1 MiB     0.011x
+#   pure/ttable         1 MiB     0.047x
+
+# CSV written to /home/dell/home-crypto/crypto-labs/lab2/Output/ubuntu/bench_v2/bench_ubuntu_1MiB.csv
+[INFO] 100MiB: 100 runs, 1 ops/run, warmup 1.5s -> /home/dell/home-crypto/crypto-labs/lab2/Output/ubuntu/bench_v2/bench_ubuntu_100MiB.csv
+# Hardware / build
+#   CPU       : Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz
+#   Threads   : 8 logical
+#   RAM       : 15504588 kB
+#   OS        : Linux
+#   Compiler  : GCC 15.2.0
+#   Build     : Release  flags: -O3 -DNDEBUG
+#   Governor  : performance
+#   Reminder  : set CPU governor to 'performance' (Linux) / 'High performance' (Windows) for fair runs
+#   MB/s      : 1 MB = 10^6 bytes; single thread; in-place CTR on one buffer
+# Protocol  : warm-up 1.5 s, 100 runs/case, ops/run 1 (fixed), 95% CI = Student t
+# Note      : CTR decryption is the same operation as encryption; both are timed separately.
+
+implementation      dir      size       ops/run  mean MB/s   +/-CI95     median   stddev  ms/op(mean)
+pure/sbox-table     encrypt  100 MiB          1       45.4       0.7       47.1      3.5    2326.4560
+pure/ttable         encrypt  100 MiB          1      214.8       0.4      214.9      1.9     488.2397
+openssl             encrypt  100 MiB          1     4236.9      10.3     4193.9     52.1      24.7522
+pure/sbox-table     decrypt  100 MiB          1       46.9       0.5       47.6      2.3    2242.2244
+pure/ttable         decrypt  100 MiB          1      217.4       0.3      217.3      1.7     482.2988
+openssl             decrypt  100 MiB          1     4275.8       7.6     4295.0     38.5      24.5254
+
+# Pure / openssl throughput ratio (encrypt, mean MB/s)
+#   pure/sbox-table     100 MiB   0.011x
+#   pure/ttable         100 MiB   0.051x
+
+# CSV written to /home/dell/home-crypto/crypto-labs/lab2/Output/ubuntu/bench_v2/bench_ubuntu_100MiB.csv
+[INFO] 1GiB: 30 runs, 1 ops/run, warmup 1.5s -> /home/dell/home-crypto/crypto-labs/lab2/Output/ubuntu/bench_v2/bench_ubuntu_1GiB.csv
+# Hardware / build
+#   CPU       : Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz
+#   Threads   : 8 logical
+#   RAM       : 15504588 kB
+#   OS        : Linux
+#   Compiler  : GCC 15.2.0
+#   Build     : Release  flags: -O3 -DNDEBUG
+#   Governor  : performance
+#   Reminder  : set CPU governor to 'performance' (Linux) / 'High performance' (Windows) for fair runs
+#   MB/s      : 1 MB = 10^6 bytes; single thread; in-place CTR on one buffer
+# Protocol  : warm-up 1.5 s, 30 runs/case, ops/run 1 (fixed), 95% CI = Student t
+# Note      : CTR decryption is the same operation as encryption; both are timed separately.
+
+implementation      dir      size       ops/run  mean MB/s   +/-CI95     median   stddev  ms/op(mean)
+pure/sbox-table     encrypt  1 GiB            1       57.6       2.0       59.4      5.3   18813.4901
+pure/ttable         encrypt  1 GiB            1      266.5       0.4      266.8      0.9    4029.8454
+openssl             encrypt  1 GiB            1     5870.9      17.1     5883.2     45.9     182.9034
+pure/sbox-table     decrypt  1 GiB            1       58.8       0.2       58.8      0.6   18275.6917
+pure/ttable         decrypt  1 GiB            1      270.8       0.6      270.3      1.7    3964.6686
+openssl             decrypt  1 GiB            1     5884.4       5.1     5885.1     13.5     182.4729
+
+# Pure / openssl throughput ratio (encrypt, mean MB/s)
+#   pure/sbox-table     1 GiB     0.010x
+#   pure/ttable         1 GiB     0.045x
+
+# CSV written to /home/dell/home-crypto/crypto-labs/lab2/Output/ubuntu/bench_v2/bench_ubuntu_1GiB.csv
