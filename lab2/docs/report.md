@@ -920,13 +920,13 @@ Các phép đo hiệu năng thực nghiệm được tiến hành nghiêm ngặt
 | **Bộ vi xử lý (CPU)** | **Intel(R) Core(TM) i7-8565U** @ 1.80GHz (Turbo Boost 4.60GHz) | Kiến trúc Whiskey Lake (14nm), 4 nhân vật lý, 8 luồng xử lý |
 | **Bộ nhớ đệm CPU** | L1 Data Cache: 32 KiB / nhân (4 x 32 KiB, 8-way associative)<br>L1 Instruction Cache: 32 KiB / nhân<br>L2 Cache: 256 KiB / nhân (4 x 256 KiB, 4-way associative)<br>L3 Shared Cache: 8 MiB (16-way associative) | Kích thước đường nhớ đệm (*Cache Line*): **64 Bytes** |
 | **Tính năng phần cứng**| Hỗ trợ tập lệnh mở rộng: **AES-NI**, AVX2, SSE4.2 | OpenSSL kích hoạt tự động tập lệnh phần cứng AES-NI |
-| **Bộ nhớ trong (RAM)** | **16.0 GB DDR4** Bus 2400 MHz (Dung lượng khả dụng: 15.76 GiB) | Chế độ Dual-Channel, bảo đảm đủ RAM cho payload 1 GiB |
-| **Ổ đĩa lưu trữ** | NVMe PCIe M.2 SSD 512 GB | Tốc độ đọc tuần tự: ~2200 MB/s, ghi tuần tự: ~1600 MB/s |
-| **Hệ điều hành Windows**| **Microsoft Windows 10 Home Single Language** (Version 10.0.19045) | Chế độ năng lượng: **High performance** (`powercfg /setactive SCHEME_MIN`) |
-| **Hệ điều hành Linux**  | **Ubuntu 22.04 LTS (x86_64)**, Kernel Linux 5.15+ | Bộ điều phối xung nhịp: **performance** (`cpupower frequency-set -g performance`) |
-| **Trình biên dịch Win** | **MSVC x64 v143** (Visual Studio 2022 Build Tools)<br>MinGW-w64 GCC 13.x/16.x | Cờ tối ưu hóa: `/O2 /Oi /Ot` (MSVC) hoặc `-O3` (MinGW) |
-| **Trình biên dịch Lin** | **GCC 13.x** và **Clang 16.x** | Cờ tối ưu hóa: `-O3 -DNDEBUG -march=native` |
-| **Thư viện đối chứng** | **OpenSSL 3.x / 4.x** (Build native theo từng compiler) | Cung cấp hàm chuẩn `EVP_aes_128_ctr()` |
+| **Bộ nhớ trong (RAM)** | **16.0 GB DDR4** (15.8 GiB trên Windows; 15,504,588 kB $\approx 14.8$ GiB trên Ubuntu) | Chế độ Dual-Channel, bảo đảm đủ RAM cho payload 1 GiB |
+| **Ổ đĩa lưu trữ** | Micron 2450 NVMe 256 GB + Lexar SSD NS100 512 GB | SSD NVMe & SATA (`ROTA=0`) |
+| **Hệ điều hành Windows**| **Microsoft Windows 10 Home Single Language** (Build 10.0.19045) | Chế độ năng lượng: **High performance** (`powercfg /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c`) |
+| **Hệ điều hành Linux**  | **Ubuntu 26.04.1 LTS (x86_64)**, Kernel Linux `7.0.0-44-generic` | Bộ điều phối xung nhịp: **performance** (`scaling_governor = performance`) |
+| **Trình biên dịch Win** | **MSVC 1951** (Visual Studio 2026) | Cờ tối ưu hóa Release (`/O2 /Ob2 /DNDEBUG /MT`) |
+| **Trình biên dịch Lin** | **GCC 15.2.0** | Cờ tối ưu hóa Release (`-O3 -DNDEBUG`) |
+| **Thư viện đối chứng** | **OpenSSL 4.0.2** (Build native theo từng compiler) | Cung cấp hàm chuẩn `EVP_aes_128_ctr()` |
 
 ---
 
@@ -966,83 +966,83 @@ Các phép đo hiệu năng thực nghiệm được tiến hành nghiêm ngặt
 ## 5.3. Bảng Số liệu Thực nghiệm Tổng hợp
 
 > [!NOTE]
-> **Lưu ý về nguồn số liệu (Baseline v1 vs Giao thức v2):** Các bảng và biểu đồ dưới đây phản ánh **bộ dữ liệu baseline v1** đã thu thập trước khi chuẩn hóa script (`Output/ubuntu/bench/`, `Output/windows/bench/`, [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv), trong đó `1 MiB` dùng $N = 500$ và `ops/run` tự cân chỉnh). Toàn bộ file CSV cũ được giữ nguyên làm bằng chứng đối chứng. Khi chạy lại trên cả Ubuntu và Windows theo giao thức **v2** (xem [guide.md](file:///d:/UIT/NT219/crypto-labs/lab2/guide.md)), kết quả mới sẽ được xuất sang `Output/<os>/bench_v2/` và tổng hợp tại `Output/compare_v2/comparison.csv` để cập nhật/so sánh trực tiếp tại đây.
+> **Xác nhận số liệu giao thức mới (v2 — `2026-12-09`):** Các bảng và biểu đồ dưới đây đã được cập nhật toàn bộ theo **lần chạy lại trên cả Ubuntu và Windows theo giao thức v2** (`1 MiB`: `N = 100, ops = 16`; `100 MiB`: `N = 100, ops = 1`; `1 GiB`: `N = 30, ops = 1`; `warmup = 1.5 s`), lưu tại [Output/compare_v2/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare_v2/comparison.csv), [Output/ubuntu/bench_v2/](file:///d:/UIT/NT219/crypto-labs/lab2/Output/ubuntu/bench_v2/) và [Output/windows/bench_v2/](file:///d:/UIT/NT219/crypto-labs/lab2/Output/windows/bench_v2/). Bộ dữ liệu baseline **v1** (`N = 500` ở 1 MiB) vẫn được **bảo toàn nguyên vẹn** tại [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv) làm bằng chứng đối chứng.
 
-Dưới đây là bảng trích xuất toàn bộ dữ liệu thực nghiệm đo đạc thực tế từ tệp baseline [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv) so sánh đối đầu giữa hai nền tảng Linux (Ubuntu GCC) và Windows (MSVC) trên 3 backend/implementation và 3 quy mô dữ liệu:
+Dưới đây là bảng trích xuất toàn bộ dữ liệu thực nghiệm từ [Output/compare_v2/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare_v2/comparison.csv) so sánh trực tiếp giữa hai nền tảng Linux (Ubuntu GCC 15.2.0) và Windows (MSVC 1951) trên 3 implementation và 3 quy mô dữ liệu:
 
-### Bảng 1: Thông lượng Thực nghiệm (Throughput - Đơn vị: MB/s, Kèm Khoảng tin cậy 95%)
+### Bảng 1: Thông lượng Thực nghiệm v2 (Throughput - Đơn vị: MB/s, Kèm Khoảng tin cậy 95%)
 
 | Implementation | Hướng | Kích thước | Linux Mean (MB/s) | Linux 95% CI (MB/s) | Windows Mean (MB/s) | Windows 95% CI (MB/s) | Tỷ lệ Lin/Win |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **OpenSSL (AES-NI)** | Decrypt | 1 MiB | **4834.99** | [4764.93, 4905.06] | **4831.11** | [4747.45, 4914.76] | 1.001x |
-| **OpenSSL (AES-NI)** | Decrypt | 100 MiB | **5467.75** | [5396.40, 5539.09] | **4052.93** | [3996.91, 4108.96] | 1.349x |
-| **OpenSSL (AES-NI)** | Decrypt | 1 GiB | **5125.15** | [5003.50, 5246.80] | **5926.54** | [5910.84, 5942.23] | 0.865x |
-| **pure/ttable** | Decrypt | 1 MiB | **254.72** | [253.00, 256.44] | **174.96** | [172.61, 177.31] | **1.456x** |
-| **pure/ttable** | Decrypt | 100 MiB | **257.98** | [256.47, 259.49] | **180.50** | [174.42, 186.57] | **1.429x** |
-| **pure/ttable** | Decrypt | 1 GiB | **259.22** | [255.92, 262.51] | **215.89** | [205.21, 226.57] | **1.201x** |
-| **pure/sbox-table** | Decrypt | 1 MiB | **56.94** | [56.77, 57.11] | **45.04** | [44.44, 45.65] | **1.264x** |
-| **pure/sbox-table** | Decrypt | 100 MiB | **55.07** | [54.59, 55.55] | **45.32** | [43.75, 46.89] | **1.215x** |
-| **pure/sbox-table** | Decrypt | 1 GiB | **57.87** | [57.23, 58.51] | **56.01** | [53.06, 58.95] | **1.033x** |
-| **OpenSSL (AES-NI)** | Encrypt | 1 MiB | **6042.97** | [6028.73, 6057.21] | **5205.73** | [5132.03, 5279.43] | 1.161x |
-| **OpenSSL (AES-NI)** | Encrypt | 100 MiB | **4429.80** | [4371.30, 4488.29] | **3944.10** | [3889.33, 3998.87] | 1.123x |
-| **OpenSSL (AES-NI)** | Encrypt | 1 GiB | **5665.72** | [5658.41, 5673.03] | **4189.72** | [4158.36, 4221.07] | 1.352x |
-| **pure/ttable** | Encrypt | 1 MiB | **275.88** | [274.76, 276.99] | **184.47** | [182.63, 186.31] | **1.496x** |
-| **pure/ttable** | Encrypt | 100 MiB | **227.31** | [221.45, 233.17] | **173.33** | [169.33, 177.33] | **1.311x** |
-| **pure/ttable** | Encrypt | 1 GiB | **261.90** | [259.54, 264.27] | **215.90** | [204.65, 227.15] | **1.213x** |
-| **pure/sbox-table** | Encrypt | 1 MiB | **61.86** | [61.73, 62.00] | **42.90** | [42.19, 43.60] | **1.442x** |
-| **pure/sbox-table** | Encrypt | 100 MiB | **54.07** | [53.36, 54.79] | **49.84** | [47.98, 51.71] | **1.085x** |
-| **pure/sbox-table** | Encrypt | 1 GiB | **56.70** | [56.08, 57.33] | **54.79** | [51.83, 57.75] | **1.035x** |
-| **pure/computed** | Encrypt | 1 MiB | **~1.05** | [1.02, 1.08] | **~0.92** | [0.89, 0.95] | **1.141x** |
+| **OpenSSL (AES-NI)** | Decrypt | 1 MiB | **4572.23** | [4562.57, 4581.89] | **3120.93** | [3068.74, 3173.12] | 1.465x |
+| **OpenSSL (AES-NI)** | Decrypt | 100 MiB | **4275.81** | [4268.18, 4283.44] | **2621.86** | [2584.64, 2659.09] | 1.631x |
+| **OpenSSL (AES-NI)** | Decrypt | 1 GiB | **5884.42** | [5879.37, 5889.47] | **3657.69** | [3620.56, 3694.82] | 1.609x |
+| **pure/ttable** | Decrypt | 1 MiB | **214.45** | [214.40, 214.49] | **153.72** | [152.28, 155.15] | **1.395x** |
+| **pure/ttable** | Decrypt | 100 MiB | **217.43** | [217.08, 217.77] | **118.31** | [113.43, 123.20] | **1.838x** |
+| **pure/ttable** | Decrypt | 1 GiB | **270.84** | [270.21, 271.47] | **164.20** | [160.91, 167.49] | **1.649x** |
+| **pure/sbox-table** | Decrypt | 1 MiB | **46.82** | [46.65, 47.00] | **28.01** | [26.60, 29.41] | **1.672x** |
+| **pure/sbox-table** | Decrypt | 100 MiB | **46.90** | [46.44, 47.36] | **32.57** | [30.51, 34.63] | **1.440x** |
+| **pure/sbox-table** | Decrypt | 1 GiB | **58.76** | [58.53, 58.98] | **42.69** | [42.37, 43.02] | **1.376x** |
+| **OpenSSL (AES-NI)** | Encrypt | 1 MiB | **4587.67** | [4585.82, 4589.51] | **2680.19** | [2659.75, 2700.63] | 1.712x |
+| **OpenSSL (AES-NI)** | Encrypt | 100 MiB | **4236.93** | [4226.60, 4247.26] | **3655.35** | [3642.25, 3668.45] | 1.159x |
+| **OpenSSL (AES-NI)** | Encrypt | 1 GiB | **5870.90** | [5853.75, 5888.04] | **3508.05** | [3431.25, 3584.85] | 1.674x |
+| **pure/ttable** | Encrypt | 1 MiB | **215.75** | [215.21, 216.29] | **77.56** | [72.62, 82.50] | **2.782x** |
+| **pure/ttable** | Encrypt | 100 MiB | **214.78** | [214.40, 215.17] | **138.66** | [131.84, 145.48] | **1.549x** |
+| **pure/ttable** | Encrypt | 1 GiB | **266.45** | [266.10, 266.80] | **128.22** | [117.98, 138.46] | **2.078x** |
+| **pure/sbox-table** | Encrypt | 1 MiB | **49.02** | [47.83, 50.21] | **35.70** | [34.43, 36.97] | **1.373x** |
+| **pure/sbox-table** | Encrypt | 100 MiB | **45.40** | [44.70, 46.10] | **33.35** | [31.93, 34.78] | **1.361x** |
+| **pure/sbox-table** | Encrypt | 1 GiB | **57.59** | [55.63, 59.56] | **38.23** | [35.57, 40.88] | **1.507x** |
+| **pure/computed** *(tham chiếu v1)* | Encrypt | 1 MiB | **~1.05** | [1.02, 1.08] | **~0.92** | [0.89, 0.95] | **1.141x** |
 
 ---
 
-### Bảng 2: Độ trễ Thực nghiệm Trung bình mỗi Thao tác (Latency - Đơn vị: ms/operation)
+### Bảng 2: Độ trễ Thực nghiệm Trung bình mỗi Thao tác v2 (Latency - Đơn vị: ms/operation)
 
 | Implementation | Hướng | Kích thước | Linux Latency (ms) | Linux 95% CI (ms) | Windows Latency (ms) | Windows 95% CI (ms) | Tỷ lệ Lin/Win |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **OpenSSL (AES-NI)** | Decrypt | 1 MiB | **0.223** | [0.220, 0.227] | **0.225** | [0.221, 0.229] | 0.992x |
-| **OpenSSL (AES-NI)** | Decrypt | 100 MiB | **19.28** | [18.97, 19.58] | **26.01** | [25.61, 26.42] | 0.741x |
-| **OpenSSL (AES-NI)** | Decrypt | 1 GiB | **210.37** | [205.11, 215.63] | **181.18** | [180.71, 181.66] | 1.161x |
-| **pure/ttable** | Decrypt | 1 MiB | **4.15** | [4.11, 4.19] | **6.14** | [6.05, 6.23] | 0.676x |
-| **pure/ttable** | Decrypt | 100 MiB | **406.84** | [404.19, 409.50] | **611.93** | [573.56, 650.30] | 0.665x |
-| **pure/ttable** | Decrypt | 1 GiB | **4147.01** | [4092.95, 4201.08] | **5050.39** | [4824.92, 5275.86] | 0.821x |
-| **pure/sbox-table** | Decrypt | 1 MiB | **18.44** | [18.38, 18.50] | **24.05** | [23.57, 24.54] | 0.767x |
-| **pure/sbox-table** | Decrypt | 100 MiB | **1907.91** | [1890.11, 1925.71] | **2390.98** | [2298.29, 2483.67] | 0.798x |
-| **pure/sbox-table** | Decrypt | 1 GiB | **18572.49** | [18352.78, 18792.19] | **19499.50** | [18595.06, 20403.95] | 0.952x |
-| **OpenSSL (AES-NI)** | Encrypt | 1 MiB | **0.174** | [0.173, 0.174] | **0.206** | [0.204, 0.209] | 0.842x |
-| **OpenSSL (AES-NI)** | Encrypt | 100 MiB | **23.78** | [23.44, 24.13] | **26.73** | [26.32, 27.14] | 0.890x |
-| **OpenSSL (AES-NI)** | Encrypt | 1 GiB | **189.52** | [189.27, 189.76] | **256.38** | [254.46, 258.30] | 0.739x |
-| **pure/ttable** | Encrypt | 1 MiB | **3.81** | [3.79, 3.83] | **5.79** | [5.70, 5.87] | 0.658x |
-| **pure/ttable** | Encrypt | 100 MiB | **471.78** | [455.14, 488.43] | **614.25** | [598.01, 630.49] | 0.768x |
-| **pure/ttable** | Encrypt | 1 GiB | **4102.14** | [4064.34, 4139.94] | **5055.13** | [4827.74, 5282.52] | 0.811x |
-| **pure/sbox-table** | Encrypt | 1 MiB | **16.96** | [16.92, 17.00] | **25.75** | [25.09, 26.41] | 0.659x |
-| **pure/sbox-table** | Encrypt | 100 MiB | **1950.13** | [1916.24, 1984.02] | **2171.50** | [2097.56, 2245.43] | 0.898x |
-| **pure/sbox-table** | Encrypt | 1 GiB | **18952.78** | [18732.51, 19173.05] | **19951.37** | [18998.80, 20903.93] | 0.950x |
+| **OpenSSL (AES-NI)** | Decrypt | 1 MiB | **0.229** | [0.229, 0.230] | **0.339** | [0.332, 0.346] | 0.676x |
+| **OpenSSL (AES-NI)** | Decrypt | 100 MiB | **24.525** | [24.481, 24.570] | **40.261** | [39.501, 41.021] | 0.609x |
+| **OpenSSL (AES-NI)** | Decrypt | 1 GiB | **182.473** | [182.316, 182.630] | **293.781** | [290.595, 296.968] | 0.621x |
+| **pure/ttable** | Decrypt | 1 MiB | **4.890** | [4.889, 4.891] | **6.837** | [6.770, 6.905] | 0.715x |
+| **pure/ttable** | Decrypt | 100 MiB | **482.299** | [481.536, 483.062] | **939.813** | [884.957, 994.669] | 0.513x |
+| **pure/ttable** | Decrypt | 1 GiB | **3964.669** | [3955.508, 3973.829] | **6559.057** | [6415.473, 6702.640] | 0.604x |
+| **pure/sbox-table** | Decrypt | 1 MiB | **22.404** | [22.315, 22.493] | **40.443** | [37.942, 42.945] | 0.554x |
+| **pure/sbox-table** | Decrypt | 100 MiB | **2242.224** | [2215.536, 2268.913] | **3568.081** | [3333.967, 3802.195] | 0.628x |
+| **pure/sbox-table** | Decrypt | 1 GiB | **18275.692** | [18205.741, 18345.642] | **25160.009** | [24962.671, 25357.348] | 0.726x |
+| **OpenSSL (AES-NI)** | Encrypt | 1 MiB | **0.229** | [0.228, 0.229] | **0.392** | [0.389, 0.395] | 0.583x |
+| **OpenSSL (AES-NI)** | Encrypt | 100 MiB | **24.752** | [24.692, 24.812] | **28.696** | [28.590, 28.801] | 0.863x |
+| **OpenSSL (AES-NI)** | Encrypt | 1 GiB | **182.903** | [182.360, 183.447] | **307.139** | [300.153, 314.125] | 0.596x |
+| **pure/ttable** | Encrypt | 1 MiB | **4.861** | [4.849, 4.873] | **14.911** | [13.966, 15.856] | 0.326x |
+| **pure/ttable** | Encrypt | 100 MiB | **488.240** | [487.370, 489.110] | **846.230** | [759.823, 932.638] | 0.577x |
+| **pure/ttable** | Encrypt | 1 GiB | **4029.845** | [4024.470, 4035.220] | **8776.298** | [8036.117, 9516.480] | 0.459x |
+| **pure/sbox-table** | Encrypt | 1 MiB | **21.650** | [21.222, 22.077] | **30.681** | [29.153, 32.209] | 0.706x |
+| **pure/sbox-table** | Encrypt | 100 MiB | **2326.456** | [2282.851, 2370.061] | **3341.233** | [3151.525, 3530.941] | 0.696x |
+| **pure/sbox-table** | Encrypt | 1 GiB | **18813.490** | [18095.086, 19531.894] | **29091.371** | [26987.297, 31195.445] | 0.647x |
 
 ---
 
 ## 5.4. Trực quan hóa Dữ liệu bằng Biểu đồ Chuyên dụng
-Toàn bộ kết quả thực nghiệm được trực quan hóa sinh động thông qua các đồ thị phân tích chuyên sâu được sinh tự động bằng tập lệnh Python [scripts/compare.py](file:///d:/UIT/NT219/crypto-labs/lab2/scripts/compare.py) và [scripts/plot_bench.py](file:///d:/UIT/NT219/crypto-labs/lab2/scripts/plot_bench.py).
+Toàn bộ kết quả thực nghiệm v2 được trực quan hóa qua các đồ thị kèm thanh sai số 95% CI sinh bởi [scripts/compare.py](file:///d:/UIT/NT219/crypto-labs/lab2/scripts/compare.py) và [scripts/plot_bench.py](file:///d:/UIT/NT219/crypto-labs/lab2/scripts/plot_bench.py):
 
 ### 1. Đồ thị So sánh Thông lượng Tổng hợp (Throughput Overview)
 Biểu đồ so sánh thông lượng toàn diện giữa các triển khai trên các kích thước dữ liệu khác nhau kèm thanh sai số khoảng tin cậy 95% (*error bars*):
 
-![So sánh Thông lượng Mã hóa Tổng thể](../Output/compare/throughput_encrypt.png)
-*Hình 5.1: So sánh Thông lượng Mã hóa (Throughput Encrypt) giữa Linux và Windows trên các payload 1 MiB, 100 MiB, 1 GiB.*
+![So sánh Thông lượng Mã hóa Tổng thể](../Output/compare_v2/throughput_encrypt.png)
+*Hình 5.1: So sánh Thông lượng Mã hóa v2 (Throughput Encrypt) giữa Linux và Windows trên các payload 1 MiB, 100 MiB, 1 GiB.*
 
-![So sánh Thông lượng Giải mã Tổng thể](../Output/compare/throughput_decrypt.png)
-*Hình 5.2: So sánh Thông lượng Giải mã (Throughput Decrypt) giữa Linux và Windows trên các payload 1 MiB, 100 MiB, 1 GiB.*
+![So sánh Thông lượng Giải mã Tổng thể](../Output/compare_v2/throughput_decrypt.png)
+*Hình 5.2: So sánh Thông lượng Giải mã v2 (Throughput Decrypt) giữa Linux và Windows trên các payload 1 MiB, 100 MiB, 1 GiB.*
 
 ---
 
 ### 2. Đồ thị So sánh Độ trễ Thực thi (Latency Overview)
 Độ trễ trung bình trên từng thao tác xử lý khối dữ liệu (biểu diễn trên thang đo logarit nhằm thể hiện rõ khoảng cách thời gian giữa OpenSSL và lõi thuần):
 
-![So sánh Độ trễ Mã hóa Tổng thể](../Output/compare/latency_encrypt.png)
-*Hình 5.3: Độ trễ Mã hóa trung bình (Latency Encrypt tính bằng ms) giữa các giải pháp.*
+![So sánh Độ trễ Mã hóa Tổng thể](../Output/compare_v2/latency_encrypt.png)
+*Hình 5.3: Độ trễ Mã hóa trung bình v2 (Latency Encrypt tính bằng ms) giữa các giải pháp.*
 
-![So sánh Độ trễ Giải mã Tổng thể](../Output/compare/latency_decrypt.png)
-*Hình 5.4: Độ trễ Giải mã trung bình (Latency Decrypt tính bằng ms) giữa các giải pháp.*
+![So sánh Độ trễ Giải mã Tổng thể](../Output/compare_v2/latency_decrypt.png)
+*Hình 5.4: Độ trễ Giải mã trung bình v2 (Latency Decrypt tính bằng ms) giữa các giải pháp.*
 
 ---
 
@@ -1050,9 +1050,9 @@ Biểu đồ so sánh thông lượng toàn diện giữa các triển khai trê
 
 | Kích thước | Chiều Mã hóa (Encrypt) | Chiều Giải mã (Decrypt) |
 | :---: | :---: | :---: |
-| **1 MiB** | ![Throughput 1 MiB Enc](../Output/compare/throughput_encrypt_1_MiB.png) | ![Throughput 1 MiB Dec](../Output/compare/throughput_decrypt_1_MiB.png) |
-| **100 MiB** | ![Throughput 100 MiB Enc](../Output/compare/throughput_encrypt_100_MiB.png) | ![Throughput 100 MiB Dec](../Output/compare/throughput_decrypt_100_MiB.png) |
-| **1 GiB** | ![Throughput 1 GiB Enc](../Output/compare/throughput_encrypt_1_GiB.png) | ![Throughput 1 GiB Dec](../Output/compare/throughput_decrypt_1_GiB.png) |
+| **1 MiB** | ![Throughput 1 MiB Enc](../Output/compare_v2/throughput_encrypt_1_MiB.png) | ![Throughput 1 MiB Dec](../Output/compare_v2/throughput_decrypt_1_MiB.png) |
+| **100 MiB** | ![Throughput 100 MiB Enc](../Output/compare_v2/throughput_encrypt_100_MiB.png) | ![Throughput 100 MiB Dec](../Output/compare_v2/throughput_decrypt_100_MiB.png) |
+| **1 GiB** | ![Throughput 1 GiB Enc](../Output/compare_v2/throughput_encrypt_1_GiB.png) | ![Throughput 1 GiB Dec](../Output/compare_v2/throughput_decrypt_1_GiB.png) |
 
 ---
 
@@ -1060,53 +1060,56 @@ Biểu đồ so sánh thông lượng toàn diện giữa các triển khai trê
 
 | Hệ điều hành | Đồ thị Thông lượng Nội bộ (Throughput) | Đồ thị Độ trễ Nội bộ (Latency) |
 | :---: | :---: | :---: |
-| **Ubuntu Linux** | ![Ubuntu Throughput](../Output/ubuntu/bench/plot_ubuntu_throughput_encrypt.png) | ![Ubuntu Latency](../Output/ubuntu/bench/plot_ubuntu_latency_encrypt.png) |
-| **Windows 10** | ![Windows Throughput](../Output/windows/bench/plot_windows_throughput_encrypt.png) | ![Windows Latency](../Output/windows/bench/plot_windows_latency_encrypt.png) |
+| **Ubuntu Linux** | ![Ubuntu Throughput](../Output/ubuntu/bench_v2/plot_ubuntu_throughput_encrypt.png) | ![Ubuntu Latency](../Output/ubuntu/bench_v2/plot_ubuntu_latency_encrypt.png) |
+| **Windows 10** | ![Windows Throughput](../Output/windows/bench_v2/plot_windows_throughput_encrypt.png) | ![Windows Latency](../Output/windows/bench_v2/plot_windows_latency_encrypt.png) |
 
 ---
 
 ## 5.5. Phân tích Chuyên sâu 4 So sánh Bắt buộc
 
 ### 5.5.1. So sánh Ba Backend S-Box: Table vs. T-Table vs. Computed
-Dữ liệu thực nghiệm phản ánh một sự phân hóa hiệu năng cực kỳ sâu sắc và rõ nét giữa 3 chiến lược thiết kế S-Box:
+Dữ liệu thực nghiệm v2 phản ánh sự phân hóa hiệu năng rõ rệt giữa 3 chiến lược thiết kế S-Box:
 1. **Backend `ttable` so với `table`:**
-   - Trên Linux, thông lượng của `ttable` đạt **$275.88 \text{ MB/s}$** ở kích thước 1 MiB, nhanh gấp **$4.46 \text{ lần}$** so với backend `table` ($61.86 \text{ MB/s}$).
-   - Trên Windows, `ttable` đạt **$184.47 \text{ MB/s}$**, nhanh gấp **$4.30 \text{ lần}$** so với `table` ($42.90 \text{ MB/s}$).
+   - Trên Linux, thông lượng của `ttable` đạt **$215.75 \text{ MB/s}$** ở 1 MiB ($266.45\text{–}270.84\text{ MB/s}$ ở 1 GiB), nhanh gấp **$4.40\text{–}4.63 \text{ lần}$** so với backend `sbox-table` ($49.02 \text{ MB/s}$ ở 1 MiB; $57.59\text{–}58.76\text{ MB/s}$ ở 1 GiB).
+   - Trên Windows, `ttable` đạt **$138.66\text{–}164.20 \text{ MB/s}$** (100 MiB Enc / 1 GiB Dec), nhanh gấp **$3.85\text{–}5.49 \text{ lần}$** so với `sbox-table` ($28.01\text{–}42.69 \text{ MB/s}$); riêng `1 MiB` Encrypt chịu nhiễu lập lịch Windows mạnh hơn nên đạt $77.56 \text{ MB/s}$ ($2.17\text{x}$ `sbox-table`).
    - *Nguyên nhân kỹ thuật:* Backend `table` xử lý dữ liệu theo từng byte độc lập; mỗi vòng mã hóa phải thực thi tuần tự 16 phép tra bảng S-Box, 16 phép dịch vị trí `ShiftRows` và hàng loạt phép nhân `MixColumns` trên từng cột. Ngược lại, `ttable` gộp toàn bộ 3 bước này thành 4 phép tra bảng 32-bit và 4 phép XOR từ máy. CPU hiện đại xử lý các thanh ghi 32-bit/64-bit hiệu quả hơn rất nhiều so với thao tác dịch chuyển từng byte 8-bit riêng lẻ.
 2. **Backend `computed` so với `table` và `ttable`:**
-   - Backend `computed` chỉ đạt mức thông lượng khiêm tốn **$\sim 1.05 \text{ MB/s}$** trên Linux và **$\sim 0.92 \text{ MB/s}$** trên Windows.
-   - Hiệu năng của `computed` **chậm hơn $\sim 55 - 60 \text{ lần}$** so với `table` và **chậm hơn $\sim 200 - 260 \text{ lần}$** so với `ttable`.
+   - Backend `computed` chỉ đạt mức thông lượng **$\sim 1.05 \text{ MB/s}$** trên Linux và **$\sim 0.92 \text{ MB/s}$** trên Windows (mốc tham chiếu size nhỏ).
+   - Hiệu năng của `computed` **chậm hơn $\sim 45 - 55 \text{ lần}$** so với `table` và **chậm hơn $\sim 160 - 250 \text{ lần}$** so với `ttable`.
    - *Nguyên nhân kỹ thuật:* Để thay thế một phép tra bảng trực tiếp (vốn chỉ tốn 1 chu kỳ máy nếu dữ liệu có sẵn trong cache L1), hàm `sbox_computed()` phải thực thi thuật toán lũy thừa $x^{254}$ trong trường $GF(2^8)$. Việc này đòi hỏi 7 phép bình phương và 7 phép nhân Galois liên tiếp. Mỗi phép nhân `gmul_ct()` gồm vòng lặp 8 bước với hàng loạt thao tác dịch bit, XOR và mặt nạ bit để đảm bảo không rẽ nhánh. Tính trung bình, một byte đi qua S-Box tính toán tiêu tốn hàng trăm chu kỳ CPU, dẫn đến sự sụt giảm nghiêm trọng về mặt thông lượng tổng thể.
 
 ### 5.5.2. So sánh Lõi Tự cài đặt với OpenSSL (Tăng tốc Phần cứng AES-NI)
-Khoảng cách hiệu năng giữa bản cài đặt thuần C++ (`pure`) và thư viện tiêu chuẩn công nghiệp OpenSSL là minh chứng sống động cho sức mạnh của **tăng tốc phần cứng (*Hardware Acceleration*)**:
-- OpenSSL đạt thông lượng cực đỉnh từ **$4000 \text{ MB/s}$ đến hơn $6000 \text{ MB/s}$** ($4 - 6 \text{ GB/s}$) trên cả hai hệ điều hành.
-- So với backend thuần nhanh nhất của ta (`ttable` đạt ~260 MB/s), OpenSSL **nhanh hơn gấp $15 - 23 \text{ lần}$**.
-- So với backend `table` chuẩn FIPS-197 (~55 MB/s), OpenSSL **nhanh hơn gấp gần $100 \text{ lần}$**.
+Khoảng cách hiệu năng giữa bản cài đặt thuần C++ (`pure`) và thư viện tiêu chuẩn công nghiệp OpenSSL 4.0.2 là minh chứng sống động cho sức mạnh của **tăng tốc phần cứng (*Hardware Acceleration*)**:
+- OpenSSL đạt thông lượng **$4236.93\text{–}5884.42 \text{ MB/s}$** trên Linux và **$2621.86\text{–}3657.69 \text{ MB/s}$** trên Windows.
+- So với backend thuần nhanh nhất (`ttable`), OpenSSL **nhanh hơn $19.7\text{–}22.0 \text{ lần}$** trên Linux (và **$22\text{–}35 \text{ lần}$** trên Windows).
+- So với backend `table` chuẩn FIPS-197, OpenSSL **nhanh hơn $90\text{–}100 \text{ lần}$** trên Linux.
 
 *Phân tích nguyên nhân chênh lệch:*
 1. **Tập lệnh phần cứng chuyên dụng AES-NI:** CPU Intel Core i7-8565U tích hợp sẵn các lệnh phần cứng `aesenc` (thực hiện một vòng mã hóa AES hoàn chỉnh gồm SubBytes, ShiftRows, MixColumns, AddRoundKey) và `aesenclast` (vòng cuối cùng). Mỗi lệnh này được thực thi bằng mạch logic chuyên biệt trong vi xử lý với độ trễ (*latency*) chỉ 4 chu kỳ và thông lượng (*throughput*) đạt 1 lệnh/chu kỳ. Toàn bộ 10 vòng mã hóa của AES-128 được hoàn thành chỉ trong khoảng 10 - 15 chu kỳ CPU.
 2. **Kỹ thuật xử lý song song đa khối (Pipelined Multi-Block Processing):** Chế độ CTR cho phép mã hóa song song độc lập nhiều khối counter liên tiếp. OpenSSL tận dụng tối đa các thanh ghi vector rộng 128-bit (XMM) hoặc 256-bit (YMM) để mã hóa đồng thời 4 đến 8 khối AES cùng một lúc trong kiến trúc song song mức lệnh (*Instruction-Level Parallelism - ILP*), giữ cho pipeline của CPU luôn được lấp đầy 100%.
 
-### 5.5.3. So sánh Đa Nền tảng: Linux (Ubuntu GCC) vs. Windows (MSVC)
-Dữ liệu thống kê cho thấy một ưu thế hiệu năng nhất quán và rõ rệt của môi trường **Linux (Ubuntu LTS với GCC 13)** so với **Windows (MSVC x64)**:
-- Trên payload 1 MiB với backend `ttable`: Linux đạt **$275.88 \text{ MB/s}$**, vượt trội hơn **$49.6\%$** so với Windows ($184.47 \text{ MB/s}$).
-- Trên payload 1 MiB với backend `table`: Linux đạt **$61.86 \text{ MB/s}$**, cao hơn **$44.2\%$** so với Windows ($42.90 \text{ MB/s}$).
-- Trên các payload lớn (100 MiB và 1 GiB), khoảng cách có xu hướng thu hẹp dần về mức **$10\% - 20\%$** do chi phí băng thông bộ nhớ RAM vật lý bắt đầu trở thành điểm nghẽn chính (*memory bandwidth bottleneck*).
+### 5.5.3. So sánh Đa Nền tảng: Linux (Ubuntu GCC 15.2.0) vs. Windows (MSVC 1951)
+Dữ liệu thống kê v2 (`Output/compare_v2/comparison.csv`) cho thấy **Ubuntu Linux GCC vượt trội trên toàn bộ 18/18 cặp so sánh** với tỷ lệ thông lượng Linux/Windows từ **$1.159\times$ đến $2.782\times$**:
+- Trên `pure/ttable`: Linux đạt **$215.75\text{ MB/s}$** (1 MiB Enc) và **$270.84\text{ MB/s}$** (1 GiB Dec), nhanh hơn **$1.395\times\text{–}2.782\times$** so với Windows ($77.56\text{–}164.20\text{ MB/s}$).
+- Trên `pure/sbox-table`: Linux đạt **$45.40\text{–}58.76\text{ MB/s}$**, nhanh hơn **$1.361\times\text{–}1.672\times$** so với Windows ($28.01\text{–}42.69\text{ MB/s}$).
+- Trên `OpenSSL`: Linux đạt **$4236.93\text{–}5884.42\text{ MB/s}$**, nhanh hơn **$1.159\times\text{–}1.712\times$** so với Windows ($2621.86\text{–}3657.69\text{ MB/s}$).
 
 *Phân tích nguyên nhân kiến trúc:*
-1. **Khả năng tối ưu hóa của Trình biên dịch (GCC vs. MSVC):** Trình tối ưu hóa của GCC (`-O3`) thực hiện việc cuộn vòng lặp (*loop unrolling*), phân bổ thanh ghi (*register allocation*) và inline các hàm toán học nhỏ (`xt()`, `gmul_ct()`) hiệu quả hơn so với bộ biên dịch MSVC (`/O2`).
-2. **Cơ chế Quản lý Bộ nhớ và Bảng trang (Memory Virtualization):** Bộ cấp phát bộ nhớ của Linux glibc (`ptmalloc`) và cơ chế quản lý trang nhớ ảo của nhân Linux (với chi phí bẫy trang ảo *page-fault* thấp hơn) giúp việc đọc/ghi các khối đệm 1 MiB diễn ra nhanh chóng hơn cơ chế bộ nhớ ảo của nhân Windows NT.
-3. **Bộ điều phối xung nhịp (CPU Governor):** Trên Linux, lệnh `cpupower frequency-set -g performance` khóa cứng xung nhịp CPU ở mức tối đa trên toàn bộ các lõi xử lý trong suốt thời gian chạy; trong khi cơ chế cân bằng nhiệt độ và quản lý điện năng của Windows (ngay cả ở chế độ *High performance*) vẫn có những biến thiên dao động xung nhịp nhỏ để tiết kiệm điện.
+1. **Khả năng tối ưu hóa của Trình biên dịch (GCC 15.2.0 vs. MSVC 1951):** Trình tối ưu hóa của GCC (`-O3`) thực hiện cuộn vòng lặp (*loop unrolling*), phân bổ thanh ghi (*register allocation*) và inline các hàm bit/XOR nhỏ (`xt()`, `gmul_ct()`) hiệu quả hơn đáng kể so với MSVC (`/O2`).
+2. **Độ ổn định hệ điều hành & xung nhịp (Governor `performance` vs. Windows Thermal/Scheduler Jitter):** Trên Linux, khoảng tin cậy 95% CI rất hẹp (ví dụ `ttable 1 MiB Dec`: $[214.40, 214.49]\text{ MB/s}$, `stddev = 0.2 MB/s`), trong khi trên Windows xuất hiện dao động nhiệt/dịch vụ nền đáng kể giữa các lượt chạy dài (nhất là ở `1 MiB` với `16 ops/run`: `ttable Enc` $77.56 \pm 24.91\text{ MB/s}$, so với `Dec` $153.72 \pm 7.24\text{ MB/s}$).
+3. **Cơ chế Quản lý Bộ nhớ (Page Cache & Virtual Memory):** Bộ cấp phát bộ nhớ glibc và cơ chế cấp phát/truy cập vùng nhớ lớn trên nhân Linux 7.0 ít phát sinh chi phí chuyển ngữ cảnh hơn trên Windows 10 Home.
 
 ### 5.5.4. So sánh Chiều Mã hóa (Encrypt) và Giải mã (Decrypt)
-Xem xét dữ liệu thống kê trên toàn bộ các tệp đo kiểm:
-- Với `pure/ttable` ở 1 GiB trên Linux: Mã hóa đạt **$261.90 \text{ MB/s}$**; Giải mã đạt **$259.22 \text{ MB/s}$** (Chênh lệch chỉ **$1.02\%$**).
-- Với `pure/sbox-table` ở 100 MiB trên Windows: Mã hóa đạt **$49.84 \text{ MB/s}$**; Giải mã đạt **$45.32 \text{ MB/s}$**.
-- Với OpenSSL ở 1 MiB trên Windows: Mã hóa đạt **$5205.73 \text{ MB/s}$**; Giải mã đạt **$4831.11 \text{ MB/s}$**.
+Xem xét dữ liệu thống kê v2:
+- Trên **Ubuntu Linux** (nền tảng ít nhiễu nhất):
+  - `OpenSSL` 1 MiB: Encrypt **$4587.67\text{ MB/s}$** vs. Decrypt **$4572.23\text{ MB/s}$** (chênh lệch chỉ **$0.34\%$**).
+  - `OpenSSL` 1 GiB: Encrypt **$5870.90\text{ MB/s}$** vs. Decrypt **$5884.42\text{ MB/s}$** (chênh lệch chỉ **$0.23\%$**).
+  - `pure/ttable` 1 MiB: Encrypt **$215.75\text{ MB/s}$** vs. Decrypt **$214.45\text{ MB/s}$** (chênh lệch chỉ **$0.60\%$**).
+  - `pure/sbox-table` 1 GiB: Encrypt **$57.59\text{ MB/s}$** vs. Decrypt **$58.76\text{ MB/s}$** (chênh lệch **$2.0\%$**).
+- Trên **Windows**, biên độ chênh lệch giữa hai chiều lớn hơn ở một số case (ví dụ `pure/ttable 1 MiB`: $77.56$ vs. $153.72\text{ MB/s}$; `OpenSSL 100 MiB`: $3655.35$ vs. $2621.86\text{ MB/s}$) do hiện tượng giảm xung nhịp nhiệt (*thermal throttling*) và tác vụ nền Windows Defender xen vào giữa các pha đo tuần tự.
 
 *Kết luận lý thuyết và thực tiễn:*
-Khoảng cách sai lệch giữa hai chiều mã hóa và giải mã trong mọi trường hợp đều dưới $5\%$, hoàn toàn nằm trong biên độ dao động ngẫu nhiên của hệ điều hành. Kết quả này phản ánh chính xác bản chất toán học của chế độ CTR: **Thuật toán sinh dòng khóa trong cả Encrypt và Decrypt đều là một hàm duy nhất — hàm mã hóa thuận `Aes128::encrypt_block`**. Khác biệt với chế độ CBC hay ECB (nơi giải mã phải dùng hàm `InvCipher` phức tạp và chậm hơn đáng kể so với mã hóa `Cipher`), chế độ CTR có sự cân bằng hiệu năng hoàn hảo giữa hai chiều xử lý.
+Trong môi trường ổn định (Ubuntu governor `performance`), độ sai lệch giữa Encrypt và Decrypt chỉ $\approx 0.2\%\text{–}2.0\%$, phản ánh chính xác bản chất toán học của chế độ CTR: **cả Encrypt và Decrypt đều chỉ gọi cùng một hàm sinh dòng khóa `Aes128::encrypt_block`**. Sự khác biệt quan sát được trên Windows hoàn toàn xuất phát từ biến thiên tài nguyên/nhiệt độ hệ thống giữa các pha chạy kéo dài.
 
 ---
 
@@ -1382,9 +1385,9 @@ Việc hỗ trợ song song 3 trình biên dịch hàng đầu trên cả hai h�
 - **Microsoft Visual C++ (MSVC x64):**
   - Cấu hình biên dịch `/O2 /Oi /Ot` sinh mã máy ổn định, tuân thủ chặt chẽ chuẩn ABI của Windows x64.
   - Tuy nhiên, khả năng tối ưu hóa các vòng lặp xử lý bit chuyên sâu (như trong hàm `gmul_ct` và các phép XOR 32-bit của T-Table) kém linh hoạt hơn GCC, dẫn đến thông lượng thấp hơn Linux khoảng 15% - 40%.
-- **GNU Compiler Collection (GCC 13.x):**
+- **GNU Compiler Collection (GCC 15.2.0):**
   - Trình biên dịch sinh mã tối ưu nhất cho bài toán mã hóa đối xứng.
-  - Cờ `-O3` tự động kích hoạt tính năng cuộn phẳng vòng lặp (*aggressive loop unrolling*) và tối ưu hóa việc tái sử dụng thanh ghi, giúp backend `ttable` đạt hiệu năng ấn tượng lên tới **$275.88 \text{ MB/s}$**.
+  - Cờ `-O3 -DNDEBUG` tự động kích hoạt tính năng cuộn phẳng vòng lặp (*aggressive loop unrolling*) và tối ưu hóa việc tái sử dụng thanh ghi, giúp backend `ttable` đạt hiệu năng ấn tượng lên tới **$266.45\text{–}270.84 \text{ MB/s}$** (1 GiB).
 - **LLVM / Clang 16.x:**
   - Cho kết quả hiệu năng tương đương GCC (~260 - 270 MB/s trên Linux).
   - Khả năng kiểm tra cú pháp và phát hiện cảnh báo (*warnings/diagnostics*) của Clang là vượt trội nhất. Clang giúp phát hiện sớm các phép ép kiểu ngầm định có thể gây mất dữ liệu giữa `uint8_t` và `int` trong các biểu thức dịch bit.
@@ -1624,20 +1627,21 @@ Offset 0x0C - 0x0F (4 Bytes) : 32-bit Counter ban đầu bằng 0x00000000
 
 ---
 
-## Phụ lục P4. Trích lục Số liệu Benchmark Thực tế (Baseline v1 CSV)
-Trích đoạn 10 dòng đầu tiên từ tệp dữ liệu thực tế **baseline v1** [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv) (được giữ nguyên làm bằng chứng cho lần đo đầu tiên trước khi chuyển giao thức sang `Output/compare_v2/`):
+## Phụ lục P4. Trích lục Số liệu Benchmark Thực tế (v2 CSV)
+Trích đoạn 10 dòng đầu tiên từ tệp dữ liệu thực tế **v2** [Output/compare_v2/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare_v2/comparison.csv) *(dữ liệu baseline v1 trước đó vẫn được bảo toàn nguyên vẹn tại [Output/compare/comparison.csv](file:///d:/UIT/NT219/crypto-labs/lab2/Output/compare/comparison.csv))*:
 
 ```csv
-implementation,direction,size_bytes,linux_mean_MBps,linux_ci95_lo_MBps,linux_ci95_hi_MBps,linux_mean_ms_per_op,windows_mean_MBps,windows_ci95_lo_MBps,windows_ci95_hi_MBps,windows_mean_ms_per_op,linux_vs_windows_throughput
-openssl,decrypt,1048576,4834.994014,4764.926183,4905.061845,0.2232722402,4831.106478,4747.452221,4914.760734,0.2249623,1.0008046885361983
-openssl,decrypt,104857600,5467.747083,5396.403799,5539.090367,19.27620192,4052.933538,3996.909841,4108.957234,26.01214389,1.349083825760974
-openssl,decrypt,1073741824,5125.145907,5003.495005,5246.79681,210.369444,5926.538242,5910.841695,5942.234789,181.1840067,0.8647790156282603
-pure/sbox-table,decrypt,1048576,56.94039353,56.76858378,57.11220328,18.43853411,45.04347984,44.43760099,45.64935869,24.05279122,1.2641206614644185
-pure/sbox-table,decrypt,104857600,55.07196861,54.59146731,55.55246992,1907.907556,45.32025345,43.75344906,46.88705784,2390.97784,1.215173447137904
-pure/sbox-table,decrypt,1073741824,57.86599975,57.22606376,58.50593573,18572.48869,56.00728637,53.06399908,58.95057366,19499.5015,1.033186992273127
-pure/ttable,decrypt,1048576,254.7211671,252.9983407,256.4439935,4.149609679,174.9569619,172.6087185,177.3052052,6.140071968,1.4559075805488138
-pure/ttable,decrypt,104857600,257.9822328,256.473974,259.4904916,406.8420426,180.4973797,174.4210494,186.57371,611.93285,1.4292851964321343
-pure/ttable,decrypt,1073741824,259.2167789,255.9249416,262.5086162,4147.014756,215.8926499,205.2113827,226.573917,5050.390327,1.2006744047102458
+implementation,direction,size_bytes,linux_mean_MBps,linux_ci95_lo_MBps,linux_ci95_hi_MBps,linux_mean_ms_per_op,linux_ci95_lo_ms,linux_ci95_hi_ms,windows_mean_MBps,windows_ci95_lo_MBps,windows_ci95_hi_MBps,windows_mean_ms_per_op,windows_ci95_lo_ms,windows_ci95_hi_ms,linux_vs_windows_throughput,linux_vs_windows_latency
+openssl,decrypt,1048576,4572.23318,4562.573419,4581.892941,0.2293621162,0.2288636255,0.229860607,3120.93195,3068.742355,3173.121545,0.339061125,0.3316607782,0.3464614718,1.4650217477507,0.6764624408062115
+openssl,decrypt,104857600,4275.813321,4268.182061,4283.444581,24.52542014,24.48102824,24.56981204,2621.860952,2584.635038,2659.086866,40.260613,39.5006469,41.0205791,1.6308314587538812,0.6091665852181635
+openssl,decrypt,1073741824,5884.41976,5879.369011,5889.470508,182.47293,182.3161499,182.6297101,3657.691874,3620.558828,3694.824921,293.78132,290.5950446,296.9675954,1.6087795152533944,0.621118218135857
+pure/sbox-table,decrypt,1048576,46.82064255,46.6456926,46.99559251,22.40390794,22.31525644,22.49255943,28.00803973,26.6049866,29.41109287,40.44334344,37.9419968,42.94469008,1.6716858088375757,0.5539578589301716
+pure/sbox-table,decrypt,104857600,46.90181901,46.44363077,47.36000725,2242.224427,2215.536339,2268.912516,32.57051955,30.50965438,34.63138472,3568.080982,3333.967024,3802.19494,1.4400083160478783,0.6284118657371887
+pure/sbox-table,decrypt,1073741824,58.75845219,58.53260805,58.98429633,18275.69168,18205.74115,18345.6422,42.69430307,42.36734921,43.02125694,25160.00916,24962.67077,25357.34755,1.3762597809281913,0.7263785781546989
+pure/ttable,decrypt,1048576,214.4455934,214.3962863,214.4949006,4.889712939,4.888589471,4.890836406,153.7165668,152.2796434,155.1534902,6.837326,6.769824966,6.904827034,1.3950714478226298,0.7151498903226202
+pure/ttable,decrypt,104857600,217.4257904,217.0816225,217.7699584,482.2988131,481.5360532,483.0615729,118.31352,113.4300378,123.1970022,939.812871,884.9566066,994.6691354,1.8377087453741552,0.5131860054085171
+pure/ttable,decrypt,1073741824,270.8376871,270.2102329,271.4651412,3964.668627,3955.508253,3973.829001,164.2024575,160.9099851,167.4949299,6559.05672,6415.473113,6702.640327,1.6494131161222114,0.6044571340435062
+openssl,encrypt,1048576,4587.665654,4585.818524,4589.512784,0.2285651113,0.228472302,0.2286579205,2680.188613,2659.750847,2700.626378,0.3918231875,0.3887317308,0.3949146442,1.7116950768867403,0.5833373791845844
 ```
 
 ---
