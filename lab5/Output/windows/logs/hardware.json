@@ -1,0 +1,25 @@
+{
+ "build_type": "Release",
+ "compiler": "MSVC 19.51.36260.0",
+ "config": {
+  "block_ops": 1000,
+  "keygen_runs": 30,
+  "max_block_bytes": 67108864,
+  "runs": 30,
+  "seed_synthetic_data_only": "0x9e3779b97f4a7c15",
+  "warmup_sec": 1.5
+ },
+ "cpu_model": "Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz",
+ "cryptopp": "8.9.0",
+ "cxx_flags": "/O2 /Ob2 /DNDEBUG /W4 /utf-8 /permissive- /EHsc /MT",
+ "logical_cpus": 8,
+ "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+ "os": "Windows",
+ "os_version": "Windows 10 Home Single Language (Build 19045)",
+ "peak_rss_kib": 5224,
+ "power_plan_or_governor": "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+ "ram_gib": 15.763862609863281,
+ "schema": "sigbench-v2",
+ "storage_type": "SSD",
+ "timestamp_utc": "2026-12-10T10:54:34Z"
+}
