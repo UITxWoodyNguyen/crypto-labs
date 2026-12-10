@@ -1,0 +1,4 @@
+algo,der_signature_bytes_typical,private_key_pkcs8_der_bytes,public_key_pem_bytes,public_key_spki_der_bytes,raw_signature_bytes
+ecdsa-p256,70.0,138.0,178.0,91.0,64.0
+ecdsa-p384,102.0,185.0,215.0,120.0,96.0
+rsa-pss-3072,,1792.0,625.0,422.0,384.0

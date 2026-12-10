@@ -1,0 +1,25 @@
+{
+ "build_type": "Release",
+ "compiler": "GNU 15.2.0",
+ "config": {
+  "block_ops": 1000,
+  "keygen_runs": 30,
+  "max_block_bytes": 67108864,
+  "runs": 30,
+  "seed_synthetic_data_only": "0x9e3779b97f4a7c15",
+  "warmup_sec": 1.5
+ },
+ "cpu_model": "Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz",
+ "cryptopp": "8.9.0",
+ "cxx_flags": "-O3 -DNDEBUG -Wall -Wextra -Wpedantic",
+ "logical_cpus": 8,
+ "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+ "os": "Linux",
+ "os_version": "Ubuntu 26.04.1 LTS",
+ "peak_rss_kib": 7744,
+ "power_plan_or_governor": "powersave",
+ "ram_gib": 14.786327362060547,
+ "schema": "sigbench-v2",
+ "storage_type": "loop0   0 loop; loop1   0 loop; loop2   0 loop",
+ "timestamp_utc": "2026-12-10T11:42:29Z"
+}
