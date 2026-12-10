@@ -1,0 +1,9 @@
+# Build directories
+build/
+build_*/
+cmake-build-*/
+.ipynb_checkpoints/
+__pycache__/
+*.pem
+*.der
+!kat/*.json
