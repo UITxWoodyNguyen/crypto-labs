@@ -1,0 +1,14 @@
+Item,Value
+CPU model,Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz
+Cores / threads,4 / 8
+CPU features,n/a (see CPU-Z / coreinfo on Windows)
+RAM,15.8 GiB
+Storage,SSD
+OS,Windows 10 (10.0.19045)
+CPU governor / power plan,Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)
+Compiler,MSVC 19.51.36260.0
+Build type,Release
+Compiler flags,/O2 /Ob2 /DNDEBUG /W4 /utf-8 /permissive- /EHsc /MT
+OpenSSL,OpenSSL 4.0.2 25 Aug 2026
+Crypto++,8.9.0
+Date (UTC),2026-12-11 06:22
