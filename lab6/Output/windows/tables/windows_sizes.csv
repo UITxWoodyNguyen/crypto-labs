@@ -1,0 +1,7 @@
+algo,raw_public_key_bytes,raw_private_key_bytes,public_key_spki_der_bytes,private_key_pkcs8_der_bytes,public_key_pem_bytes,raw_signature_bytes,ciphertext_bytes,shared_secret_bytes
+mldsa-44,1312,2560,1334,2626,1860,2420.0,,
+mldsa-65,1952,4032,1974,4098,2726,3309.0,,
+mldsa-87,2592,4896,2614,4962,3595,4627.0,,
+mlkem-512,800,1632,822,1730,1166,,768.0,32.0
+mlkem-768,1184,2400,1206,2498,1686,,1088.0,32.0
+mlkem-1024,1568,3168,1590,3266,2206,,1568.0,32.0
