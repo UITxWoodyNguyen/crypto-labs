@@ -206,7 +206,7 @@ Lab 5 đã hoàn thiện đầy đủ và vượt chuẩn bài thực hành Ch�
 | Robust key handling & formats (PEM/DER, raw/DER/hex/b64) | 15 | 15 | `src/keys.cpp`, `src/encoding.cpp`, `sig_tests [keys],[encoding]` |
 | Negative tests, batch-verify & UX | 10 | 10 | `ExitCode 0..9`, `batch-verify`, `tests/cli_e2e.cmake` |
 | Performance study & deep analysis (Win vs. Ubuntu) | 20 | 20 | `Output/{windows,ubuntu,compare}/`, `plot_bench.py`, `sigbench-v2` |
-| Cross-platform build & documentation | 5 | 5 | `guide.md`, `README.md`, MSVC + GCC + Clang (Win) & Ubuntu |
+| Cross-platform build & documentation | 5 | 5 | `README.md`, `scripts/`, MSVC + GCC + Clang (Win) & Ubuntu |
 | Report quality | 10 | 10 | `lab5/docs/report.md` & `docs/report.tex` (Chương 5) |
 | **Bonus:** Formula-level + Timing variance + P-384 | +15 | +15 | `src/formula.cpp`, `sigtool formula-demo`, `sigbench timing` |
 | **Tổng cộng** | **100 (+15)** | **115** | Đạt 100% yêu cầu cốt lõi và mở rộng |
