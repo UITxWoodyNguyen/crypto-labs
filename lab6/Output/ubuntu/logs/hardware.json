@@ -1,0 +1,25 @@
+{
+ "schema": "sigbench-v2",
+ "lab": "lab6",
+ "timestamp_utc": "2026-12-15T05:23:47Z",
+ "os": "Linux",
+ "os_version": "Ubuntu 26.04.1 LTS",
+ "cpu_model": "Intel(R) Core(TM) i7-8565U CPU @ 1.80GHz",
+ "logical_cpus": 8,
+ "ram_gib": 14.786304473876953,
+ "storage_type": "loop0   0 loop; loop1   0 loop; loop2   0 loop",
+ "power_plan_or_governor": "performance",
+ "compiler": "GNU 15.2.0",
+ "build_type": "Release",
+ "cxx_flags": "-O3 -DNDEBUG -Wall -Wextra -Wpedantic",
+ "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+ "config": {
+  "runs": 30,
+  "keygen_runs": 30,
+  "warmup_sec": 1.5,
+  "block_ops": 1000,
+  "max_block_bytes": 67108864,
+  "seed_synthetic_data_only": "0x9e3779b97f4a7c15"
+ },
+ "peak_rss_kib": 5580
+}
