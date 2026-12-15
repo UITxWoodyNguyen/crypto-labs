@@ -1,6 +1,6 @@
 # Lab 6 — Post-Quantum Cryptography (`ML-DSA`, `ML-KEM` & PQ Certificates)
 
-Complete implementation, verification, and cross-OS benchmark guide for **Lab 6 (`pqtool` + `pqbench`)** on **Windows 10/11** (`MSVC`, `MinGW-w64 GCC`, `Clang`) and **Ubuntu LTS** (`GCC`, `Clang`). Master report: [docs/report.md](docs/report.md) · Root map: [../README.md](../README.md).
+Complete implementation, verification, and cross-OS benchmark guide for **Lab 6 (`pqtool` + `pqbench`)** on **Windows 10** (`MSVC`, `MinGW-w64 GCC`, `Clang`) and **Ubuntu LTS** (`GCC`, `Clang`). Master report: [../docs/report.tex](../docs/report.tex) ([../docs/NT219_Report.pdf](../docs/NT219_Report.pdf)) · Root map: [../README.md](../README.md).
 
 ---
 
@@ -17,7 +17,6 @@ Implement, validate, and benchmark NIST post-quantum cryptographic standards (Au
 lab6/
 ├── CMakeLists.txt
 ├── README.md                          # Complete build, CLI, and benchmark guide
-├── docs/report.md                     # Standalone Lab 6 technical report
 ├── kat/vectors.json                   # FIPS 203 / FIPS 204 KAT vectors (51 tests)
 ├── include/pq/                        # Public C++17 headers (incl. self-written json.hpp)
 ├── src/                               # Implementation + pqtool (main.cpp) + pqbench (bench_main.cpp)

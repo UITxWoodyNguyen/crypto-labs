@@ -854,7 +854,7 @@ python scripts\compare.py ^
   --out-dir Output\compare_v2
 ```
 
-Sau khi có `Output\compare_v2\comparison.csv` và các ảnh PNG mới, đối chiếu số liệu từ [Output/compare_v2/comparison.csv](Output/compare_v2/comparison.csv) để cập nhật [docs/report.md](docs/report.md) (giữ tham chiếu tới `Output/compare/comparison.csv` như dữ liệu đối chứng v1).
+Sau khi có `Output\compare_v2\comparison.csv` và các ảnh PNG mới, đối chiếu số liệu từ [Output/compare_v2/comparison.csv](Output/compare_v2/comparison.csv) để cập nhật báo cáo tổng ([../docs/report.tex](../docs/report.tex)) (giữ tham chiếu tới `Output/compare/comparison.csv` như dữ liệu đối chứng v1).
 
 ### 14.4. Xử lý sự cố nhanh (Benchmark & Cross-OS)
 

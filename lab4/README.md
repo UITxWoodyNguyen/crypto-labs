@@ -4,7 +4,7 @@ This C++17 lab builds two executables:
 - `hashtool`: SHA-2 (`sha224/256/384/512`), SHA-3 (`sha3-224/256/384/512`), SHAKE XOF (`shake128/256`), NIST KAT (`82` vectors), X.509 v3 Canonical DER certificate verification (`cert-verify`), deterministic synthetic payload generation (`gen-data`), and adaptive-block constant-memory hash benchmarks (`stream` 1 MiB / `mmap` 256 MiB).
 - `length_extension_demo`: offline educational demonstration of SHA-256 length-extension attacks against naive `SHA256(key || message)` with HMAC-SHA256 / SHA3-256 verification.
 
-The repository-wide dependency map is in the [root README](../README.md), and the full technical analysis is in [docs/report.md](docs/report.md).
+The repository-wide dependency map is in the [root README](../README.md), and the full technical analysis is in the master report ([../docs/report.tex](../docs/report.tex), [../docs/NT219_Report.pdf](../docs/NT219_Report.pdf)).
 
 ---
 
@@ -229,7 +229,7 @@ python3 scripts/plot_bench.py --out-dir Output/ubuntu/benchmarks --sync-docs-ima
 1. Đảm bảo có cả `Output/windows/benchmarks/benchmark_results.csv` và `Output/ubuntu/benchmarks/benchmark_results.csv` (mỗi tệp 720 dòng, 14 cột, `ops_per_block=128/1/1`, `data_seed=0x9e3779b97f4a7c15`).
 2. Đối chiếu `bench_1MB_sha256` trong `Output/windows/logs/hardware.txt` và `Output/ubuntu/logs/hardware.txt` đều bằng `f29fb072131fcfc725b5ec446ad19960b2b1b4fd78a3cbf5867009111fe602e0`.
 3. Chạy `python scripts/plot_bench.py --out-dir Output/windows/benchmarks --sync-docs-images ../docs/image/lab4` (hoặc `jupyter nbconvert --to notebook --execute notebooks/lab4_benchmark_analysis.ipynb --inplace`).
-4. Cập nhật số liệu mới từ `statistical_summary.csv`, `latency_ms.csv`, `sha2_vs_sha3_ratios.csv`, `stream_vs_mmap.csv`, và `cpu_utilization.csv` vào [docs/report.md](docs/report.md).
+4. Cập nhật số liệu mới từ `statistical_summary.csv`, `latency_ms.csv`, `sha2_vs_sha3_ratios.csv`, `stream_vs_mmap.csv`, và `cpu_utilization.csv` vào báo cáo tổng ([../docs/report.tex](../docs/report.tex)).
 
 ### Xử lý lỗi thường gặp (Troubleshooting)
 

@@ -4,14 +4,14 @@ Repository for six independent C++17 cryptography labs. Each lab has its own CMa
 
 ## Repository map
 
-| Folder | Subject | Main executable(s) | Narrative Report |
+| Folder | Subject | Main executable(s) | Report Section |
 |---|---|---|---|
-| [`lab1/`](lab1/) | AES 8 modes (ECB–GCM) using Crypto++ | `aestool` | [`lab1/docs/lab1-main-report.md`](lab1/docs/lab1-main-report.md) |
-| [`lab2/`](lab2/) | Pure C++17 AES-128 in CTR mode | `aestool` | [`lab2/docs/report.md`](lab2/docs/report.md) |
-| [`lab3/`](lab3/) | RSA-OAEP and hybrid AES-256-GCM | `rsatool` | [`lab3/docs/report.md`](lab3/docs/report.md) |
-| [`lab4/`](lab4/) | SHA-2/SHA-3/SHAKE, X.509 PKI, Apache TLS, Length Extension & MD5 Collision | `hashtool`, `length_extension_demo` | [`lab4/docs/report.md`](lab4/docs/report.md) |
-| [`lab5/`](lab5/) | Classical digital signatures (ECDSA P-256/P-384 RFC 6979 & RSA-PSS-3072) | `sigtool`, `sigbench` | [`lab5/docs/report.md`](lab5/docs/report.md) |
-| [`lab6/`](lab6/) | Post-Quantum Cryptography (ML-DSA FIPS 204, ML-KEM FIPS 203 & PQ JSON Certs) | `pqtool`, `pqbench` | [`lab6/docs/report.md`](lab6/docs/report.md) |
+| [`lab1/`](lab1/) | AES 8 modes (ECB–GCM) using Crypto++ | `aestool` | [Master Report (Chapter 1)](docs/report.tex) |
+| [`lab2/`](lab2/) | Pure C++17 AES-128 in CTR mode | `aestool` | [Master Report (Chapter 2)](docs/report.tex) |
+| [`lab3/`](lab3/) | RSA-OAEP and hybrid AES-256-GCM | `rsatool` | [Master Report (Chapter 3)](docs/report.tex) |
+| [`lab4/`](lab4/) | SHA-2/SHA-3/SHAKE, X.509 PKI, Apache TLS, Length Extension & MD5 Collision | `hashtool`, `length_extension_demo` | [Master Report (Chapter 4)](docs/report.tex) |
+| [`lab5/`](lab5/) | Classical digital signatures (ECDSA P-256/P-384 RFC 6979 & RSA-PSS-3072) | `sigtool`, `sigbench` | [Master Report (Chapter 5)](docs/report.tex) |
+| [`lab6/`](lab6/) | Post-Quantum Cryptography (ML-DSA FIPS 204, ML-KEM FIPS 203 & PQ JSON Certs) | `pqtool`, `pqbench` | [Master Report (Chapter 6)](docs/report.tex) |
 | [`cmake/`](cmake/) | Shared CMake finder for Crypto++ (`FindCryptoPP.cmake`) | — | — |
 | [`docs/`](docs/) | Consolidated LaTeX report (`report.tex`), compiled PDF, and figure assets (`image/lab1`–`lab6`) | — | [`docs/report.tex`](docs/report.tex) |
 

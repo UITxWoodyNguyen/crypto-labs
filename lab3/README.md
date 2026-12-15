@@ -2,7 +2,7 @@
 
 This C++17 lab provides the `rsatool` CLI for RSA-OAEP using SHA-256/MGF1 and automatic hybrid encryption with AES-256-GCM (Digital Envelope) for larger messages, along with full Catch2 unit/negative tests, KATs, hardware metadata capture, synchronized benchmarking (`N = 100`), and 95% Student-t CI plotting across **Windows** and **Ubuntu LTS**.
 
-The repository-wide dependency map is in the [root README](../README.md), and the detailed analysis is in [docs/report.md](docs/report.md).
+The repository-wide dependency map is in the [root README](../README.md), and the detailed analysis is in the master report ([../docs/report.tex](../docs/report.tex), [../docs/NT219_Report.pdf](../docs/NT219_Report.pdf)).
 
 ---
 
@@ -38,7 +38,7 @@ Messages within the RSA-OAEP plaintext limit (`318 B` for RSA-3072, `446 B` for 
 2. **Warm-up cho RSA Keygen (`--keygen-warmup`):**
    - Mặc định đặt **`--keygen-warmup 1.0`** (chạy tối thiểu 1 lần sinh khóa làm nóng OpenSSL provider/DRBG và xung nhịp CPU trước khi đo; vẫn có thể truyền `--keygen-warmup 0` nếu cần khảo sát riêng hiệu ứng cold-start).
 3. **Đồng bộ $N = 100$ trên toàn hệ thống:**
-   - Mã nguồn C++, `scripts/bench.bat`, `scripts/bench.sh`, `notebooks/lab3_eval.ipynb`, CSV và [docs/report.md](docs/report.md) đều đồng bộ mặc định **`N = 100`** (`--runs 100 --keygen-runs 100`).
+   - Mã nguồn C++, `scripts/bench.bat`, `scripts/bench.sh`, `notebooks/lab3_eval.ipynb`, CSV và báo cáo tổng ([../docs/report.tex](../docs/report.tex)) đều đồng bộ mặc định **`N = 100`** (`--runs 100 --keygen-runs 100`).
 4. **Metadata phần cứng & môi trường đầy đủ (`hardware.json`):**
    - Tự động thu thập: **CPU, threads, RAM, loại ổ đĩa (`storage_type`: NVMe/SSD/HDD), Compiler + `compiler_flags`, `build_type`, OpenSSL version, và `power_plan_or_governor`**, xuất ra màn hình và tệp JSON qua `--hw-json`.
 5. **Error bars 95% Student-t CI trên toàn bộ 7 biểu đồ:**
@@ -210,7 +210,7 @@ python3 scripts/plot_bench.py --sync-docs-images ../docs/image/lab3
    ```bash
    jupyter nbconvert --to notebook --execute notebooks/lab3_eval.ipynb --inplace
    ```
-4. Đối chiếu số liệu mới để cập nhật [docs/report.md](docs/report.md).
+4. Đối chiếu số liệu mới để cập nhật báo cáo tổng ([../docs/report.tex](../docs/report.tex)).
 
 ### Xử lý lỗi thường gặp (Troubleshooting)
 

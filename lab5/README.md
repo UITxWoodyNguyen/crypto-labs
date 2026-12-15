@@ -2,7 +2,7 @@
 
 `sigtool` is a C++17 command-line tool for generating keys and producing/verifying **detached signatures** with ECDSA (`ecdsa-p256`, `ecdsa-p384`; deterministic RFC 6979 nonces) and RSA-PSS-3072 (`rsa-pss-3072`, SHA-256/SHA-384, MGF1, `salt = hashLen`, `e = 65537`). `sigbench` is its standardized benchmark engine; `scripts/plot_bench.py` and `benchmark/lab5_benchmark.ipynb` compute statistics (Mean, Median, SD, 95% Student-t CI) and plots under `Output/`.
 
-> Educational code. Keys committed to the repo or KAT files are test keys only. Full analysis: [docs/report.md](docs/report.md) · Root map: [../README.md](../README.md).
+> Educational code. Keys committed to the repo or KAT files are test keys only. Master report: [../docs/report.tex](../docs/report.tex) ([../docs/NT219_Report.pdf](../docs/NT219_Report.pdf)) · Root map: [../README.md](../README.md).
 
 ---
 

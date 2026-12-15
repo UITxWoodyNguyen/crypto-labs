@@ -51,7 +51,8 @@ ctest --test-dir build_ubuntu_gcc --output-on-failure
 ```
 
 CTest includes the unit suite, NIST KAT, and CLI negative tests. The detailed
-analysis is in [`docs/lab1-main-report.md`](docs/lab1-main-report.md). Saved
+analysis is in the master report ([`docs/report.tex`](../docs/report.tex),
+[`docs/NT219_Report.pdf`](../docs/NT219_Report.pdf)). Saved
 logs and benchmark evidence are under the lowercase `output/windows/` and
 `output/ubuntu/` directories; these are existing run artifacts, not rebuilt
 automatically by the documented build workflow.
