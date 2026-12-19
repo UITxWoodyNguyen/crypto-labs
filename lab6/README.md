@@ -1,12 +1,13 @@
 # Lab 6 — Post-Quantum Cryptography (`ML-DSA`, `ML-KEM` & PQ Certificates)
 
-Complete implementation, verification, and cross-OS benchmark guide for **Lab 6 (`pqtool` + `pqbench`)** on **Windows 10** (`MSVC`, `MinGW-w64 GCC`, `Clang`) and **Ubuntu LTS** (`GCC`, `Clang`). Master report: [../docs/report.tex](../docs/report.tex) ([../docs/NT219_Report.pdf](../docs/NT219_Report.pdf)) · Root map: [../README.md](../README.md).
+Complete implementation, verification, and cross-OS benchmark guide for **Lab 6 (`pqtool` + `pqbench`)** on **Windows 10** (`MSVC`, `MinGW-w64 GCC`, `Clang`) and **Ubuntu 26.04.1 LTS** (`GCC`, `Clang`). Master report: [../docs/report.tex](../docs/report.tex) ([../docs/NT219_Report.pdf](../docs/NT219_Report.pdf)) · Root map: [../README.md](../README.md).
 
 ---
 
 ## Objective & Architecture
 
-Implement, validate, and benchmark NIST post-quantum cryptographic standards (August 2024) using **OpenSSL >= 3.5** (native **FIPS 203** & **FIPS 204** support — tested with OpenSSL **4.0.2** on Windows and **3.5.5 / 4.0.2** on Ubuntu 26.04.1 LTS) and C++17 (no `oqs-provider`, no Crypto++, and no external `nlohmann/json`):
+Implement, validate, and benchmark NIST post-quantum cryptographic standards (August 2024) using **OpenSSL 4.0.2** (minimum **OpenSSL `>= 3.5`** for native **FIPS 203** & **FIPS 204** EVP support — no `oqs-provider`, no Crypto++, and no external `nlohmann/json`):
+
 - **ML-DSA (FIPS 204):** `ML-DSA-44` (required, Level 2), `ML-DSA-65` (+5 bonus, Level 3), `ML-DSA-87` (Level 5) — hedged and deterministic signing, optional context strings (`0..255` bytes), multi-threaded `batch-verify`.
 - **ML-KEM (FIPS 203):** `ML-KEM-512` (required, Level 1), `ML-KEM-768` (Level 3), `ML-KEM-1024` (Level 5) — encapsulation, decapsulation with Fujisaki–Okamoto implicit rejection, `batch-encaps`, multi-threaded `batch-decaps`.
 - **Post-Quantum Certificate Mini-Project:** canonical JSON certificate (`pq::Json` self-written in `include/pq/json.hpp`), domain-separated with `pq-cert-v1`, rejecting unknown fields and ML-KEM CA keys (`cert-issue`, `cert-verify`, `cert-show`).
@@ -21,6 +22,7 @@ lab6/
 ├── include/pq/                        # Public C++17 headers (incl. self-written json.hpp)
 ├── src/                               # Implementation + pqtool (main.cpp) + pqbench (bench_main.cpp)
 ├── tests/test_pq.cpp                  # Catch2 unit, negative, cert, CLI & formula tests (19 cases)
+├── release/windows/                   # Prebuilt Windows MSVC binaries
 ├── Output/                            # Saved Windows, Ubuntu & cross-OS evidence/plots
 └── scripts/
     ├── build_windows.bat              # Windows msvc | gcc | clang build + ctest
@@ -32,60 +34,63 @@ lab6/
 
 ---
 
-## 1. Windows Setup, Build & Test
+## 1. Windows 10 Setup, Build & Test
 
 ### Prerequisites
-- CMake ≥ 3.20
-- One or more compilers:
-  - **MSVC** (Visual Studio 2022/2026 x64 Developer Command Prompt, `/MT`)
-  - **MinGW-w64 GCC** (`C:\msys64\mingw64\bin\g++.exe`)
-  - **Clang** (`C:\msys64\mingw64\bin\clang++.exe`)
-- Prebuilt OpenSSL 4.0.2 at `D:/UIT/NT219/libs/openssl/{msvc,gcc,clang}` (Catch2 v3.5.3 is found locally or fetched automatically via tarball `FetchContent`).
-- Python 3 + `numpy`, `pandas`, `matplotlib`, `scipy` (for `scripts\plot_bench.py`).
+
+- CMake `>= 3.20`
+- Compilers: **MSVC** (Visual Studio 2022/2026 x64 Developer Command Prompt, `/MT`), **MinGW-w64 GCC** (`C:\msys64\mingw64\bin\g++.exe`), and/or **Clang** (`C:\msys64\mingw64\bin\clang++.exe`).
+- Prebuilt **OpenSSL 4.0.2** at `D:/UIT/NT219/libs/openssl/{msvc,gcc,clang}`.
+- Catch2 v3.5.3 (discovered locally or auto-fetched via tarball `FetchContent`).
+- Python 3.9+ with `numpy`, `pandas`, `matplotlib`, `scipy` (for `scripts\plot_bench.py`).
 
 ### Build & Run CTest (`pq_tests`, `pqtool_kat`, `pqtool_formula_demo`)
-Run from `d:\UIT\NT219\crypto-labs\lab6`:
 
-- **Option A — MSVC (`build_windows_msvc\Release\`):**
-  ```bat
-  call "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
-  scripts\build_windows.bat msvc
-  ```
-- **Option B — MinGW-w64 GCC (`build_windows_gcc\`):**
-  ```bat
-  set PATH=C:\msys64\mingw64\bin;%PATH%
-  scripts\build_windows.bat gcc
-  ```
-- **Option C — Windows Clang (`build_windows_clang\`):** *(runs full CTest cleanly because Lab 6 links OpenSSL only without Crypto++)*
-  ```bat
-  set PATH=C:\msys64\mingw64\bin;%PATH%
-  scripts\build_windows.bat clang
-  ```
-Clean all Windows build folders:
+Run from `lab6/`:
+
 ```bat
+REM Option A — MSVC (build_windows_msvc\Release\)
+scripts\build_windows.bat msvc
+
+REM Option B — MinGW-w64 GCC (build_windows_gcc\)
+set PATH=C:\msys64\mingw64\bin;%PATH%
+scripts\build_windows.bat gcc
+
+REM Option C — Windows Clang (build_windows_clang\; runs full CTest cleanly without Crypto++)
+set PATH=C:\msys64\mingw64\bin;%PATH%
+scripts\build_windows.bat clang
+
+REM Clean all Windows build folders
 scripts\build_windows.bat clean
 ```
 
 ---
 
-## 2. Ubuntu Linux Setup, Build & Test
+## 2. Ubuntu 26.04.1 LTS Setup, Build & Test
 
 ### Prerequisites
-On Ubuntu **26.04.1 LTS** (system OpenSSL ≥ 3.5 already supports ML-DSA & ML-KEM):
+
+On Ubuntu 26.04.1 LTS (system OpenSSL `>= 3.5` natively supports ML-DSA & ML-KEM):
+
 ```bash
 sudo apt-get update
 sudo apt-get install -y build-essential clang cmake git pkg-config libssl-dev catch2 \
     python3 python3-numpy python3-pandas python3-matplotlib python3-scipy
 ```
-*(If using Ubuntu 22.04/24.04 with system OpenSSL < 3.5, run `bash scripts/install_openssl35_linux.sh` first, or set `OPENSSL_ROOT_DIR=$HOME/Desktop/nt219lib/openssl/gcc`.)*
+
+*(On Ubuntu 22.04/24.04 with system OpenSSL `< 3.5`, run `bash scripts/install_openssl35_linux.sh` first, or set `OPENSSL_ROOT_DIR=$HOME/Desktop/nt219lib/openssl/gcc`.)*
 
 ### Build & Test (`GCC` / `Clang`)
+
 From `lab6/`:
+
 ```bash
 bash scripts/build_linux.sh gcc     # -> build_ubuntu_gcc/
 bash scripts/build_linux.sh clang   # -> build_ubuntu_clang/
 ```
-Out-of-source manual build:
+
+Manual out-of-source CMake:
+
 ```bash
 cmake -S . -B build_ubuntu_gcc -DCMAKE_BUILD_TYPE=Release
 cmake --build build_ubuntu_gcc --parallel
@@ -131,7 +136,7 @@ pqtool batch-decaps --algo mlkem-512 --priv kem.key --dir batch_kem --threads 4
 
 ---
 
-## 4. Standardized Benchmarking Protocol (`sigbench-v2` / `pqbench`)
+## 4. Standardized Benchmarking Protocol (`pqbench`)
 
 1. **Before benchmarking:**
    - Windows: set Power Plan to **High performance** (`powercfg /s 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c`) and plug in AC power.
@@ -139,15 +144,15 @@ pqtool batch-decaps --algo mlkem-512 --priv kem.key --dir batch_kem --threads 4
    - Close heavy background applications.
 2. **Protocol parameters (enforced by `scripts/bench.bat` & `scripts/bench.sh`):**
    - Warm-up: `1.5 s` (`>= 1 s`) per case
-   - Block size: `1,000` operations (`ops_per_block`, capped automatically for `1 MiB` and `8 MiB` payloads via `max_block_bytes = 64 MiB` to `64` and `8` ops)
+   - Block size: `1,000` operations (`ops_per_block`, capped automatically via `max_block_bytes = 64 MiB` to `64` ops at `1 MiB` and `8` ops at `8 MiB`)
    - Independent timed blocks: `RUNS=30` (`30 <= N <= 100`, configurable via `RUNS=100`)
    - Fixed synthetic payload PRNG: `xorshift64` with seed `0x9e3779b97f4a7c15` (never used for keys/nonces)
 3. **Run benchmarks:**
-   - **Windows (MSVC):** `scripts\bench.bat msvc` → outputs under `Output\windows\{benchmarks,logs,kat}\`
-   - **Ubuntu (GCC):** `bash scripts/bench.sh gcc` → outputs under `Output/ubuntu/{benchmarks,logs,kat}/`
+   - Windows (MSVC): `scripts\bench.bat msvc` → outputs under `Output\windows\{benchmarks,logs,kat}\`
+   - Ubuntu (GCC): `bash scripts/bench.sh gcc` → outputs under `Output/ubuntu/{benchmarks,logs,kat}/`
 4. **Generate 95% Student-t CI Tables & Plots:**
    ```bash
-   python scripts/plot_bench.py
+   python3 scripts/plot_bench.py
    ```
    - Per-OS CSV tables: `Output/<os>/tables/`
    - Per-OS 95% Student-t CI PNG plots: `Output/<os>/plots/`
@@ -158,5 +163,6 @@ pqtool batch-decaps --algo mlkem-512 --priv kem.key --dir batch_kem --threads 4
 ## Known Limitations
 
 - On Windows, directory-inherited ACLs apply to private key files written by `--priv` (POSIX sets `0600` strictly).
-- Requires OpenSSL ≥ 3.5; older distributions (e.g., Ubuntu 22.04/24.04) need `scripts/install_openssl35_linux.sh`.
-- Formula-level ML-KEM (`formula_mlkem.{hpp,cpp}`) is strictly educational/un-audited and intended for testing/report analysis alongside OpenSSL's FIPS-validated provider.
+- Requires OpenSSL `>= 3.5`; older distributions (e.g., Ubuntu 22.04/24.04) need `scripts/install_openssl35_linux.sh`.
+- Formula-level ML-KEM (`formula_mlkem.{hpp,cpp}`) is strictly educational/unaudited and intended for parity testing alongside OpenSSL's provider.
+- Ubuntu release binaries are not yet stored in `release/ubuntu/`; build on Ubuntu with `bash scripts/build_linux.sh gcc` when packaging final binaries.
