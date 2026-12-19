@@ -63,7 +63,7 @@ bash scripts/build_linux.sh gcc     # -> build_ubuntu_gcc/{sigtool,sigbench}
 bash scripts/build_linux.sh clang   # -> build_ubuntu_clang/{sigtool,sigbench}
 ```
 
-Prebuilt Windows binaries are at `release/windows/{sigtool.exe,sigbench.exe,sig_tests.exe}`.
+Prebuilt binaries are available at `release/windows/{sigtool.exe,sigbench.exe,sig_tests.exe}` and `release/ubuntu/{sigtool,sigbench,sig_tests}`.
 
 ---
 
@@ -121,4 +121,3 @@ sigtool sign   --algo ecdsa-p256 --priv work_demo/ec256.priv.pem --hash sha384  
 - P-256 accepts only SHA-256; public points must be uncompressed internally.
 - `formula-demo` is intentionally variable-time and educational only; RSA modular exponentiation takes several seconds.
 - Windows Clang skips runtime CTest/KAT execution due to the prebuilt Crypto++ ABI mismatch; use `msvc` or `gcc` for runtime verification and benchmarks.
-- Ubuntu release binaries are not yet stored in `release/ubuntu/`; build on Ubuntu when packaging final binaries.

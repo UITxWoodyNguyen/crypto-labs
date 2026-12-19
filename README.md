@@ -9,13 +9,13 @@ Repository for six independent C++17 cryptography labs. Each lab contains its ow
 | [`lab1/`](lab1/) | AES 8 modes (ECB–GCM) with Crypto++ | `aestool` | Windows + Ubuntu | Chapter 1 |
 | [`lab2/`](lab2/) | Pure C++17 AES-128 in CTR mode | `aestool` | Windows + Ubuntu | Chapter 2 |
 | [`lab3/`](lab3/) | RSA-OAEP & Hybrid AES-256-GCM | `rsatool` | Windows + Ubuntu | Chapter 3 |
-| [`lab4/`](lab4/) | SHA-2/SHA-3/SHAKE, X.509 PKI, Apache TLS 1.3, Length Extension & MD5 Collision | `hashtool`, `length_extension_demo` | Windows only | Chapter 4 |
-| [`lab5/`](lab5/) | Classical digital signatures (ECDSA P-256/P-384 RFC 6979 & RSA-PSS-3072) | `sigtool`, `sigbench` | Windows only | Chapter 5 |
-| [`lab6/`](lab6/) | Post-Quantum Cryptography (ML-DSA FIPS 204, ML-KEM FIPS 203 & PQ JSON Certs) | `pqtool`, `pqbench` | Windows only | Chapter 6 |
+| [`lab4/`](lab4/) | SHA-2/SHA-3/SHAKE, X.509 PKI, Apache TLS 1.3, Length Extension & MD5 Collision | `hashtool`, `length_extension_demo` | Windows + Ubuntu | Chapter 4 |
+| [`lab5/`](lab5/) | Classical digital signatures (ECDSA P-256/P-384 RFC 6979 & RSA-PSS-3072) | `sigtool`, `sigbench` | Windows + Ubuntu | Chapter 5 |
+| [`lab6/`](lab6/) | Post-Quantum Cryptography (ML-DSA FIPS 204, ML-KEM FIPS 203 & PQ JSON Certs) | `pqtool`, `pqbench` | Windows + Ubuntu | Chapter 6 |
 | [`cmake/`](cmake/) | Shared CMake finder for Crypto++ (`FindCryptoPP.cmake`) | — | — | — |
 | [`docs/`](docs/) | Consolidated LaTeX report (`report.tex`), compiled PDF, and figure assets (`image/lab1`–`lab6`) | — | — | [`docs/report.tex`](docs/report.tex) |
 
-> Lab 1 uses lowercase `output/`; Labs 2–6 use uppercase `Output/`. Preserve exact directory casing on Linux. Labs 4–6 currently contain Windows release binaries under `release/windows/`; Ubuntu binaries should be built on Linux using the commands below before final packaging.
+> Lab 1 uses lowercase `output/`; Labs 2–6 use uppercase `Output/`; Lab 3 uses capitalized `Release/` while Labs 1–2 and 4–6 use lowercase `release/`. Preserve exact directory casing on Linux.
 
 ## Requirements and Dependencies
 
@@ -81,6 +81,17 @@ Run MSVC commands from an **x64 Visual Studio Developer Command Prompt**. MinGW/
 | 4 | `build_windows_msvc\Release\hashtool.exe`, `length_extension_demo.exe` | `build_ubuntu_gcc/hashtool`, `length_extension_demo` |
 | 5 | `build_windows_msvc\Release\sigtool.exe`, `sigbench.exe` | `build_ubuntu_gcc/sigtool`, `sigbench` |
 | 6 | `build_windows_msvc\Release\pqtool.exe`, `pqbench.exe` | `build_ubuntu_gcc/pqtool`, `pqbench` |
+
+### Prebuilt Release Binaries
+
+| Lab | Windows Release Binaries | Ubuntu Release Binaries |
+|---|---|---|
+| 1 | `lab1/release/windows/aestool_msvc.exe` | `lab1/release/ubuntu/aestool_gcc` |
+| 2 | `lab2/release/windows/aestool_msvc.exe` | `lab2/release/ubuntu/aestool_gcc` |
+| 3 | `lab3/Release/windows/rsatool.exe` | `lab3/Release/ubuntu/rsatool` |
+| 4 | `lab4/release/windows/{hashtool.exe,length_extension_demo.exe}` | `lab4/release/ubuntu/{hashtool,length_extension_demo}` |
+| 5 | `lab5/release/windows/{sigtool.exe,sigbench.exe,sig_tests.exe}` | `lab5/release/ubuntu/{sigtool,sigbench,sig_tests}` |
+| 6 | `lab6/release/windows/{pqtool.exe,pqbench.exe,pq_tests.exe}` | `lab6/release/ubuntu/{pqtool,pqbench,pq_tests}` |
 
 ## Tests and Known-Answer Tests (KATs)
 
@@ -154,12 +165,11 @@ All timed benchmarks use `30 <= N <= 100`, `1–2 s` warm-up, deterministic `xor
 ## Deliverables Overview
 
 - Source code, CMake build files, helper build/benchmark scripts, KAT vectors, and Catch2 unit tests across `lab1/`–`lab6/`.
-- Consolidated academic report covering Labs 1–6, security analyses, cross-OS plots, academic integrity statement, and self-grade rubric in [`docs/report.tex`](docs/report.tex) and [`docs/NT219_Report.pdf`](docs/NT219_Report.pdf).
-- Prebuilt binaries under `lab<N>/release/{windows,ubuntu}/` (see status table above).
+- Consolidated academic report covering Labs 1–6, security analyses, cross-OS plots, and academic integrity statement in [`docs/report.tex`](docs/report.tex) and [`docs/NT219_Report.pdf`](docs/NT219_Report.pdf).
+- Complete prebuilt Windows and Ubuntu release binaries across all 6 labs under `lab{1,2,4,5,6}/release/{windows,ubuntu}/` and `lab3/Release/{windows,ubuntu}/` (see table above).
 
 ## Known Limitations
 
-- `lab4/release/ubuntu/`, `lab5/release/ubuntu/`, and `lab6/release/ubuntu/` do not yet contain compiled Linux release binaries.
 - Windows Clang builds for Lab 5 (and Lab 1/2 Crypto++-linked tests) compile cleanly but skip runtime Crypto++ CTest execution due to the prebuilt `libcryptopp.a` ABI mismatch; use MSVC or MinGW-w64 GCC for runtime verification.
 - Recompile `docs/NT219_Report.pdf` from the latest `docs/report.tex` (e.g., on Overleaf) when exporting the final submission archive.
 - All keys, certificates, and attack demos in this repository are strictly for offline academic testing.

@@ -67,7 +67,7 @@ ctest --test-dir build_ubuntu_clang --output-on-failure
 
 *(Pass `-DOPENSSL_ROOT_DIR=/usr` if using system OpenSSL instead of `~/Desktop/nt219lib/openssl/...`.)*
 
-Prebuilt Windows binaries are at `release/windows/{hashtool.exe,length_extension_demo.exe}`.
+Prebuilt binaries are available at `release/windows/{hashtool.exe,length_extension_demo.exe}` and `release/ubuntu/{hashtool,length_extension_demo}`.
 
 ---
 
@@ -166,4 +166,3 @@ length_extension_demo selftest --out-dir Output/ubuntu/attacks/length_extension
 - `hashtool cert-verify` checks a single issuer hop and static X.509 extensions without live CRL/OCSP stapling.
 - Weak algorithms (`md5`, `sha1`) are blocked fail-closed by default unless `--allow-legacy` is passed explicitly.
 - Bonus chosen-prefix MD5 certificate forgery is not implemented (only benign C++ program collision via `fastcoll` + custom SHA-256 length extension).
-- Ubuntu release binaries are not yet stored in `release/ubuntu/`; build on Ubuntu when packaging final binaries.

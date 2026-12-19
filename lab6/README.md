@@ -22,7 +22,7 @@ lab6/
 ├── include/pq/                        # Public C++17 headers (incl. self-written json.hpp)
 ├── src/                               # Implementation + pqtool (main.cpp) + pqbench (bench_main.cpp)
 ├── tests/test_pq.cpp                  # Catch2 unit, negative, cert, CLI & formula tests (19 cases)
-├── release/windows/                   # Prebuilt Windows MSVC binaries
+├── release/{windows,ubuntu}/          # Prebuilt Windows & Ubuntu release binaries
 ├── Output/                            # Saved Windows, Ubuntu & cross-OS evidence/plots
 └── scripts/
     ├── build_windows.bat              # Windows msvc | gcc | clang build + ctest
@@ -97,6 +97,8 @@ cmake --build build_ubuntu_gcc --parallel
 ctest --test-dir build_ubuntu_gcc --output-on-failure
 ```
 
+Prebuilt binaries are available at `release/windows/{pqtool.exe,pqbench.exe,pq_tests.exe}` and `release/ubuntu/{pqtool,pqbench,pq_tests}`.
+
 ---
 
 ## 3. CLI Verification & Functional Walkthrough (`pqtool`)
@@ -165,4 +167,3 @@ pqtool batch-decaps --algo mlkem-512 --priv kem.key --dir batch_kem --threads 4
 - On Windows, directory-inherited ACLs apply to private key files written by `--priv` (POSIX sets `0600` strictly).
 - Requires OpenSSL `>= 3.5`; older distributions (e.g., Ubuntu 22.04/24.04) need `scripts/install_openssl35_linux.sh`.
 - Formula-level ML-KEM (`formula_mlkem.{hpp,cpp}`) is strictly educational/unaudited and intended for parity testing alongside OpenSSL's provider.
-- Ubuntu release binaries are not yet stored in `release/ubuntu/`; build on Ubuntu with `bash scripts/build_linux.sh gcc` when packaging final binaries.

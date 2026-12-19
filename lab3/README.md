@@ -73,7 +73,7 @@ ctest --test-dir build_ubuntu_gcc --output-on-failure
 
 *(Pass `-DOPENSSL_ROOT_DIR=/usr` if using system OpenSSL instead of `~/Desktop/nt219lib/openssl/...`.)*
 
-Prebuilt binaries are available at `release/windows/rsatool.exe` and `release/ubuntu/rsatool`.
+Prebuilt binaries are available at `Release/windows/rsatool.exe` and `Release/ubuntu/rsatool`.
 
 ---
 
