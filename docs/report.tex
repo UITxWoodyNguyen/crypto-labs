@@ -7,10 +7,11 @@
 \ifPDFTeX
     \usepackage[T5,T1]{fontenc}
     \usepackage[utf8]{inputenc}
-    \usepackage[english,vietnamese]{babel}
-    \shorthandoff{"}
+    \usepackage[shorthands=off,english,vietnamese]{babel}
     \usepackage{amsmath,mathtools}
-    \usepackage{newtxtext,newtxmath}
+    \usepackage{tgtermes}
+    \usepackage{tgcursor}
+    \usepackage{newtxmath}
 \else
     \usepackage{fontspec}
     \defaultfontfeatures[\ttfamily]{Ligatures=ResetAll}
@@ -318,7 +319,8 @@ Báo cáo tuân thủ nghiêm ngặt yêu cầu: \textbf{không trích dẫn mã
 % MỤC LỤC VÀ DANH MỤC HÌNH, BẢNG TỰ ĐỘNG
 % ==============================================================================
 \begingroup
-\setstretch{1.15}
+\singlespacing
+\setlength{\parskip}{0pt}
 \phantomsection
 \tableofcontents
 \clearpage
@@ -443,7 +445,7 @@ Chế độ ECB mã hóa độc lập từng khối 16 byte với cùng một kh
 \subsection{Ràng buộc và xác thực độ dài Khóa và IV/Nonce}
 Hệ thống thiết lập bộ quy tắc kiểm tra nghiêm ngặt trước khi bất kỳ thao tác mật mã nào được thực thi (Bảng~\ref{tab:lab1_key_iv_constraints}).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Quy tắc Ràng buộc Độ dài Khóa và IV/Nonce theo Từng Chế độ}
 \label{tab:lab1_key_iv_constraints}
@@ -499,7 +501,7 @@ Hệ thống tuân thủ nguyên lý bảo mật phần mềm: \textbf{Khi xảy
 \subsection{Kiểm thử vector mẫu chính thức (NIST Known Answer Tests -- KAT)}
 Để chứng minh tính đúng đắn toán học của giải thuật, toàn bộ 8 chế độ của \texttt{aestool} được đối chiếu kiểm chứng với 9 vector thử nghiệm chính thức trích xuất từ các tài liệu tiêu chuẩn quốc tế: NIST SP 800-38A, NIST SP 800-38C, McGrew-Viega GCM và IEEE Std 1619-2007 (Bảng~\ref{tab:lab1_kat_summary}).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Bảng Đối chiếu 9 Vector Known Answer Tests (KAT) Chuẩn Quốc tế}
 \label{tab:lab1_kat_summary}
@@ -527,7 +529,7 @@ Trình thực thi tự động \texttt{--kat} phân tích tệp vector JSON, th�
 \subsection{Negative Testing và Kiểm chứng Tính toàn vẹn}
 Negative Testing giữ vai trò thiết yếu trong kiểm định phần mềm an toàn thông tin, chứng minh hệ thống phản ứng chính xác và an toàn trước mọi hình thức dữ liệu bị hư hỏng, sửa đổi hoặc tấn công (Bảng~\ref{tab:lab1_negative_matrix}).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Ma trận Kịch bản Negative Testing}
 \label{tab:lab1_negative_matrix}
@@ -575,7 +577,7 @@ Toàn bộ dữ liệu đo lường hiệu năng được thu thập trực ti�
 \textbf{Giao thức đo lường khoa học:}
 \begin{enumerate}
     \item \textbf{Khởi động làm nóng (Warm-up):} Thực hiện mã hóa liên tục dữ liệu mẫu trong $1.5\text{ giây}$ trước khi bấm giờ để ổn định xung nhịp Turbo Boost của CPU và nạp sẵn mã lệnh vào CPU Cache L1.
-    \item \textbf{Khảo sát 6 mốc payload đại diện:} 1 KB (gói mạng, JWT), 4 KB (trang nhớ ảo hệ điều hành), 16 KB (kỷ lục TLS record), 256 KB (vừa khít CPU Cache L2 Cache), 1 MB (tệp dữ liệu trung bình), và 8 MB (chạm ngưỡng bão hòa L3 Cache).
+    \item \textbf{Khảo sát 6 mốc payload đại diện:} 1 KB (gói mạng, JWT), 4 KB (trang nhớ ảo hệ điều hành), 16 KB (bản ghi TLS record), 256 KB (vừa khít bộ nhớ đệm L2 Cache), 1 MB (tệp dữ liệu trung bình), và 8 MB (chạm ngưỡng bão hòa L3 Cache).
     \item \textbf{Số lượng mẫu thống kê:} Thực hiện lặp lại độc lập $N = 1000$ lần chạy cho mỗi tổ hợp (8 chế độ $\times$ 2 chiều Enc/Dec $\times$ 6 kích thước payload = 96 kịch bản đo kiểm).
     \item \textbf{Phương pháp luận thống kê:} Báo cáo đầy đủ Giá trị trung bình mẫu (Mean), Giá trị trung vị (Median), Độ lệch chuẩn (StdDev), và Khoảng tin cậy 95\% ($95\%\text{ CI}$) qua phân phối Student's $t$.
 \end{enumerate}
@@ -583,7 +585,7 @@ Toàn bộ dữ liệu đo lường hiệu năng được thu thập trực ti�
 \subsection{Bảng số liệu thực nghiệm tổng hợp tại Payload tiêu chuẩn 1 MB}
 Bảng~\ref{tab:lab1_bench_1mb} trình bày kết quả đo đạc thực tế so sánh đối đầu giữa Windows (MinGW GCC) và Linux (Ubuntu GCC) tại kích thước payload 1 MB.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{So sánh Thông lượng và Độ trễ giữa Windows và Ubuntu tại Payload 1 MB (Mean $\pm$ CI95).}
 \label{tab:lab1_bench_1mb}
@@ -677,11 +679,11 @@ Phân loại 6 chế độ Non-AEAD thành hai nhóm chức năng:
 
 Số liệu thực nghiệm (Bảng~\ref{tab:lab1_stream_vs_block}) và đồ thị phân tích (Hình~\ref{fig:lab1_stream_block_enc} và Hình~\ref{fig:lab1_stream_block_dec}) phản ánh hai hiện tượng kiến trúc rõ nét:
 \begin{enumerate}
-    \item \textbf{Hiện tượng đảo chiều hiệu năng (The Crossover Phenomenon):} Ở payload nhỏ ($\le 256\text{ KB}$), Block modes nhanh hơn do tốc độ bứt phá của ECB trong L2 Cache. Tuy nhiên, khi kích thước tăng lên 1 MB và 8 MB, Stream modes hoàn toàn áp đảo Block modes: Stream nhanh hơn \textbf{18.6\% trên Windows và nhanh hơn 45.9\% trên Ubuntu}. Khi dữ liệu tràn CPU Cache CPU L2/L3, Block modes (như CBC Enc phải đợi phản hồi khối trước, XTS phải tính Tweak Galois liên tục) chịu áp lực nghẽn dòng dữ liệu nghiêm trọng; trong khi CTR mode có bộ đếm độc lập cho phép CPU nạp và xả cache tuần tự mượt mà.
+    \item \textbf{Hiện tượng đảo chiều hiệu năng (The Crossover Phenomenon):} Ở payload nhỏ ($\le 256\text{ KB}$), Block modes nhanh hơn do tốc độ bứt phá của ECB trong L2 Cache. Tuy nhiên, khi kích thước tăng lên 1 MB và 8 MB, Stream modes hoàn toàn áp đảo Block modes: Stream nhanh hơn \textbf{18.6\% trên Windows và nhanh hơn 45.9\% trên Ubuntu}. Khi dữ liệu tràn bộ nhớ đệm CPU L2/L3, Block modes (như CBC Enc phải đợi phản hồi khối trước, XTS phải tính Tweak Galois liên tục) chịu áp lực nghẽn dòng dữ liệu nghiêm trọng; trong khi CTR mode có bộ đếm độc lập cho phép CPU nạp và xả cache tuần tự mượt mà.
     \item \textbf{Tính bất đối xứng trong CBC mode (CBC Asymmetry):} Trong CBC Enc, công thức $C_i = E_K(P_i \oplus C_{i-1})$ bắt buộc tuần tự 100\%, thông lượng bị chặn ở mức $683.19\text{ MB/s}$ (Ubuntu). Ngược lại, trong CBC Dec, công thức $P_i = D_K(C_i) \oplus C_{i-1}$ cho phép giải mã song song toàn bộ các khối bản mã $C_i$ đã có sẵn qua thanh ghi vector SIMD XMM và đường ống lệnh song song (\textit{instruction-level pipelining}), giúp \textbf{CBC Dec tăng lên $2394.70\text{ MB/s}$ (nhanh gấp 3.5 lần CBC Enc)}.
 \end{enumerate}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{So sánh Thông lượng Trung bình nhân giữa Block Modes và Stream Modes}
 \label{tab:lab1_stream_vs_block}
@@ -732,7 +734,7 @@ Kết quả đo đạc (Bảng~\ref{tab:lab1_aead_vs_nonaead}) và đồ thị (
     \item \textbf{Sự yếu kém về hiệu năng của CCM:} CCM có hiệu năng thấp nhất trong toàn bộ 8 chế độ khảo sát (chỉ đạt $555.43\text{ MB/s}$ trên Ubuntu và $250.78\text{ MB/s}$ trên Windows tại 1 MB), chỉ bằng \textbf{30.6\% của CTR}. Nguyên nhân do CCM là thuật toán Two-Pass bắt buộc: dữ liệu phải đi qua bộ xử lý AES hai lần tuần tự (lần một tính CBC-MAC, lần hai chạy CTR), tiêu tốn gấp đôi phép tính và không thể song song hóa CBC-MAC.
 \end{enumerate}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Đánh giá Hiệu năng AEAD so với Non-AEAD Baseline}
 \label{tab:lab1_aead_vs_nonaead}
@@ -792,7 +794,7 @@ Trong đó:
 
 Số liệu mô hình (Bảng~\ref{tab:lab1_tag_overhead}) và đồ thị (Hình~\ref{fig:lab1_tag_enc} và Hình~\ref{fig:lab1_tag_dec}) chứng minh: Trong GCM Dec trên Ubuntu, chi phí biên chỉ tăng thêm $+0.310\text{ ns/Byte}$ (+49.1\% so với CTR), giữ tốc độ giải mã ở mức cực cao $1062.14\text{ MB/s}$. Ngược lại, CCM Dec tốn thêm $+1.325\text{ ns/Byte}$ (+209.8\%) và CCM Enc tốn thêm $+3.135\text{ ns/Byte}$ (+512.5\%) do phải chạy lại thuật toán CBC-MAC tuần tự.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \caption{Mô hình Chi phí Cố định và Chi phí Biên của Thẻ Xác thực}
 \label{tab:lab1_tag_overhead}
@@ -1117,13 +1119,14 @@ Trong chế độ CTR, quy tắc tối thượng là: \textbf{Không bao giờ �
 \subsection{Bộ vector kiểm thử mẫu chính thức (NIST KAT 21/21)}
 Hệ thống tích hợp một trình kiểm thử KAT độc lập đọc bộ dữ liệu chuẩn định dạng JSON thông qua một bộ phân tích cú pháp tự phát triển hoàn toàn từ đầu (không phụ thuộc vào thư viện bên ngoài). Toàn bộ 21/21 vector kiểm thử đều đạt kết quả \textbf{100\% PASS} trên cả 3 backend S-Box (Bảng~\ref{tab:lab2_kat_summary}).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
-\small
+\footnotesize
 \caption{Bảng tổng hợp kết quả 21 vector kiểm thử mẫu Known Answer Tests (KAT) NIST.}
 \label{tab:lab2_kat_summary}
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{c l p{3.2cm} L c c}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{c l l l c c}
 \toprule
 \textbf{STT} & \textbf{Tên kiểm thử} & \textbf{Bộ chuẩn NIST} & \textbf{Quy cách thử nghiệm} & \textbf{Kích thước} & \textbf{Kết quả} \\
 \midrule
@@ -1140,7 +1143,8 @@ Hệ thống tích hợp một trình kiểm thử KAT độc lập đọc bộ 
 11 & \texttt{sp800-38a-f54} & NIST SP 800-38A F.5.4 & CTR Khối 4 (đúng 4 khối) & 64 B & \textbf{PASS (3 backends)} \\
 12--21 & \texttt{kat-ctr-nonblock-1..10} & SP 800-38A mở rộng & Kích thước lẻ không chia hết 16B & 1--15 B & \textbf{PASS (3 backends)} \\
 \bottomrule
-\end{tabularx}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Kiểm chứng chéo độc lập với OpenSSL (Cross-Validation)}
@@ -1156,7 +1160,7 @@ Hệ thống tích hợp một trình kiểm thử KAT độc lập đọc bộ 
 
 \subsection{Bộ kịch bản Negative Testing}
 Hệ thống được kiểm thử toàn diện với các kịch bản đầu vào lỗi để xác nhận tính năng phòng thủ (Bảng~\ref{tab:lab2_negative_tests}):
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Kết quả Negative Testing và mã thoát chuẩn hóa.}
@@ -1204,13 +1208,13 @@ Thực nghiệm đo kiểm hiệu năng v2 được chạy lại trên cả hai 
         \item Môi trường Windows: Microsoft Windows 10 (Build 19045), Power Plan \textbf{High performance}, MSVC 1951 Release (\texttt{/O2 /Ob2 /DNDEBUG /MT}), OpenSSL 4.0.2.
         \item Môi trường Linux: Ubuntu 26.04.1 LTS x86\_64 (Kernel \texttt{7.0.0-44-generic}), CPU governor \texttt{performance}, GCC 15.2.0 Release (\texttt{-O3 -DNDEBUG}), OpenSSL 4.0.2.
     \end{itemize}
-    \item \textbf{Quy trình đo lường v2:} Khởi động (\textit{warm-up}) $1.5\text{ s}$ trước mỗi ca; số lượt chạy nằm trong khung $30 \le N \le 100$ kèm \texttt{ops/run} tất định (\texttt{1 MiB}: $N=100, \texttt{ops}=16$; \texttt{100 MiB}: $N=100, \texttt{ops}=1$; \texttt{1 GiB}: $N=30, \texttt{ops}=1$), xuất vào \texttt{bench\_v2/} và \texttt{compare\_v2/} (bảo toàn toàn bộ CSV baseline v1). Báo cáo đầy đủ Mean, Median, StdDev và khoảng tin cậy 95\% Student-$t$.
+    \item \textbf{Quy trình đo lường v2:} Khởi động (\textit{warm-up}) $1.5\text{ s}$ trước mỗi ca; số lượt chạy nằm trong khung $30 \le N \le 100$ kèm \texttt{ops/run} tất định (\texttt{1 MiB}: $N=100, \texttt{ops}=16$; \texttt{100 MiB}: $N=100, \texttt{ops}=1$; \texttt{1 GiB}: $N=30, \texttt{ops}=1$), lưu trữ tách biệt theo phiên bản v2 (bảo toàn nguyên vẹn tập dữ liệu đối chứng v1). Báo cáo đầy đủ Mean, Median, StdDev và khoảng tin cậy 95\% Student-$t$.
 \end{itemize}
 
 \subsection{Kết quả thông lượng và độ trễ thực nghiệm}
 Bảng~\ref{tab:lab2_bench_summary} tổng hợp toàn bộ 18 cặp số liệu thông lượng thực nghiệm (Mean $\pm$ SD, MB/s) đối chiếu chéo giữa Ubuntu GCC 15.2.0 và Windows MSVC 1951.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Bảng tổng hợp thông lượng thực nghiệm v2 (MB/s, Mean $\pm$ SD) đối chiếu Ubuntu GCC vs. Windows MSVC (1 MiB: $N=100, \texttt{ops}=16$; 100 MiB: $N=100, \texttt{ops}=1$; 1 GiB: $N=30, \texttt{ops}=1$).}
@@ -1376,13 +1380,13 @@ Các tập lệnh phần cứng như Intel AES-NI hoặc ARM Cryptography Extens
 \subsection{Đánh đổi kỹ thuật giữa An toàn, Hiệu năng và Bộ nhớ}
 Bảng~\ref{tab:lab2_tradeoffs} tổng hợp ma trận đánh đổi đa chiều giữa ba phương án thiết kế lõi mã hóa.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
-\small
+\footnotesize
 \caption{Ma trận đánh đổi giữa An toàn mật mã, Dung lượng bộ nhớ và Hiệu năng.}
 \label{tab:lab2_tradeoffs}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{p{2.8cm} c c p{2.8cm} c L}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} c c >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.2cm} L}
 \toprule
 \textbf{Phương án} & \textbf{Thông lượng} & \textbf{RAM} & \textbf{Kháng Cache Attack} & \textbf{Độ phức tạp} & \textbf{Phù hợp ứng dụng} \\
 \midrule
@@ -1591,7 +1595,7 @@ Với hàm băm SHA-256 ($hLen = 32\text{ bytes}$), lượng hao phí cố đị
 \text{Overhead}_{OAEP} = 2 \cdot 32 + 2 = 66\text{ bytes}
 \end{equation}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Bảng tính toán giới hạn độ dài bản rõ tối đa của RSA-OAEP với SHA-256.}
@@ -1783,7 +1787,7 @@ Có 3 lý do kỹ thuật và toán học cốt lõi:
 \subsection{Bộ vector kiểm thử mẫu Known Answer Tests (KAT 9/9 PASS)}
 Hệ thống kiểm chứng với 9 vector kiểm thử mẫu toàn diện bao phủ từ chuẩn AES-GCM đến các trường hợp biên của RSA-OAEP và Hybrid Engine (Bảng~\ref{tab:lab3_kat_summary}).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Bảng tổng hợp kết quả 9 vector kiểm thử Known Answer Tests (KAT) Lab 3.}
@@ -1835,7 +1839,7 @@ Thực nghiệm benchmark được tái thực thi đồng bộ trên cùng máy
 \subsection{Số liệu đo lường độ trễ mật mã RSA}
 Bảng~\ref{tab:lab3_rsa_bench} trình bày độ trễ thực thi thực nghiệm (Mean $\pm$ StdDev, ms/op, $N=100$) của các phép toán RSA trên hai nền tảng Windows MSVC và Ubuntu GCC.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Độ trễ trung bình các thao tác mật mã RSA (ms/op, $N=100$, warm-up $1.0\text{ s}$) trên Windows MSVC và Ubuntu GCC.}
@@ -1859,7 +1863,7 @@ Bảng~\ref{tab:lab3_rsa_bench} trình bày độ trễ thực thi thực nghi�
 \subsection{Số liệu thông lượng của Hybrid Encryption Engine}
 Bảng~\ref{tab:lab3_hybrid_bench} ghi nhận thông lượng và độ trễ trung bình của AES-256-GCM và Hybrid-3072 Engine qua các mức payload chuẩn \texttt{1 KiB}, \texttt{1 MiB} và \texttt{100 MiB} trên cả hai hệ điều hành ($N=100$).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Thông lượng (MB/s) và độ trễ (ms/op) của AES-256-GCM và Hybrid-3072 trên Windows MSVC vs. Ubuntu GCC ($N=100$).}
@@ -2041,7 +2045,7 @@ Bài thực hành Lab 4 mở rộng trọng tâm từ bảo mật dữ liệu (C
 \subsection{Kiến trúc Phân hệ và Quản lý Bộ nhớ Hằng số}
 Mã nguồn của Lab 4 được mô-đun hóa chặt chẽ thành năm thành phần độc lập (Bảng~\ref{tab:lab4_architecture}) nhằm cô lập ranh giới xử lý I/O, phân tích cú pháp bất tin cậy (\textit{untrusted input parsing}) và nguyên thủy mật mã học.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Kiến trúc phân hệ của công cụ Lab 4 (\texttt{hashtool} và \texttt{length\_extension\_demo}).}
@@ -2139,7 +2143,7 @@ Thuật toán Keccak (chuẩn SHA-3) sử dụng khối trạng thái cố đị
     \label{fig:lab4_sponge_vs_md}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \footnotesize
 \caption{Thông số kỹ thuật chuẩn hóa của các hàm băm hỗ trợ trong \texttt{hashtool}.}
@@ -2262,9 +2266,9 @@ Sử dụng công cụ \texttt{fastcoll} (khai thác kỹ thuật vi sai tìm va
     \end{itemize}
     \item \textbf{Kết quả đối chiếu thực nghiệm bằng \texttt{hashtool}:}
     \begin{itemize}
-        \item $\texttt{MD5(Chương trình A)} = \texttt{80751f8da001175f\allowbreak9ff5ff81a83ef7da}$
-        \item $\texttt{MD5(Chương trình B)} = \texttt{80751f8da001175f\allowbreak9ff5ff81a83ef7da}$ \textbf{(Trùng khớp $100\%$)}
-        \item $\texttt{SHA-256(Chương trình A)} = \texttt{6019e1e8...a3936341} \neq \texttt{SHA-256(Chương trình B)} = \texttt{14d94b53...da0b37d1}$
+        \item $\texttt{MD5}(\text{Chương trình A}) = \texttt{80751f8da001175f\allowbreak9ff5ff81a83ef7da}$
+        \item $\texttt{MD5}(\text{Chương trình B}) = \texttt{80751f8da001175f\allowbreak9ff5ff81a83ef7da}$ \textbf{(Trùng khớp $100\%$)}
+        \item $\texttt{SHA-256}(\text{Chương trình A}) = \texttt{6019e1e8...a3936341} \neq \texttt{SHA-256}(\text{Chương trình B}) = \texttt{14d94b53...da0b37d1}$
         \item Khi biên dịch và chạy: Chương trình A in \textit{"Program A: benign behaviour"}, trong khi Chương trình B in \textit{"Program B: DIFFERENT behaviour (same MD5 as A)"}.
     \end{itemize}
 \end{enumerate}
@@ -2281,7 +2285,7 @@ Sử dụng công cụ \texttt{fastcoll} (khai thác kỹ thuật vi sai tìm va
     \item \textbf{Negative Testing Fail-Closed (18 ca Windows \& 26 ca Ubuntu PASS):} Tổng hợp các kịch bản kiểm thử từ chối đầu vào dị dạng tại Bảng~\ref{tab:lab4_negative_matrix}.
 \end{enumerate}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Tổng hợp kết quả Negative Testing theo kiến trúc Fail-Closed trên \texttt{hashtool}.}
@@ -2316,7 +2320,7 @@ Phép đo được thực thi trên cùng phần cứng máy trạm vật lý du
 \subsection{Số liệu Thông lượng, Độ ổn định và Tỷ số SHA-2 vs. SHA-3}
 Bảng~\ref{tab:lab4_bench_summary} và Bảng~\ref{tab:lab4_ratios_cpu} tổng hợp thông lượng trung bình, độ lệch chuẩn, khoảng tin cậy 95\% Student-$t$ tại $1\text{ GB}$, các tỷ số đối chứng SHA-2/SHA-3, chênh lệch \texttt{mmap} vs. \texttt{stream} cùng mức sử dụng CPU trên cả hai nền tảng. Biểu đồ trực quan hóa các chỉ số hiệu năng và phân bố ổn định được trình bày trong Hình~\ref{fig:lab4_perf_grid}.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Bảng tổng hợp Thông lượng thực nghiệm mới nhất (MiB/s, Mean $\pm$ SD, $N=30$, đồng nhất seed) trên Ubuntu GCC và Windows MSVC.}
@@ -2347,13 +2351,14 @@ Windows & \texttt{sha3-512} & \texttt{stream} & $115.62 \pm 8.18$ & $180.42 \pm 
 \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
-\small
+\footnotesize
 \caption{Tỷ số hiệu năng SHA-2 vs. SHA-3, chênh lệch \texttt{mmap} vs. \texttt{stream}, và CPU Utilization trung bình.}
 \label{tab:lab4_ratios_cpu}
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{l c c Y Y Y Y c}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c c c}
 \toprule
 \textbf{OS} & \textbf{I/O} & \textbf{Size} & \textbf{\texttt{sha256/sha3-256}} & \textbf{\texttt{sha512/sha3-512}} & \textbf{\texttt{sha256/sha512}} & \textbf{\texttt{mmap} vs \texttt{stream} (\texttt{sha512})} & \textbf{CPU Util (\%)} \\
 \midrule
@@ -2367,7 +2372,8 @@ Windows & \texttt{mmap} & 100 MB & $1.80\times$ & $2.27\times$ & $0.98\times$ & 
 Windows & \texttt{mmap} & 1 GB & $0.89\times$ & $3.03\times$ & $0.55\times$ & $+18.9\%$ & $99.6\text{--}99.9\%$ \\
 Windows & \texttt{stream} & 1 GB & $1.27\times$ & $3.45\times$ & $0.75\times$ & --- & $98.9\text{--}100.0\%$ \\
 \bottomrule
-\end{tabularx}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Bốn Diễn giải Kiến trúc Chuyên sâu từ Kết quả Thực nghiệm}
@@ -2446,7 +2452,7 @@ Với \textbf{RSA-PSS-3072} (RFC 8017 \cite{rfc8017}), thông điệp trước k
 \subsection{Kiến trúc phân hệ và chuẩn Fail-Closed}
 Bảng~\ref{tab:lab5_arch} tóm tắt cấu trúc mô-đun của \texttt{sig\_core}, các tùy chọn định dạng, chính sách băm (\texttt{ecdsa-p256} chỉ cho phép \texttt{sha256}; \texttt{ecdsa-p384} và \texttt{rsa-pss-3072} hỗ trợ thêm \texttt{sha384}) và cơ chế Fail-Closed.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Kiến trúc mô-đun phần mềm Lab 5 (\texttt{sig\_core}, \texttt{sigtool}, \texttt{sigbench}).}
@@ -2485,7 +2491,7 @@ Cả hai hệ điều hành chạy trên cùng phần cứng \textbf{Intel Core 
 \subsection{Độ trễ Keygen, Kích thước Khóa/Chữ ký và Mức dùng Bộ nhớ (Peak RSS)}
 Bảng~\ref{tab:lab5_keygen_sizes} trình bày độ trễ sinh khóa, kích thước khóa/chữ ký và Peak RSS trên cả hai nền tảng. Trong khi ECDSA-P256 chỉ cần $16.50\text{ }\mu\text{s}$ (Ubuntu) / $47.68\text{ }\mu\text{s}$ (Windows) để sinh cặp khóa và tạo chữ ký thô kích thước chỉ $64\text{ bytes}$, RSA-PSS-3072 đòi hỏi tìm hai số nguyên tố $1536$-bit nên mất $183.52\text{ ms}$ (Ubuntu) / $275.38\text{ ms}$ (Windows) với độ lệch chuẩn rất lớn ($134.6\text{--}180.0\text{ ms}$) và kích thước chữ ký $384\text{ bytes}$.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Độ trễ sinh khóa (Mean $\pm$ 95\% CI), kích thước khóa/chữ ký và Peak RSS Lab 5 (Windows MSVC vs. Ubuntu GCC, $N=30$).}
@@ -2507,7 +2513,7 @@ Bảng~\ref{tab:lab5_keygen_sizes} trình bày độ trễ sinh khóa, kích th�
 \subsection{Bảng tổng hợp hiệu năng Ký, Xác thực và Băm cơ sở qua 4 kích thước}
 Bảng~\ref{tab:lab5_sign_verify} tổng hợp độ trễ trung bình ($\mu\text{s}$), thông lượng ($\text{ops/s}$) và tỷ lệ độ trễ đa nền tảng $\text{Win/Ubu}$ trên 4 mức kích thước thông điệp chuẩn ($1\text{ KiB}, 16\text{ KiB}, 1\text{ MiB}, 8\text{ MiB}$).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Hiệu năng băm cơ sở, Ký (\texttt{sign}) và Xác thực (\texttt{verify}) Lab 5 đối chiếu Windows MSVC vs. Ubuntu GCC ($N=30$, Mean $\pm$ 95\% CI).}
@@ -2621,7 +2627,7 @@ Các biểu đồ từ Hình~\ref{fig:lab5_latency_ubuntu} đến Hình~\ref{fig
     Theo Bảng~\ref{tab:lab5_pqc_compare}, khi chuyển từ ECDSA/RSA-PSS sang chữ ký mạng lưới ML-DSA (kháng thuật toán Shor \cite{shor1994}), kích thước khóa công khai và chữ ký phình to gấp $\mathbf{37.8\times\text{--}72.3\times}$ so với ECDSA-P256, đặt ra thách thức đáng kể về kích thước chứng chỉ X.509 và gói tin bắt tay TLS 1.3.
 \end{enumerate}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \footnotesize
 \caption{Đối chiếu kích thước khóa và chữ ký số giữa Lab 5 (đo lường thực nghiệm) và Lab 6 ML-DSA (FIPS 204 Table 2).}
@@ -2644,7 +2650,7 @@ Các biểu đồ từ Hình~\ref{fig:lab5_latency_ubuntu} đến Hình~\ref{fig
 \subsection{Thực nghiệm Timing Variance (Bonus B) và Phân tích Bảo mật}
 Kết quả đo $N=2{,}000$ lượt \texttt{verify()} xáo trộn ngẫu nhiên (Bảng~\ref{tab:lab5_timing_variance}, Hình~\ref{fig:lab5_timing_pair}) cho thấy các kiểm tra miền đầu vào công khai thoát sớm rõ rệt: chữ ký ECDSA toàn \texttt{0x00} bị từ chối ở bước kiểm tra $1 \le r < n$ nhanh hơn tới $-99.60\%$ ($8.55\text{ }\mu\text{s}$ Ubuntu / $14.50\text{ }\mu\text{s}$ Windows), còn trên RSA-PSS chữ ký lỗi byte đuôi \texttt{0xBC} dừng sớm trước \texttt{MGF1} ($-5.85\%\text{ đến }-6.40\%$) hoặc khi $s \ge n$ ($-84.48\%$ trên mẫu Ubuntu). Điều này \textbf{không} làm lộ khóa bí mật vì \texttt{verify()} chỉ xử lý dữ liệu công khai; ngược lại, \texttt{sign()} trên khóa riêng $d$ và nonce $k$ bắt buộc dùng cài đặt Constant-Time của Crypto++/OpenSSL (loại bỏ nhánh phân chia bit của \texttt{formula-demo}) kết hợp xác minh lại sau khi ký (\textit{verify-after-sign}) chống tấn công Fault Injection.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Phân bố thời gian \texttt{verify()} theo phân loại đầu vào ($N=2{,}000$/nhóm, Bonus B) trên Ubuntu và Windows.}
@@ -2722,7 +2728,7 @@ Cơ chế đóng gói khóa \textbf{ML-KEM} (phát triển từ CRYSTALS-Kyber) 
 \subsection{Chứng chỉ Hậu lượng tử tối giản và kiến trúc phân hệ}
 Cấu trúc chứng chỉ PQ JSON lưu trữ 10 trường chuẩn hóa gồm phiên bản, số serial 128-bit, thực thể \texttt{subject}, nhà cấp phát \texttt{issuer}, cửa sổ hiệu lực Unix (\texttt{not\_before}, \texttt{not\_after}), cặp định danh thuật toán và khóa công khai Subject SPKI DER, cùng chữ ký CA. Dữ liệu cần ký chính tắc (\textit{canonical TBS}) được sắp xếp khóa theo thứ tự từ điển, khóa trường lạ (Fail-Closed) và ký kèm ngữ cảnh tách miền \texttt{pq-cert-v1}. Do ML-KEM chỉ cung cấp chức năng thiết lập khóa bí mật chung và không có phép toán ký/xác thực, khóa công khai ML-KEM có thể được chứng thực làm thực thể \texttt{subject}, trong khi khóa ký CA bắt buộc thuộc họ ML-DSA. Trong lộ trình chuyển dịch thực tế sang TLS 1.3 hậu lượng tử, mô hình chứng chỉ lai (ECDSA + ML-DSA) và trao đổi khóa lai (\texttt{X25519MLKEM768}) bảo toàn đồng thời tính tương thích ngược và khả năng kháng tấn công lượng tử. Bảng~\ref{tab:lab6_arch} tóm tắt kiến trúc mô-đun và các cơ chế kiểm soát Fail-Closed của hệ thống.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Kiến trúc mô-đun phần mềm Lab 6 (\texttt{pq\_core}, \texttt{pqtool}, \texttt{pqbench}).}
@@ -2763,7 +2769,7 @@ Thực nghiệm chạy trên cùng máy trạm vật lý dual-boot \textbf{Intel
 \subsection{Kích thước khóa, chữ ký/bản mã và bộ nhớ tiêu thụ (Peak RSS)}
 Bảng~\ref{tab:lab6_sizes} tổng hợp kích thước thực tế của khóa nguyên thủy, chuẩn mã hóa PKCS\#8/SPKI, chữ ký/bản mã và mức bộ nhớ đỉnh Peak RSS trên hai hệ điều hành.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Kích thước khóa, chữ ký/bản mã (bytes) và Peak RSS Lab 6 (Windows vs. Ubuntu).}
@@ -2786,7 +2792,7 @@ Bảng~\ref{tab:lab6_sizes} tổng hợp kích thước thực tế của khóa 
 \subsection{Hiệu năng ML-KEM (Keygen, Encaps, Decaps) và ML-DSA trên 4 mốc Payload}
 Bảng~\ref{tab:lab6_mlkem_bench} và Bảng~\ref{tab:lab6_mldsa_bench} trình bày kết quả độ trễ trung bình ($\mu\text{s}$, Mean $\pm$ 95\% Student-$t$ CI), thông lượng ($\text{ops/s}$) và tỷ số hiệu năng đa nền tảng $\text{Win/Ubu}$ trên toàn bộ các bộ tham số ML-KEM và ML-DSA.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Hiệu năng ML-KEM-512/768/1024 đối chiếu Windows MSVC vs. Ubuntu GCC ($N=30$, Mean $\pm$ 95\% CI).}
@@ -2813,7 +2819,7 @@ Bảng~\ref{tab:lab6_mlkem_bench} và Bảng~\ref{tab:lab6_mldsa_bench} trình b
 }
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Hiệu năng ML-DSA-44/65/87 và hàm băm cơ sở đối chiếu Windows MSVC vs. Ubuntu GCC ($N=30$, Mean $\pm$ 95\% CI).}
@@ -2940,7 +2946,7 @@ Các đồ thị từ Hình~\ref{fig:lab6_mldsa_pair} đến Hình~\ref{fig:lab6
     \label{fig:lab6_sizes_compare_grid}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Đối chiếu trực tiếp hiệu năng và kích thước Lab 6 (PQC) vs. Lab 5 \& Lab 3 trên Ubuntu i7-8565U.}
@@ -2988,7 +2994,7 @@ Bảng~\ref{tab:lab6_timing_variance}, Hình~\ref{fig:lab6_timing_pair} và Hìn
     \label{fig:lab6_timing_pair}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \scriptsize
 \caption{Phân bố thời gian Bonus B (\texttt{timing} và \texttt{signdist}, $N=2{,}000$/nhóm) trên Ubuntu và Windows ($\mu\text{s}$).}
@@ -3056,7 +3062,7 @@ Sáu bài thực hành của học phần Mật mã học (NT219) đã hoàn thi
 \subsection{Bảng ma trận đối chiếu kỹ thuật tổng hợp giữa 6 bài Lab}
 Bảng~\ref{tab:cross_lab_matrix} tổng hợp và so sánh toàn diện các đặc tính kỹ thuật cốt lõi đã triển khai qua sáu bài thực hành.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \tiny
 \caption{Ma trận so sánh tổng hợp kiến trúc kỹ thuật từ Lab 1 đến Lab 6.}
@@ -3137,7 +3143,7 @@ Hệ thống thực hành tổng hợp các bài Lab được xây dựng theo k
 
 Nhằm đảm bảo tính an toàn phòng thủ và kiến trúc \textit{Fail-Closed Architecture}, toàn bộ các công cụ dòng lệnh trong hệ thống tuân thủ bảng đặc tả mã thoát (\textit{Exit Codes}) chuẩn hóa (Bảng~\ref{tab:unified_exit_codes}; riêng \texttt{hashtool} ở Lab 4 ánh xạ gọn trên nhóm mã \texttt{0..4} với mã \texttt{3} dành cho xác thực X.509 Fail-Closed và mã \texttt{4} cho lỗi KAT/EVP).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \small
 \caption{Quy chuẩn bảng mã thoát (Exit Codes) thống nhất toàn hệ thống.}
@@ -3199,7 +3205,7 @@ Toàn bộ các phân hệ Lab 1--6 hỗ trợ biên dịch độc lập ngoài 
 
 Bảng~\ref{tab:appendix_test_summary} tổng hợp toàn bộ số lượng ca kiểm thử KAT chuẩn NIST/RFC, Unit Test Catch2 và Negative Testing đã thực thi kiểm chứng qua 6 bài Lab.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \footnotesize
 \caption{Tổng hợp độ bao phủ kiểm thử (KAT Coverage, Catch2 Unit Tests \& Negative Testing Labs 1--6).}
